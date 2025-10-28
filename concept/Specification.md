@@ -102,6 +102,13 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 - Denken Sie an Usability und Konsistenz mit dem Use-Case-Diagramm.  
 - Vermeiden Sie, dass ein Teammitglied nur GUI „malt“ ohne zu programmieren.
 
+![Karte](concept/EventMap_Main.png)
+![Registrieren](concept/EventMap_Registrieren.png)
+![Anmelden](concept/EventMap_Anmelden.png)
+![Event Info](concept/EventMap_Info.png)
+![Event Erstellen](concept/EventMap_Erstellen.png)
+![Erinnerungen](concept/EventMap_Erinnerung.png)
+
 ## 3. Realisierung
 
 ### 3.1 Komponenten
@@ -147,6 +154,33 @@ Definieren Sie Ihre Entwicklungs- und Teststrategie für Phase 2.
 - Verwendung von Unit-Tests oder Funktionstests je Use Case  
 - Branching-Strategie (z. B. mehrere Branches, klare Namenskonventionen, wann wird ein Merge durchgeführt)  
 - Kommunikationsstruktur im Team, Zeitplan und Meilensteine: Notieren Sie hier auch möglichst konkret, wie Sie Ihre Kommunikation organisieren. Wann treffen Sie sich und wo? Was sind wichtige Meilensteine? Welchen (groben) Zeitplan haben Sie? Wann und wie wird die Einhaltung des Zeitplans überprüft?
+
+**Teststrategie:**
+
+- Unit-Test zum Prüfen der Funktionen.
+
+**Branching-Strategie:**
+
+- Arbeiten mit Testbranches
+- Main-Branch
+- Develop-Branch : Main (Merge an Main, wenn Basis Funktion funktioniert)
+- Feature-Branch : Develop (Merge an Develop, wenn Feature funktioniert)
+- Klare Namenskonvention
+
+**Kommunikationsstruktur:**
+
+- Kanban
+
+**Zeitplan:**
+
+- Einmal die Woche treffen.
+
+**Meinlensteine:**
+
+- Karte funktioniert
+- Event Marker werden angezeigt
+- Login funktioniert
+- Events können erstellt werden
 
 **Vermeiden Sie Branches nach Namen!**
 
