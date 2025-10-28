@@ -118,7 +118,7 @@ Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begr�
 
 ![Klassendiagramm](concept/Klassendiagramm.png)
 
-Erstellen Sie ein Klassendiagramm, um die Schnittstellen zu spezifizieren. 
+<!-- Erstellen Sie ein Klassendiagramm, um die Schnittstellen zu spezifizieren. 
 Überlegen Sie, welche Funktionen von welcher Klasse bereitgestellt werden müssen.  
 Übertragen Sie Ihr Klassendiagramm außerdem in Code im GitLab – legen Sie entsprechend Ihres Entwurfs die notwendigen Dateien, Methoden, Felder etc. an. Die Methoden bleiben natürlich noch leer, Sie füllen den Entwurf später. Nutzen Sie diese Arbeit auch, um Ihren theoretischen Entwurf auf Sinnhaftigkeit zu prüfen.
 
@@ -128,16 +128,16 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
 - Arbeiten Sie gemeinsam am Diagramm – es ist zentrale Vorarbeit für die späteren Phasen.  
 - Gute Planung spart später viel Zeit.  
 - Nutzen Sie sinnvolle Entwurfsmuster (siehe Vorlesung Programmierung 2).
-- Für die Diagrammerstellung können Sie auch gern PlantUML nutzen (direkte Einbindung beim HTW gitlab leider noch nicht möglich).
+- Für die Diagrammerstellung können Sie auch gern PlantUML nutzen (direkte Einbindung beim HTW gitlab leider noch nicht möglich). -->
 
 ### 3.3 Externe Schnittstellen
 
-Beschreiben Sie alle externen Schnittstellen Ihres Systems in einer Tabelle:
+
 
 | Schnittstelle | Art | Typ der Implementierung | Verantwortliche Komponente |
 |----------------|-----|--------------------------|-----------------------------|
-| Beispiel: Dateiimport | Datei | Dateizugriff | ImportManager |
-| Beispiel: API-Anbindung | Serveranwendung | HTTP-Zugriff | NetworkController |
+| Datenbank | SQL | Db-Zugriff | MYSQL |
+| API-Anbindung | Serveranwendung | HTTP-Zugriff | NetworkController |
 
 ## 4. Entwicklungs- und Teststrategie
 
