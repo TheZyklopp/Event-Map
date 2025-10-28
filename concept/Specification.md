@@ -3,9 +3,11 @@
 ## Technische Spezifikation im Programmierprojekt
 
 **MitarbeiterInnen:**
-- <<MitarbeiterIn 1>>
-- <<MitarbeiterIn 2>>
-- <<MitarbeiterIn 3>>
+- Yazan Al Hefawi
+- David Wolf
+- Ahmed Al-amwi
+- Julian Faber
+- Rolf Faber
 
 ## Inhaltsverzeichnis
 
