@@ -27,9 +27,12 @@ Beschreiben Sie die Visionen und Ziele für das Programmierprojekt.
 Stellen Sie dabei die wichtigsten Punkte im Kontext des Systems dar und beschreiben Sie aus Anbietersicht den Nutzen, der mit dem zu realisierenden System erzielt werden soll.  
 
 **Leitfragen:**
-- Warum bauen Sie diese Lösung?  
-- Welches Problem wollen Sie lösen?  
-- Was muss man dafür verstehen?
+- **Warum bauen Sie diese Lösung?**  
+Unsere Anwendung bündelt Information an einen Ort und stellt sie übersichtlich auf einer interaktiven karte dar so können nutzer spontan sehen was gerade in der nähe passiert egal ob konzert, Austellung oder Straßenfest.
+- **Welches Problem wollen Sie lösen?**
+Wir wollen mit so wenig aufwand wie möglich sichtbar machen welche Events in der Nähe stattfinden. 
+- **Was muss man dafür verstehen?**
+Datenbanken, Serververwaltung, Api Anbindungen, Windows Forms, C#, Datenverarbeitung
 
 Hier zeigt der Anbieter, dass er das Problem des Auftraggebers verstanden hat und die wesentlichen Punkte auch in der richtigen Priorisierung erfasst hat.
 
