@@ -78,7 +78,7 @@ Beispiele: Betriebssystem, Antwortzeiten, Performancegrenzen.
 
 ### 2.3 Risiken
 
-Beschreiben Sie mögliche Risiken für die erfolgreiche Umsetzung Ihres Projekts!  
+ 
 Welche Maßnahmen können Sie ergreifen, um die Risiken zu reduzieren?  
 Stellen Sie dies in einer Tabelle dar.
 
