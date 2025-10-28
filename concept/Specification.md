@@ -108,9 +108,14 @@ Stellen Sie dies in einer Tabelle dar.
 
 | Risiko | Maßnahme |
 |--------|-----------|
-| Störung in der Teamkommunikation | Verpflichtende Teilnahme am Teammeeting jeden Montag 12 Uhr via Zoom, klare Kapselung der Zuständigkeiten, Pair Programming Donnerstag 10–11:30 |
-| Programm funktioniert nicht | Review der Zielerreichung im Vergleich mit der Meilensteinplanung jeden Montag |
-| Bilderkennung liefert unzureichende Qualität | Fallback auf Methode X oder Methode Y (aus der Recherche) |
+| Missverständliche Kommunikation | Einmal in der Woche zusammensetzen |
+| Teil des Codes Funktioniert nicht | Team Absprache für Fehlersuche. |
+| Schnittstellen nicht verfügbar | Fallback auf ausweich Schnitstellen. |
+| Richtige Rechteverteilung der Akteure. |Internet Recherche ggf. Absprache mit Team|
+|Flüssiges wiedergeben der Karte|Passende Einbindungsmethode wählen (GMap.net, Leaflet, MapLibre, …)|
+|Eventmarker auf der Karte anzeigen   |Internet Recherche ggf. Absprache mit Team|
+|Eventmarker Interaktion|Internet Recherche ggf. Absprache mit Team|
+|Zeit zur Umsetzung zu Knapp| Auf Wunschfeatures verzichten.   |
 
 
 ### 2.4 GUI
