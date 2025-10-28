@@ -70,7 +70,7 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 - Karte mit Events sehen
 
 **Includes**
-- Karte bereitstellen (Gmap)
+- Karte bereitstellen
 - Eventinformationen bereitstellen
 - Events nach Datum und Kategorie filtern
 
@@ -85,7 +85,7 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 |F| Karte mit Events sehen| zeigt alle öffentlichen Events in der  Oberfläche auf der Karte an |
 F|Eventinformationen bereitstellen| Informationen zu Veranstaltungsort, Datum und Verlinkung auf Website des Events (falls vorhanden)|
 F| Eventfilter | verbesserte Suche zu den Veranstaltungen durch Filterung nach Datum und Veranstaltungsort |
-F| Standortfunktion | zeigt den Nuterstandort auf der Karte an
+F| Standortfunktion | zeigt den Nutzerstandort auf der Karte an
 
 ### 2.2 Nicht-funktionale Anforderungen
 
