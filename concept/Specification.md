@@ -58,6 +58,28 @@ Beispiel:
 - B kümmert sich um die Nutzerverwaltung inkl. Datenbasis  
 - C ist zuständig für Frontend
 
+Die Anwendung "Event-Map" ermöglicht es Nutzerinnen und Nutzern Veranstaltungen in Berlin auf einer interaktiven Karte zu sehen.
+Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu den einzelnen Veranstaltungen anzeigen lassen, wenn sie ein Event auf der Karte auswählen.
+
+**Akteure**
+- User (Nutzer)
+- Event-API (Externer Dienst zur Bereitstellung von Eventdaten)
+- GMap (Kartenanbieter)
+
+**Haupt-Used-Case:**
+- Karte mit Events sehen
+
+**Includes**
+- Karte bereitstellen (Gmap)
+- Eventinformationen bereitstellen
+- Events nach Datum und Kategorie filtern
+
+**Extends**
+- Eventinformationen sehen
+- Standort anzeigen lassen
+
+![Used Cases Diagramm](concept/UsedCases.png)
+
 ### 2.2 Nicht-funktionale Anforderungen
 
 Führen Sie alle nicht-funktionalen Anforderungen Ihres Systems auf.  
