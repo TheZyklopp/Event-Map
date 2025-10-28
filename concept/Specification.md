@@ -113,7 +113,7 @@ Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begr�
 
 ### 3.2 Interne Schnittstellen / Klassendiagramm
 
-![Klassendiagramm](https://gitlab.rz.htw-berlin.de/programmierprojekt/wise-2025/team-python/-/blob/master/concept/Klassendiagramm.png)
+![Klassendiagramm](concept/Klassendiagramm.png)
 
 Erstellen Sie ein Klassendiagramm, um die Schnittstellen zu spezifizieren. 
 Überlegen Sie, welche Funktionen von welcher Klasse bereitgestellt werden müssen.  
