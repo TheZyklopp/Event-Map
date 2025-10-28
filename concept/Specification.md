@@ -80,7 +80,21 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 
 ![Used Cases Diagramm](concept/UsedCases.png)
 
+| Wunsch/Forderung | Funktion | Definition|
+|------------------|----------|-----------|
+|F| Karte mit Events sehen| zeigt alle öffentlichen Events in der  Oberfläche auf der Karte an |
+F|Eventinformationen bereitstellen| Informationen zu Veranstaltungsort, Datum und Verlinkung auf Website des Events (falls vorhanden)|
+F| Eventfilter | verbesserte Suche zu den Veranstaltungen durch Filterung nach Datum und Veranstaltungsort |
+F| Standortfunktion | zeigt den Nuterstandort auf der Karte an
+
 ### 2.2 Nicht-funktionale Anforderungen
+
+- Das System wird nur für Windows 10/11 entwickelt.
+- Die bereitgestellten Eventinformationen stammen von externen Drittanbietern. Es kann keine Gewähr für die Korrektheit, Vollständigkeit oder Aktualität dieser Daten übernommen werden
+- Aufgrund begrenzter Entwicklungszeit und -ressourcen kann nicht gewährleistet werden, dass das System vollständig fehlerfrei ist.
+- Das System zeigt ausschließlich Eventdaten aus dem Raum Berlin an.
+Eine Darstellung von Veranstaltungen außerhalb dieser Region ist nicht vorgesehen.
+- Das System wird im Rahmen eines studentischen Projektes entwickelt, daher werden keine erhöhten Sicherheitsstandards gewährleistet. Das System ist nicht für den Umgang mit sensiblen oder personenbezogenen Daten geeignet.
 
 Führen Sie alle nicht-funktionalen Anforderungen Ihres Systems auf.  
 Beispiele: Betriebssystem, Antwortzeiten, Performancegrenzen.
