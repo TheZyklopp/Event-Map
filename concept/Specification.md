@@ -156,7 +156,8 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 - APIs ([Kulturdaten.Berlin](https://kulturdaten.readme.io/reference/introduction?utm_source=chatgpt.com) / [Ticketmaster](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/) )
 - Fallback APIs ([Eventbrite](https://www.eventbrite.com/platform/api#/introduction/about-our-api))
 
-![Komponentendiagramm](concept/Komponentendiagramm.png)
+![Komponentendiagramm](concept/Komponentendiagramm_Erweitert.png)
+
 Legen Sie die zu erstellenden Komponenten fest und ordnen Sie sie den Teammitgliedern zu.  
 Erstellen Sie ggf. ein Komponentendiagramm und zeigen Sie Abhängigkeiten auf.  
 Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begründungen hinzu, warum Sie Tool A statt B gewählt haben.
