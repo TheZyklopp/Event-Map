@@ -179,11 +179,12 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 - Denken Sie an Usability und Konsistenz mit dem Use-Case-Diagramm.  
 - Vermeiden Sie, dass ein Teammitglied nur GUI „malt“ ohne zu programmieren.
 
-![Karte](concept/EventMap_Main.png)
+![Karte](concept/EventMap_Karte.png)
 ![Registrieren](concept/EventMap_Registrieren.png)
 ![Anmelden](concept/EventMap_Anmelden.png)
 ![Event Info](concept/EventMap_Info.png)
-![Event Erstellen](concept/EventMap_Erstellen.png)
+![Eigenes Event Info](concept/EventMapt_Info_Eig.png)
+![Event Erstellen](concept/EventMap_Erstellen_2.png)
 ![Erinnerungen](concept/EventMap_Erinnerung.png)
 
 ## 3. Realisierung
