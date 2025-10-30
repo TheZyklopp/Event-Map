@@ -61,6 +61,8 @@ Beispiel:
 Die Anwendung "Event-Map" ermöglicht es Nutzerinnen und Nutzern Veranstaltungen in Berlin auf einer interaktiven Karte zu sehen.
 Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu den einzelnen Veranstaltungen anzeigen lassen, wenn sie ein Event auf der Karte auswählen.
 
+Registrierte Nutzerinnen und Nutzer haben zusätzlich die Möglichkeit, eigene Events zu erstellen, die anschließend für alle anderen Nutzer sichtbar sind. Andere registrierte Nutzer können sich auf diese Events registrieren, um Ihre Teilnahme zu bestätigen.
+
 **Akteure**
 - User (Nutzer)
 - Event-API (Externer Dienst zur Bereitstellung von Eventdaten)
@@ -78,8 +80,34 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 - Eventinformationen sehen
 - Standort anzeigen lassen
 
+### Beschreibung des finalen Use-Case-Diagramms
+Die Akteure sind hierarchisch gegliedert:
+
+**Guest**
+
+- Kann grundlegende Funktionen nutzen
+- Karte mit Events sehen
+- Eventinformationen sehen
+- Events nach Datum und Kategorie filtern
+- Standort anzeigen lassen
+- kann sich anmelden oder registrieren und wird dadurch ein registered User
+
+**registered User**
+- kann alles was ein Guest kann
+- eigene Events erstellen
+- eigene Events löschen
+- auf Events registrieren
+
+**Admin**
+- kann alles was ein registered User kann
+- registered User sehen
+- registered User bannen
+- Events von registered Usern löschen
+
+### Grundversion
 ![Used Cases Diagramm](concept/UsedCases.png)
 
+### Finale Version mit allen Features
 ![Used Cases Diagramm](concept/UsedCasesEndversion.png)
 
 | Wunsch/Forderung | Funktion | Definition|
@@ -87,7 +115,13 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 |F| Karte mit Events sehen| zeigt alle öffentlichen Events in der  Oberfläche auf der Karte an |
 F|Eventinformationen bereitstellen| Informationen zu Veranstaltungsort, Datum und Verlinkung auf Website des Events (falls vorhanden)|
 F| Eventfilter | verbesserte Suche zu den Veranstaltungen durch Filterung nach Datum und Veranstaltungsort |
-F| Standortfunktion | zeigt den Nutzerstandort auf der Karte an
+F| Standortfunktion | zeigt den Nutzerstandort auf der Karte an|
+W| Registrierfunktion | es gibt Guests, registrierte User und Admins mit jeweils verschiedenen Rechten |
+W| Events selber erstellen / löschen | registrierte User und Admins haben das Recht selber Events zu erstellen, diese werden dann auch auf der Karte abgebildet.|
+W| Registrierung auf User Events | registrierte User oder Admins können sich auf Events registrieren, welche von anderen registrierten Usern erstellt wurden |
+W| Administrationsfunktion| Admins haben das Recht registrierte User zu bannen oder deren erstellte Events zu löschen|
+W| Datenbank | Daten wie Accountinformationen, Events welche von registrierten Usern erstellt wurden und die Registrierung auf diese Events werden in einer Datenbank erfasst und von dort aus abgerufen
+
 
 ### 2.2 Nicht-funktionale Anforderungen
 
