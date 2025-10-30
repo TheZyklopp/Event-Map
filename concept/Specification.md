@@ -231,10 +231,16 @@ Definieren Sie Ihre Entwicklungs- und Teststrategie für Phase 2.
 ## 5. Kooperationen, Zeitschiene und Verwertungsplan
 
 - Arbeiten Sie mit anderen Teams oder Studiengängen zusammen?  
+Eine Zusammenarbeit mit anderen Teams oder Studiengängen ist nicht vorgesehen. Alle Projektaufgaben werden eigenständig innerhalb des eigenen Teams durchgeführt.
 - Erstellen Sie einen Meilensteinplan (welche Funktion bis wann, durch wen?).  
 - Beschreiben Sie einen Verwertungsplan: Was passiert nach Projektende?  
-  (z. B. GitHub-Veröffentlichung, Startup, Bachelorarbeit, private Nutzung etc.)
-- Lizenz: Überlegen Sie, ob Ihre Software Open Source sein soll (z. B. MIT-Lizenz).  Nutzen Sie ggf. ein Online-Tool zur Lizenzerstellung: https://choosealicense.com/
+Veröffentlichung im privaten GitHub zur Portfolio-Erweiterung
+Die Software wird in einem privaten GitHub-Repository veröffentlicht. Ziel dieser Veröffentlichung ist es, unsere Programmierkenntnisse und Projekterfahrungen zu dokumentieren. Das Repository dient als Referenz für zukünftige Bewerbungen und kann von allen Teammitgliedern in ihren Lebensläufen aufgeführt werden, um ihre technischen Fähigkeiten zu belegen.
+
+- Lizenz:
+Für Event Map wird die MIT-Lizenz verwendet. Diese Open-Source-Lizenz erlaubt die freie Nutzung, Änderung und Weitergabe des Quellcodes, solange der ursprüngliche Urheber genannt wird.
+Damit bleibt das Projekt offen für zukünftige Weiterentwicklungen durch Studierende oder andere Entwickler, während die Urheberrechte des Teams erhalten bleiben. 
+
 
 ## Letzter Check
 
