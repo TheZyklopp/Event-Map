@@ -80,6 +80,8 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 
 ![Used Cases Diagramm](concept/UsedCases.png)
 
+![Used Cases Diagramm](concept/UsedCasesEndversion.png)
+
 | Wunsch/Forderung | Funktion | Definition|
 |------------------|----------|-----------|
 |F| Karte mit Events sehen| zeigt alle öffentlichen Events in der  Oberfläche auf der Karte an |
