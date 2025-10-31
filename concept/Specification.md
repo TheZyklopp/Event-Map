@@ -204,6 +204,10 @@ Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begr�
 
 ![Klassendiagramm](concept/Klassendiagramm.png)
 
+### Finale Version mit allen Features
+
+![Klassendiagramm](concept/Bild_klassendiagramm_31.10.png)
+
 <!-- Erstellen Sie ein Klassendiagramm, um die Schnittstellen zu spezifizieren. 
 Überlegen Sie, welche Funktionen von welcher Klasse bereitgestellt werden müssen.  
 Übertragen Sie Ihr Klassendiagramm außerdem in Code im GitLab – legen Sie entsprechend Ihres Entwurfs die notwendigen Dateien, Methoden, Felder etc. an. Die Methoden bleiben natürlich noch leer, Sie füllen den Entwurf später. Nutzen Sie diese Arbeit auch, um Ihren theoretischen Entwurf auf Sinnhaftigkeit zu prüfen.
