@@ -183,12 +183,13 @@ Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begr�
 
 
 ### 3.2 Interne Schnittstellen / Klassendiagramm
+![Klassendiagramm] (concept/KL123.png)
 
-![Klassendiagramm](concept/Klassendiagramm.png)
+<!-- ![Klassendiagramm](concept/Klassendiagramm.png)
 
 ### Finale Version mit allen Features
 
-![Klassendiagramm](concept/Bild_klassendiagramm_31.10.png)
+![Klassendiagramm](concept/Bild_klassendiagramm_31.10.png) -->
 
 <!-- Erstellen Sie ein Klassendiagramm, um die Schnittstellen zu spezifizieren. 
 Überlegen Sie, welche Funktionen von welcher Klasse bereitgestellt werden müssen.  
