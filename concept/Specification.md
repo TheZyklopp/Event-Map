@@ -183,7 +183,7 @@ Falls Sie externe Tools oder Bibliotheken verwenden, f√ºgen Sie Zitate und Begr√
 
 
 ### 3.2 Interne Schnittstellen / Klassendiagramm
-![Klassendiagramm] (concept/KL123.png)
+![Klassendiagramm](concept/KL123.png)
 
 <!-- ![Klassendiagramm](concept/Klassendiagramm.png)
 
