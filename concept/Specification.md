@@ -28,11 +28,11 @@
 Stellen Sie dabei die wichtigsten Punkte im Kontext des Systems dar und beschreiben Sie aus Anbietersicht den Nutzen, der mit dem zu realisierenden System erzielt werden soll.  -->
 
 **Leitfragen:**
-- **Warum bauen Sie diese Lösung?**  
+- **Warum bauen Sie diese Lösung?**  <br>
 Unsere Anwendung bündelt Information an einen Ort und stellt sie übersichtlich auf einer interaktiven karte dar so können nutzer spontan sehen was gerade in der nähe passiert egal ob konzert, Austellung oder Straßenfest.
-- **Welches Problem wollen Sie lösen?**
+- **Welches Problem wollen Sie lösen?**  <br>
 Wir wollen mit so wenig aufwand wie möglich sichtbar machen welche Events in der Nähe stattfinden. 
-- **Was muss man dafür verstehen?**
+- **Was muss man dafür verstehen?**  <br>
 Datenbanken, Serververwaltung, Api Anbindungen, Windows Forms, C#, Datenverarbeitung
 
 <!-- Hier zeigt der Anbieter, dass er das Problem des Auftraggebers verstanden hat und die wesentlichen Punkte auch in der richtigen Priorisierung erfasst hat.
@@ -217,10 +217,10 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
 
 <!-- Definieren Sie Ihre Entwicklungs- und Teststrategie für Phase 2.  -->
 
-**Aspekte:**
+<!-- **Aspekte:**
 - Verwendung von Unit-Tests oder Funktionstests je Use Case  
 - Branching-Strategie (z. B. mehrere Branches, klare Namenskonventionen, wann wird ein Merge durchgeführt)  
-- Kommunikationsstruktur im Team, Zeitplan und Meilensteine: Notieren Sie hier auch möglichst konkret, wie Sie Ihre Kommunikation organisieren. Wann treffen Sie sich und wo? Was sind wichtige Meilensteine? Welchen (groben) Zeitplan haben Sie? Wann und wie wird die Einhaltung des Zeitplans überprüft?
+- Kommunikationsstruktur im Team, Zeitplan und Meilensteine: Notieren Sie hier auch möglichst konkret, wie Sie Ihre Kommunikation organisieren. Wann treffen Sie sich und wo? Was sind wichtige Meilensteine? Welchen (groben) Zeitplan haben Sie? Wann und wie wird die Einhaltung des Zeitplans überprüft? -->
 
 **Teststrategie:**
 
@@ -228,11 +228,19 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
 
 **Branching-Strategie:**
 
-- Arbeiten mit Testbranches
-- Main-Branch
-- Develop-Branch : Main (Merge an Main, wenn Basis Funktion funktioniert)
-- Feature-Branch : Develop (Merge an Develop, wenn Feature funktioniert)
-- Klare Namenskonvention
+- Klare Namenskonvention <br>
+<pre> 
+ Git Branch Struktur 
+ ├── main # Produktions- / Release-Branch 
+ │ 
+ └── test # Integrations- / Test-Branch 
+        │ 
+        ├── Yazan # Entwickler-Branches
+        ├── David  
+        ├── Ahmed 
+        ├── Julian 
+        └── Philip 
+ </pre>
 
 **Kommunikationsstruktur:**
 
@@ -244,10 +252,22 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
 
 **Meinlensteine:**
 
-- Karte funktioniert
-- Event Marker werden angezeigt
-- Login funktioniert
-- Events können erstellt werden
+| Funktion | Termin | Verantwortlicher |
+|----------------|-----|--------------------------|
+| GUI Darstellung | 16.11.2025 | Julian |
+| Karte einbinden | 16.11.2025 | David | 
+| Event Datenbank aufsetzen u. einbinden | 23.11.2025 | Philip |
+| API einbinden | 23.11.2025 | Philip | 
+| Marker erstellen u. anzeigen | 16.11.2025 | David |
+| Filter Funktionen hinzufügen | 30.11.2025 | Julian | 
+| Infotafeln Infos zuweisen | 30.11.2025 | Julian |
+| Eigenen Standort anzeigen | 07.12.2025 | David |
+| User  Datenbank aufsetzen u. einbinden | 07.12.2025 | Philip |
+| Account erstellen/ anmelden | 07.12.2025 | Yazan |
+| Events erstellen | 14.12.2025 | Ahmed |
+| Erstellte Events anzeigen | 14.12.2025 | Ahmed |
+| Bei Events anmelden | 21.12.2025 | Ahmed |
+| Weiterleitung Route | 21.12.2025 | Yazan |
 
 <!-- **Vermeiden Sie Branches nach Namen!**
 
