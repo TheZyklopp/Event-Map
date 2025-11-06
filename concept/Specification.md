@@ -165,7 +165,7 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 ![Karte](img/EventMap_Karte.png) <br>
 ![Registrieren](img/EventMap_Registrieren.png) <br>
 ![Anmelden](img/EventMap_Anmelden.png) <br>
-![Event Info]img/EventMap_Info.png) <br>
+![Event Info](img/EventMap_Info.png) <br>
 ![Eigenes Event Info](img/EventMapt_Info_Eig.png) <br>
 ![Event Erstellen](img/EventMap_Erstellen_2.png) <br>
 ![Erinnerungen](img/EventMap_Erinnerung.png)
