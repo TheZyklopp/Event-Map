@@ -266,6 +266,7 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
 | Account erstellen/ anmelden | 07.12.2025 | Yazan |
 | Events erstellen | 14.12.2025 | Ahmed |
 | Erstellte Events anzeigen | 14.12.2025 | Ahmed |
+| Infotafel eigener Events anzeigen | 14.12.2025 | Yazan |
 | Bei Events anmelden | 21.12.2025 | Ahmed |
 | Weiterleitung Route | 21.12.2025 | Yazan |
 
