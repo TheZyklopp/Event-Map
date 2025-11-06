@@ -65,7 +65,7 @@ Die Nutzerinnen und Nutzer können sich bei Bedarf detaillierte Informationen zu
 Registrierte Nutzerinnen und Nutzer haben zusätzlich die Möglichkeit, eigene Events zu erstellen, die anschließend für alle anderen Nutzer sichtbar sind. Andere registrierte Nutzer können sich auf diese Events registrieren, um Ihre Teilnahme zu bestätigen.
 
 ### Use-Case-Diagramm
-![Use Case Diagramm](concept/UsedCaseFinal.png)
+![Use Case Diagramm](img/UseCase.png)
 
 ### Beschreibung der Use Cases
 Die Akteure sind hierarchisch gegliedert:
@@ -162,13 +162,13 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 - Denken Sie an Usability und Konsistenz mit dem Use-Case-Diagramm.  
 - Vermeiden Sie, dass ein Teammitglied nur GUI „malt“ ohne zu programmieren. -->
 
-![Karte](concept/EventMap_Karte.png) <br>
-![Registrieren](concept/EventMap_Registrieren.png) <br>
-![Anmelden](concept/EventMap_Anmelden.png) <br>
-![Event Info](concept/EventMap_Info.png) <br>
-![Eigenes Event Info](concept/EventMapt_Info_Eig.png) <br>
-![Event Erstellen](concept/EventMap_Erstellen_2.png) <br>
-![Erinnerungen](concept/EventMap_Erinnerung.png)
+![Karte](img/EventMap_Karte.png) <br>
+![Registrieren](img/EventMap_Registrieren.png) <br>
+![Anmelden](img/EventMap_Anmelden.png) <br>
+![Event Info]img/EventMap_Info.png) <br>
+![Eigenes Event Info](img/EventMapt_Info_Eig.png) <br>
+![Event Erstellen](img/EventMap_Erstellen_2.png) <br>
+![Erinnerungen](img/EventMap_Erinnerung.png)
 
 ## 3. Realisierung
 
@@ -176,7 +176,7 @@ Zeichnen Sie die wichtigen Oberflächen und beschreiben Sie deren Funktion.
 - APIs ([Daten.Berlin.de](https://daten.berlin.de/) / [Ticketmaster](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/) )
 - Fallback APIs ([Eventbrite](https://www.eventbrite.com/platform/api#/introduction/about-our-api))
 
-![Komponentendiagramm](concept/Komponentendiagramm_Erweitert.png)
+![Komponentendiagramm](img/Komponentendiagramm.png)
 
 <!-- Legen Sie die zu erstellenden Komponenten fest und ordnen Sie sie den Teammitgliedern zu.  
 Erstellen Sie ggf. ein Komponentendiagramm und zeigen Sie Abhängigkeiten auf.  
@@ -184,7 +184,7 @@ Falls Sie externe Tools oder Bibliotheken verwenden, fügen Sie Zitate und Begr�
 
 
 ### 3.2 Interne Schnittstellen / Klassendiagramm
-![Klassendiagramm](concept/KL123.png)
+![Klassendiagramm](img/Klassendiagramm.png)
 
 <!-- ![Klassendiagramm](concept/Klassendiagramm.png)
 
