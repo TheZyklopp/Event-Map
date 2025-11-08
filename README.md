@@ -1,14 +1,17 @@
-# Programmierprojekt: <Themenname oder Fancy-Projekttitel>
+# Event-Map
 
 * Teammitglieder:
-	1. <Name1>
-	2. <Name2>
-	3. <Name3>
-	4. <Name4>
-* Team: <Team Name>
-* Semester: 
+	1. Yazan Al Hefawi
+	2. David Wolf
+	3. Ahmed Al-amwi
+	4. Julian Faber
+	5. Rolf Philip Maximilian Faber
+* Team: Team-Python
+* Semester: Wintersemester 2025
 
-An dieser Stelle fügen Sie bitte eine kurze Beschreibung Ihres Projektes ein (2-3 Sätze). Außerdem sollten Sie das Logo ändern, in dem Sie die Datei ``img/teaser.png`` austauschen.
+Event-Map ist eine interaktive Anwendung, die Veranstaltungen in Berlin auf einer Karte darstellt.
+Nutzer können Events in ihrer Nähe entdecken, detaillierte Informationen abrufen und sich bei Bedarf selbst registrieren oder eigene Veranstaltungen erstellen.
+Das Ziel ist es, Event-Informationen aus verschiedenen Quellen zentral, übersichtlich und mit minimalem Aufwand bereitzustellen.
 
 <img src="img/ProjektBild.png" alt="Project Logo" width="408">
 
@@ -16,19 +19,25 @@ An dieser Stelle fügen Sie bitte eine kurze Beschreibung Ihres Projektes ein (2
 
 - ``concept/`` - Pflichtenheft/Spezifikation des Projektes
 - ``program/`` - Visual Studio Projekt
-- ``.gitignore`` - bereits erstelltes Git-Ignore (muss evtl. aktualisiert werden)
+- ``.gitignore`` - Git-Ignore 
 
 ## Installationsanweisungen
 
-Wie installiert man die Software? Was benötigt man? 
+Windows 10 oder 11
+
+.NET Framework / .NET 8 SDK
+
+Internetverbindung (für API-Abfragen)
 
 ## Erste Schritte
 
-Wie verwendet man das Programm? Hier genügt eine Beschreibung der ersten Schritte.
+1. Programm starten
 
-## Links & Hinweise
+2. Karte öffnet sich automatisch mit allen verfügbaren Events in Berlin
 
-1. Markdown Syntax im Gitlab: https://docs.gitlab.com/ee/user/markdown.html (das HTW Gitlab unterstützt nicht alles)
-2. Git für Windows: https://git-scm.com/download/win
-3. PlantUML: https://plantuml.com/ (falls Sie nicht gerne klicken und Diagramme auch gern im Git verwalten)
-4. Gitlab bietet auch eine Kanban-Funktionalität (siehe Boards & Issues) - nutzen Sie dies für Ihr Projektmanagement
+3. Klick auf einen Event-Marker → Details zum Event (Datum, Ort, Link)
+
+4. Registrierung/Login für zusätzliche Funktionen:  
+	- Eigene Events erstellen  
+	- Events löschen oder verwalten  
+	- Teilnahme an Events bestätigen
