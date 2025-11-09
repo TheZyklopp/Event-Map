@@ -9,4 +9,13 @@ namespace Event_Map
     internal class Event
     {
     }
+    public void AddPaticipant(RegisteredUser user)
+        {
+
+        }
+
+    public void RemovePaticipant(RegisteredUser user)
+        {
+
+        }
 }

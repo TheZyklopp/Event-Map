@@ -6,7 +6,11 @@ using System.Threading.Tasks;
 
 namespace Event_Map
 {
-    internal class EventAPI
+    internal class EventAPI : IEventProvider
     {
     }
+    public List<Event> FetchEvents()
+        {
+
+        }
 }
