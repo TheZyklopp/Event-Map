@@ -242,13 +242,12 @@ Das Klassendiagramm ist „ernst gemeint“ und stellt eine fundamentale Vorarbe
         └── Philip 
  </pre>
 
-**Kommunikationsstruktur:**
+**Teamkommunikation und Zeitplanung:**
 
-- Kanban
 
-**Zeitplan:**
+- Wöchentliche Meetings: Jeden Donnerstag um 09:00 Uhr machen wir ein Team-Meeting, in dem wir der Fortschritt der letzten Woche besprechen und die Aufgaben für die kommende Woche festlegen werden.
+- Stand-Ups: Alle 1-2 Tage kurze Online-Check über WhatsApp oder  Discord , um Updates auszutauschen und eventuelle Hindernisse frühzeitig zu verhindern.
 
-- Einmal die Woche treffen.
 
 **Meinlensteine:**
 
