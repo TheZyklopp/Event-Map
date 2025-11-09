@@ -8,5 +8,8 @@ namespace Event_Map
 {
     internal class Guest
     {
+        public string GetRole() ;
+        public List<Event> BrowseEvents();
+        public RegisteredUser RegisterAccount(string name, string password);
     }
 }
