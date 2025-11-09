@@ -8,5 +8,8 @@ namespace Event_Map
 {
     internal interface IUserDatabase
     {
+        void SaveUser(RegisteredUser user);
+        RegisteredUser LoadUser(int userID);
+        void DeleteUser(int userID);
     }
 }

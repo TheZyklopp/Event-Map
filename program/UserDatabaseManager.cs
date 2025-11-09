@@ -8,5 +8,8 @@ namespace Event_Map
 {
     internal class UserDatabaseManager
     {
+        public void SaveUser(RegisteredUser user) { }
+        public RegisteredUser LoadUser(int userID) { return new RegisteredUser(); }
+        public void DeleteUser(int userID) { }
     }
 }
