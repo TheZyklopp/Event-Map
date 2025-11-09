@@ -8,5 +8,7 @@ namespace Event_Map
 {
     internal interface IUser
     {
+        string GetRole();
+        List<Event> BrowseEvents();
     }
 }
