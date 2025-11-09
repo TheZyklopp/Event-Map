@@ -8,9 +8,10 @@ namespace Event_Map
 {
     internal class EventAPI : IEventProvider
     {
-    }
-    public List<Event> FetchEvents()
+
+        public List<Event> FetchEvents()
         {
 
         }
+    }
 }

@@ -8,8 +8,8 @@ namespace Event_Map
 {
     internal class EventManager
     {
-    }
-    public List<Event> LoadEvents()
+
+        public List<Event> LoadEvents()
         {
 
         }
@@ -21,11 +21,11 @@ namespace Event_Map
         {
 
         }
-        public void DeleteEvent(Event e) 
-        { 
+        public void DeleteEvent(Event e)
+        {
 
         }
 
-
+    }
 }
 

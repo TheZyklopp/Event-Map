@@ -8,8 +8,8 @@ namespace Event_Map
 {
     internal interface IEventDatabase
     {
-    }
-    void SaveEvent (Event e)
+
+        void SaveEvent(Event e)
         {
 
         }
@@ -28,4 +28,5 @@ namespace Event_Map
         {
 
         }
+    }
 }

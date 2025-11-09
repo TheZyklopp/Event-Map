@@ -8,5 +8,9 @@ namespace Event_Map
 {
     internal interface ILocationService
     {
+        public (double lat, double lon) GetCurrentLocation()
+        {
+
+        }
     }
 }

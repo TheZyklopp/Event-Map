@@ -8,5 +8,6 @@ namespace Event_Map
 {
     internal interface IEventProvider
     {
+        List<Event> FetchEvents();
     }
 }

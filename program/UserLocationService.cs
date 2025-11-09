@@ -8,5 +8,9 @@ namespace Event_Map
 {
     internal class UserLocationService
     {
+        public (double lat, double lon) GetCurrentLocation()
+        {
+
+        }
     }
 }
