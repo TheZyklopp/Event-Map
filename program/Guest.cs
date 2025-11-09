@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Event_Map
 {
-    internal class Guest
+    internal class Guest : IUser
     {
         public string GetRole() ;
         public List<Event> BrowseEvents();
