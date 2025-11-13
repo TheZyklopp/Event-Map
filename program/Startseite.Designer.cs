@@ -30,16 +30,16 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Startseite));
             toolStrip1 = new ToolStrip();
-            EventErstellenButton = new Button();
-            ErinnerungButton = new Button();
-            RouteButton = new Button();
-            AbmeldenButton = new Button();
             EventFilter = new ToolStripDropDownButton();
             DatumFilter = new ToolStripDropDownButton();
             AnmeldenButton = new ToolStripButton();
             RegistrierenButton = new ToolStripButton();
             InfoButton = new ToolStripButton();
             InfoEigButton = new ToolStripButton();
+            EventErstellenButton = new Button();
+            ErinnerungButton = new Button();
+            RouteButton = new Button();
+            AbmeldenButton = new Button();
             GMapEinbindung = new Label();
             toolStrip1.SuspendLayout();
             SuspendLayout();
@@ -53,46 +53,6 @@
             toolStrip1.Size = new Size(815, 34);
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip1";
-            // 
-            // EventErstellenButton
-            // 
-            EventErstellenButton.Location = new Point(686, 50);
-            EventErstellenButton.Name = "EventErstellenButton";
-            EventErstellenButton.Size = new Size(120, 60);
-            EventErstellenButton.TabIndex = 1;
-            EventErstellenButton.Text = "Event erstellen";
-            EventErstellenButton.UseVisualStyleBackColor = true;
-            EventErstellenButton.Click += EventErstellenButton_Click;
-            // 
-            // ErinnerungButton
-            // 
-            ErinnerungButton.Location = new Point(686, 130);
-            ErinnerungButton.Name = "ErinnerungButton";
-            ErinnerungButton.Size = new Size(120, 60);
-            ErinnerungButton.TabIndex = 2;
-            ErinnerungButton.Text = "Erinnerung";
-            ErinnerungButton.UseVisualStyleBackColor = true;
-            ErinnerungButton.Click += EventErstellenButton_Click;
-            // 
-            // RouteButton
-            // 
-            RouteButton.Location = new Point(686, 210);
-            RouteButton.Name = "RouteButton";
-            RouteButton.Size = new Size(120, 60);
-            RouteButton.TabIndex = 3;
-            RouteButton.Text = "Route anzeigen";
-            RouteButton.UseVisualStyleBackColor = true;
-            RouteButton.Click += RouteButton_Click;
-            // 
-            // AbmeldenButton
-            // 
-            AbmeldenButton.Location = new Point(686, 489);
-            AbmeldenButton.Name = "AbmeldenButton";
-            AbmeldenButton.Size = new Size(120, 35);
-            AbmeldenButton.TabIndex = 4;
-            AbmeldenButton.Text = "Abmelden";
-            AbmeldenButton.UseVisualStyleBackColor = true;
-            AbmeldenButton.Click += AbmeldenButton_Click;
             // 
             // EventFilter
             // 
@@ -153,10 +113,50 @@
             InfoEigButton.Text = "Info Eig.";
             InfoEigButton.Click += InfoEigButton_Click;
             // 
+            // EventErstellenButton
+            // 
+            EventErstellenButton.Location = new Point(686, 50);
+            EventErstellenButton.Name = "EventErstellenButton";
+            EventErstellenButton.Size = new Size(120, 60);
+            EventErstellenButton.TabIndex = 1;
+            EventErstellenButton.Text = "Event erstellen";
+            EventErstellenButton.UseVisualStyleBackColor = true;
+            EventErstellenButton.Click += EventErstellenButton_Click;
+            // 
+            // ErinnerungButton
+            // 
+            ErinnerungButton.Location = new Point(686, 130);
+            ErinnerungButton.Name = "ErinnerungButton";
+            ErinnerungButton.Size = new Size(120, 60);
+            ErinnerungButton.TabIndex = 2;
+            ErinnerungButton.Text = "Erinnerung";
+            ErinnerungButton.UseVisualStyleBackColor = true;
+            ErinnerungButton.Click += EventErstellenButton_Click;
+            // 
+            // RouteButton
+            // 
+            RouteButton.Location = new Point(686, 210);
+            RouteButton.Name = "RouteButton";
+            RouteButton.Size = new Size(120, 60);
+            RouteButton.TabIndex = 3;
+            RouteButton.Text = "Route anzeigen";
+            RouteButton.UseVisualStyleBackColor = true;
+            RouteButton.Click += RouteButton_Click;
+            // 
+            // AbmeldenButton
+            // 
+            AbmeldenButton.Location = new Point(686, 489);
+            AbmeldenButton.Name = "AbmeldenButton";
+            AbmeldenButton.Size = new Size(120, 35);
+            AbmeldenButton.TabIndex = 4;
+            AbmeldenButton.Text = "Abmelden";
+            AbmeldenButton.UseVisualStyleBackColor = true;
+            AbmeldenButton.Click += AbmeldenButton_Click;
+            // 
             // GMapEinbindung
             // 
             GMapEinbindung.AutoSize = true;
-            GMapEinbindung.Location = new Point(240, 267);
+            GMapEinbindung.Location = new Point(240, 228);
             GMapEinbindung.Name = "GMapEinbindung";
             GMapEinbindung.Size = new Size(155, 25);
             GMapEinbindung.TabIndex = 5;
