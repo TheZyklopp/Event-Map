@@ -6,5 +6,51 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+        private void ErinnerungButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Erinnerung();
+            dialog.ShowDialog(this);
+        }
+
+        private void AnmeldenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Anmelden();
+            dialog.ShowDialog(this);
+        }
+
+        private void RegistrierenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Registrieren();
+            dialog.ShowDialog(this);
+        }
+
+        private void InfoButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EventInfo();
+            dialog.ShowDialog(this);
+        }
+
+        private void InfoEigButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EigEventInfo();
+            dialog.ShowDialog(this);
+        }
+
+        private void EventErstellenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EventErstellen();
+            dialog.ShowDialog(this);
+        }
+
+        private void RouteButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void AbmeldenButton_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
