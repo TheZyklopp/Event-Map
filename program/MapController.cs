@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GMap.NET.MapProviders;
+using GMap.NET.WindowsForms;
+using GMap.NET;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,10 +14,34 @@ namespace Event_Map
         private IUser currentUser;
         private UserLocationService locationService;
         private EventManager eventManager;
-        private GMap gmap;
+        private GMapControl gmap;
+
+
+        //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
+        //function should be executed when Startseite loads
+        public void ShowMap(Control mapParentObj)
+        {
+            gmap = new GMapControl(); //creates a new object of GMapControl to use functions from GMap
+            gmap.Parent = mapParentObj; //uses a Control object as a "paintBox" to draw the map inside there
+            gmap.Dock = DockStyle.Fill; //uses parent borders as borders where to draw (.Fill uses all borders)
+
+            GMaps.Instance.Mode = AccessMode.ServerOnly; //allows GMap to use Maps from the Internet
+            gmap.MapProvider = GMapProviders.GoogleMap; // uses GoogleMaps as a MapProvider
+
+            //allows to Zoom in and out of the map (without this zoom doesnt work properly)
+            gmap.MinZoom = 10; //min Zoom if you set higher you cannot zoom out as far
+            gmap.MaxZoom = 20; //max Zoom if set higher you can zoom closer
+            gmap.Zoom = 11; // default Zoom Settings
+
+            //using Berlin Coordinates as a starting position on the map (https://www.mapcoordinates.net/)
+            gmap.Position = new PointLatLng(52.518847, 13.408105);
+
+            //Map draging functions (allows draging)
+            gmap.DragButton = MouseButtons.Left; //sets left mouse buttons to be able to drag the map
+
+        }
 
         public void SetCurrentUser(IUser u) { }
-        public void ShowMap() { }
         public void ShowUserLocation() { }
         public void ShowNearbyEvents(List<Event> events) { }
         public void AddEventForUser(Event e) { }
