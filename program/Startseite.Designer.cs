@@ -50,12 +50,8 @@
             toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilter, DatumFilter, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton });
             toolStrip1.Location = new Point(0, 0);
             toolStrip1.Name = "toolStrip1";
-<<<<<<< Updated upstream
-            toolStrip1.Size = new Size(815, 34);
-=======
             toolStrip1.Padding = new Padding(0, 0, 3, 0);
             toolStrip1.Size = new Size(814, 34);
->>>>>>> Stashed changes
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip1";
             // 
@@ -122,11 +118,7 @@
             // 
             EventErstellenButton.Location = new Point(686, 50);
             EventErstellenButton.Name = "EventErstellenButton";
-<<<<<<< Updated upstream
-            EventErstellenButton.Size = new Size(120, 60);
-=======
             EventErstellenButton.Size = new Size(120, 73);
->>>>>>> Stashed changes
             EventErstellenButton.TabIndex = 1;
             EventErstellenButton.Text = "Event erstellen";
             EventErstellenButton.UseVisualStyleBackColor = true;
@@ -144,11 +136,7 @@
             // 
             // RouteButton
             // 
-<<<<<<< Updated upstream
-            RouteButton.Location = new Point(686, 210);
-=======
             RouteButton.Location = new Point(686, 200);
->>>>>>> Stashed changes
             RouteButton.Name = "RouteButton";
             RouteButton.Size = new Size(120, 60);
             RouteButton.TabIndex = 3;
@@ -158,11 +146,7 @@
             // 
             // AbmeldenButton
             // 
-<<<<<<< Updated upstream
-            AbmeldenButton.Location = new Point(686, 489);
-=======
             AbmeldenButton.Location = new Point(686, 488);
->>>>>>> Stashed changes
             AbmeldenButton.Name = "AbmeldenButton";
             AbmeldenButton.Size = new Size(120, 35);
             AbmeldenButton.TabIndex = 4;
@@ -172,33 +156,19 @@
             // 
             // GMapEinbindung
             // 
-<<<<<<< Updated upstream
-            GMapEinbindung.AutoSize = true;
-            GMapEinbindung.Location = new Point(240, 228);
-            GMapEinbindung.Name = "GMapEinbindung";
-            GMapEinbindung.Size = new Size(155, 25);
-            GMapEinbindung.TabIndex = 5;
-            GMapEinbindung.Text = "GMap Einbindung";
-=======
             mapPanel.Location = new Point(17, 75);
             mapPanel.Margin = new Padding(4, 5, 4, 5);
             mapPanel.Name = "mapPanel";
             mapPanel.Size = new Size(623, 442);
             mapPanel.TabIndex = 5;
->>>>>>> Stashed changes
             // 
             // Startseite
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-<<<<<<< Updated upstream
-            ClientSize = new Size(815, 536);
-            Controls.Add(GMapEinbindung);
-=======
             ClientSize = new Size(814, 537);
             Controls.Add(mapPanel);
->>>>>>> Stashed changes
             Controls.Add(AbmeldenButton);
             Controls.Add(RouteButton);
             Controls.Add(ErinnerungButton);
