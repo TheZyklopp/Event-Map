@@ -2,6 +2,7 @@ namespace Event_Map
 {
     public partial class Startseite : Form
     {
+        MapController mapController = new MapController();
         public Startseite()
         {
             InitializeComponent();
@@ -51,6 +52,11 @@ namespace Event_Map
         private void AbmeldenButton_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void Startseite_Load(object sender, EventArgs e)
+        {
+            mapController.ShowMap(mapPanel);
         }
     }
 }

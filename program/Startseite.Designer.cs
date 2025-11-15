@@ -40,7 +40,7 @@
             ErinnerungButton = new Button();
             RouteButton = new Button();
             AbmeldenButton = new Button();
-            GMapEinbindung = new Label();
+            mapPanel = new Panel();
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -116,7 +116,7 @@
             // EventErstellenButton
             // 
             EventErstellenButton.Location = new Point(480, 30);
-            EventErstellenButton.Margin = new Padding(2, 2, 2, 2);
+            EventErstellenButton.Margin = new Padding(2);
             EventErstellenButton.Name = "EventErstellenButton";
             EventErstellenButton.Size = new Size(84, 44);
             EventErstellenButton.TabIndex = 1;
@@ -127,7 +127,7 @@
             // ErinnerungButton
             // 
             ErinnerungButton.Location = new Point(480, 78);
-            ErinnerungButton.Margin = new Padding(2, 2, 2, 2);
+            ErinnerungButton.Margin = new Padding(2);
             ErinnerungButton.Name = "ErinnerungButton";
             ErinnerungButton.Size = new Size(84, 36);
             ErinnerungButton.TabIndex = 2;
@@ -138,7 +138,7 @@
             // RouteButton
             // 
             RouteButton.Location = new Point(480, 126);
-            RouteButton.Margin = new Padding(2, 2, 2, 2);
+            RouteButton.Margin = new Padding(2);
             RouteButton.Name = "RouteButton";
             RouteButton.Size = new Size(84, 36);
             RouteButton.TabIndex = 3;
@@ -149,7 +149,7 @@
             // AbmeldenButton
             // 
             AbmeldenButton.Location = new Point(480, 293);
-            AbmeldenButton.Margin = new Padding(2, 2, 2, 2);
+            AbmeldenButton.Margin = new Padding(2);
             AbmeldenButton.Name = "AbmeldenButton";
             AbmeldenButton.Size = new Size(84, 21);
             AbmeldenButton.TabIndex = 4;
@@ -157,15 +157,12 @@
             AbmeldenButton.UseVisualStyleBackColor = true;
             AbmeldenButton.Click += AbmeldenButton_Click;
             // 
-            // GMapEinbindung
+            // mapPanel
             // 
-            GMapEinbindung.AutoSize = true;
-            GMapEinbindung.Location = new Point(168, 137);
-            GMapEinbindung.Margin = new Padding(2, 0, 2, 0);
-            GMapEinbindung.Name = "GMapEinbindung";
-            GMapEinbindung.Size = new Size(103, 15);
-            GMapEinbindung.TabIndex = 5;
-            GMapEinbindung.Text = "GMap Einbindung";
+            mapPanel.Location = new Point(12, 45);
+            mapPanel.Name = "mapPanel";
+            mapPanel.Size = new Size(436, 265);
+            mapPanel.TabIndex = 5;
             // 
             // Startseite
             // 
@@ -173,15 +170,16 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
             ClientSize = new Size(570, 322);
-            Controls.Add(GMapEinbindung);
+            Controls.Add(mapPanel);
             Controls.Add(AbmeldenButton);
             Controls.Add(RouteButton);
             Controls.Add(ErinnerungButton);
             Controls.Add(EventErstellenButton);
             Controls.Add(toolStrip1);
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             Name = "Startseite";
             Text = "Event Map";
+            Load += Startseite_Load;
             toolStrip1.ResumeLayout(false);
             toolStrip1.PerformLayout();
             ResumeLayout(false);
@@ -201,6 +199,6 @@
         private ToolStripButton RegistrierenButton;
         private ToolStripButton InfoButton;
         private ToolStripButton InfoEigButton;
-        private Label GMapEinbindung;
+        private Panel mapPanel;
     }
 }
