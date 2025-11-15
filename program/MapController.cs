@@ -38,10 +38,31 @@ namespace Event_Map
         }
 
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
-        public void CreateMarkerOnMap (PointLatLng coordinates)
+        public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor)
         {
             GMapOverlay markerOverlay = new GMapOverlay("markerOverlay"); // Overlay for marker (doesn't work without it)
-            GMarkerGoogle marker = new GMarkerGoogle (coordinates, GMarkerGoogleType.red); //defines marker pos. and color
+
+            GMarkerGoogleType gMarkerColor = new GMarkerGoogleType();
+
+            //decides which color the marker will have based on input string (default: red)
+            if (markerColor == "red")
+            {
+                gMarkerColor = GMarkerGoogleType.red;
+            }
+            else if (markerColor == "green")
+            {
+                gMarkerColor = GMarkerGoogleType.green;
+            }
+            else if (markerColor == "blue")
+            {
+                gMarkerColor = GMarkerGoogleType.blue;
+            }
+            else
+            {
+                gMarkerColor = GMarkerGoogleType.red;
+            }
+
+            GMarkerGoogle marker = new GMarkerGoogle (coordinates, gMarkerColor); //defines marker pos. and color
             markerOverlay.Markers.Add(marker); // adds marker to overlay
             gmap.Overlays.Add(markerOverlay); // adds overlay to gmap
         }
