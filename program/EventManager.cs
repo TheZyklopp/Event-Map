@@ -9,10 +9,10 @@ namespace Event_Map
     internal class EventManager
     {
 
-        public List<Event> LoadEvents()
-        {
+        //public List<Event> LoadEvents()
+        //{
 
-        }
+        //}
         public void SaveUserEvent(RegisteredUser participantionUser, Event e)
         {
 
