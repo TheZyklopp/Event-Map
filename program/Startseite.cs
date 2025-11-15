@@ -14,6 +14,7 @@ namespace Event_Map
         {
             using var dialog = new Erinnerung();
             dialog.ShowDialog(this);
+            mapController.CreateMarkerOnMap(new PointLatLng(52.530956, 13.474388), "blue");
         }
 
         private void AnmeldenButton_Click(object sender, EventArgs e)
@@ -44,7 +45,7 @@ namespace Event_Map
         {
             using var dialog = new EventErstellen();
             dialog.ShowDialog(this);
-            mapController.CreateMarkerOnMap(new PointLatLng(52.554251, 13.463402),"red");
+            mapController.CreateMarkerOnMap(new PointLatLng(52.554251, 13.463402), "red");
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
@@ -61,5 +62,6 @@ namespace Event_Map
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
         }
+
     }
 }

@@ -11,6 +11,7 @@ namespace Event_Map
         private UserLocationService locationService;
         private EventManager eventManager;
         private GMapControl gmap;
+        private GMapOverlay markerOverlay; // Overlay for marker in CreateMarkerOnMap (doesn't work without it)
 
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
@@ -35,14 +36,15 @@ namespace Event_Map
             //Map draging functions (allows draging)
             gmap.DragButton = MouseButtons.Left; //sets left mouse buttons to be able to drag the map
 
+            // CreateMarkerOnMap
+            markerOverlay = new GMapOverlay("markerOverlay"); // creates new GMapOverlay for markers
+            gmap.Overlays.Add(markerOverlay); // adds overlay for markers to gmap
         }
 
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
         public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor)
         {
-            GMapOverlay markerOverlay = new GMapOverlay("markerOverlay"); // Overlay for marker (doesn't work without it)
-
-            GMarkerGoogleType gMarkerColor = new GMarkerGoogleType();
+            GMarkerGoogleType gMarkerColor; // is used for color of marker
 
             //decides which color the marker will have based on input string (default: red)
             if (markerColor == "red")
@@ -64,7 +66,7 @@ namespace Event_Map
 
             GMarkerGoogle marker = new GMarkerGoogle (coordinates, gMarkerColor); //defines marker pos. and color
             markerOverlay.Markers.Add(marker); // adds marker to overlay
-            gmap.Overlays.Add(markerOverlay); // adds overlay to gmap
+            
         }
 
 
