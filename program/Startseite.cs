@@ -1,3 +1,5 @@
+using GMap.NET;
+
 namespace Event_Map
 {
     public partial class Startseite : Form
@@ -42,6 +44,7 @@ namespace Event_Map
         {
             using var dialog = new EventErstellen();
             dialog.ShowDialog(this);
+            mapController.CreateMarkerOnMap(new PointLatLng(52.554251, 13.463402));
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
@@ -56,7 +59,7 @@ namespace Event_Map
 
         private void Startseite_Load(object sender, EventArgs e)
         {
-            mapController.ShowMap(mapPanel);
+            mapController.ShowMap(mapPanel); // uses mapPanel as Parent
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GMap.NET;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,9 +13,17 @@ namespace Event_Map
 {
     public partial class EventErstellen : Form
     {
+        MapController mapController = new MapController();
+
         public EventErstellen()
         {
             InitializeComponent();
+        }
+
+        private void buttonSpeichern_Click(object sender, EventArgs e)
+        {
+            string adresse = textBoxAdress.Text;
+            
         }
     }
 }

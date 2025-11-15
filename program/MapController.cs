@@ -1,11 +1,7 @@
 ﻿using GMap.NET.MapProviders;
 using GMap.NET.WindowsForms;
 using GMap.NET;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using GMap.NET.WindowsForms.Markers;
 
 namespace Event_Map
 {
@@ -40,6 +36,17 @@ namespace Event_Map
             gmap.DragButton = MouseButtons.Left; //sets left mouse buttons to be able to drag the map
 
         }
+
+        //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
+        public void CreateMarkerOnMap (PointLatLng coordinates)
+        {
+            GMapOverlay markerOverlay = new GMapOverlay("markerOverlay"); // Overlay for marker (doesn't work without it)
+            GMarkerGoogle marker = new GMarkerGoogle (coordinates, GMarkerGoogleType.red); //defines marker pos. and color
+            markerOverlay.Markers.Add(marker); // adds marker to overlay
+            gmap.Overlays.Add(markerOverlay); // adds overlay to gmap
+        }
+
+
 
         public void SetCurrentUser(IUser u) { }
         public void ShowUserLocation() { }
