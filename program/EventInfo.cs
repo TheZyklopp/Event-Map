@@ -16,5 +16,10 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+        private void EventInfoTextBox_TextChanged(object sender, EventArgs e)
+        {
+            EventInfoTextBox.ReadOnly = true;
+        }
     }
 }

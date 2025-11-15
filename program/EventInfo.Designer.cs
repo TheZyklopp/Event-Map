@@ -35,12 +35,13 @@
             // 
             // EventInfoTextBox
             // 
-            EventInfoTextBox.Location = new Point(50, 24);
+            EventInfoTextBox.Location = new Point(45, 25);
             EventInfoTextBox.Multiline = true;
             EventInfoTextBox.Name = "EventInfoTextBox";
             EventInfoTextBox.Size = new Size(150, 170);
             EventInfoTextBox.TabIndex = 0;
             EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
+            EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
             // 
             // TeilenButton
             // 

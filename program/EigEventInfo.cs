@@ -16,5 +16,16 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+
+        private void SchliessenButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void InfoTextBox_TextChanged(object sender, EventArgs e)
+        {
+            InfoTextBox.ReadOnly = true;
+        }
     }
 }
