@@ -8,7 +8,7 @@ namespace Event_Map
 {
     internal class Admin : RegisteredUser
     {
-        public new string GetRole() {}
+        //public new string GetRole() {}
         public void CreateEvent(Event e) { }
         public void EditEvent(Event e) { }
         public void DeleteEvent(int eventID) { }

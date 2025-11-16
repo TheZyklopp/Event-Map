@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Event_Map
 {
-    internal class DatabaseManager : IEventDatabase
+    internal class DatabaseManager /*: IEventDatabase*/
     {
         public void SaveEvent (Event e)
         {
@@ -28,10 +28,10 @@ namespace Event_Map
 
         }
 
-        public List<Event> LoadEvent()
-        {
+        //public List<Event> LoadEvent()
+        //{
 
-        }
+        //}
 
     }
 }

@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 
 namespace Event_Map
 {
-    internal class Guest : IUser
+    internal class Guest /*: IUser*/
     {
-        public string GetRole() ;
-        public List<Event> BrowseEvents();
-        public RegisteredUser RegisterAccount(string name, string password);
+        //public string GetRole() ;
+        //public List<Event> BrowseEvents();
+        //public RegisteredUser RegisterAccount(string name, string password);
     }
 }
