@@ -19,7 +19,7 @@ namespace Event_Map
 
         private void EventInfoTextBox_TextChanged(object sender, EventArgs e)
         {
-            EventInfoTextBox.ReadOnly = true;
+            EventInfoTextBox.ReadOnly = true; 
         }
     }
 }

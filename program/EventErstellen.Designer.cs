@@ -109,7 +109,7 @@
             // VeranstaltungComboBox
             // 
             VeranstaltungComboBox.FormattingEnabled = true;
-            VeranstaltungComboBox.Location = new Point(24, 505);
+            VeranstaltungComboBox.Location = new Point(24, 504);
             VeranstaltungComboBox.Name = "VeranstaltungComboBox";
             VeranstaltungComboBox.Size = new Size(182, 33);
             VeranstaltungComboBox.TabIndex = 9;

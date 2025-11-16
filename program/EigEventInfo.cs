@@ -25,7 +25,7 @@ namespace Event_Map
 
         private void InfoTextBox_TextChanged(object sender, EventArgs e)
         {
-            InfoTextBox.ReadOnly = true;
+            InfoTextBox.ReadOnly = true; 
         }
     }
 }

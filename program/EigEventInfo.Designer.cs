@@ -36,7 +36,7 @@
             // 
             // AnmeldenButton
             // 
-            AnmeldenButton.Location = new Point(95, 310);
+            AnmeldenButton.Location = new Point(95, 309);
             AnmeldenButton.Name = "AnmeldenButton";
             AnmeldenButton.Size = new Size(112, 34);
             AnmeldenButton.TabIndex = 0;
