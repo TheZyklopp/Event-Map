@@ -58,5 +58,30 @@ namespace Event_Map
         {
             mapController.ShowMap(mapPanel);
         }
+
+        private async void UpdateDBButton_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                UpdateDBButton.Enabled = false;
+
+                // Connection Kommt eigentlich in die App.config?!?
+                // Daten die Gebraucht werden zum verbinden der DB
+                var connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
+
+                var importer = new BerlinEventImporter(connectionString);
+                await importer.UpdateDatabaseFromBerlinAsync();
+
+                MessageBox.Show("Datenbank mit Straﬂenfesten aktualisiert.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Fehler beim Aktualisieren:\n" + ex.Message);
+            }
+            finally
+            {
+                UpdateDBButton.Enabled = true;
+            }
+        }
     }
 }
