@@ -14,7 +14,7 @@ using System.Collections.Generic;
 namespace Event_Map
 {
     public class BerlinEventImporter
-    {
+    { 
         public async Task UpdateDatabaseFromBerlinAsync()
         { 
             //Create a Http Connection
