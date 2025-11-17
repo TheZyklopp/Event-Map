@@ -1,65 +1,70 @@
-﻿using System;
+﻿using CsvHelper;
+using CsvHelper.Configuration;
+using Event_Map;
+using System;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Security.Policy;
 using System.Threading.Tasks;
-using CsvHelper;
-using CsvHelper.Configuration;
-using Event_Map;
+using System.Collections.Generic;
 
 
 namespace Event_Map
 {
     public class BerlinEventImporter
     {
-        private readonly string _connectionString;
-
-        public BerlinEventImporter(string connectionString)
-        {
-            _connectionString = connectionString;
-        }
-
-        // öffentliches API: das rufst du vom Button aus
         public async Task UpdateDatabaseFromBerlinAsync()
         {
-            var url = "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=";
-            //erzeugt ein Objekt für HTTP anfragen
-            //using entfernt die variable direkt nach der nutzung.
-            using var httpClient = new HttpClient();
-            //Läd inhalt der CSV als Stream
-            using var stream = await httpClient.GetStreamAsync(url);
-            //liest den Stream im UTF8 Format
-            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
+            //Create a Http Connection
+            //start stream to url and read the Stream in UFT8 Format.
+            using var client = new HttpClient();
 
-            //NuGet CsvHelper 
+            var urls = new List<string>
+            {
+            "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=",
+            //"https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=",
+            };
+
+            //Configuration for CSV
+            //id;kategorie;bezirk;bezeichnung;plz;...
             var config = new CsvConfiguration(CultureInfo.GetCultureInfo("de-DE"))
             {
-                //spalten mit ; getrennt
                 Delimiter = ";",
-                //erste Zeile ist Kopfzeile
                 HasHeaderRecord = true
             };
 
-
-            using var csv = new CsvReader(reader, config);
-            var records = csv.GetRecords<BerlinCsvEvent>();
-
-            using var conn = new SqlConnection(_connectionString);
+            //sql Connection
+            var connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
+            using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync();
 
-            foreach (var ev in records)
+            //Loop for all URLS
+            foreach(var url in urls)
             {
-                var dateVon = ParseGermanDate(ev.von);
-                var dateBis = ParseGermanDate(ev.bis);
+                var (kategorie, prefix) = GetCategoryFromUrl(url);
+                //load CSVstream
+                using var stream = await client.GetStreamAsync(url);
+                using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
 
-                //SQL befehl der überprüft ob werte schon exestieren
-                var cmdText = @"
-                MERGE INTO BerlinEvents AS target
-                USING (SELECT @Id AS Id, @OriginalId AS OriginalId) AS source
-                ON target.OriginalId = source.OriginalId
+                //convert stream to CSV-Object
+                using var csv = new CsvReader(reader, config);
+                //give Data to BerlinCsvEvent
+                var records = csv.GetRecords<BerlinCsvEvent>();
 
-                WHEN NOT MATCHED THEN
+                foreach (var ev in records)
+                {
+                    var dateVon = ParseGermanDate(ev.von);
+                    var dateBis = ParseGermanDate(ev.bis);
+
+                    //SQL befehl der überprüft ob werte schon exestieren
+                    var cmdText = @"
+                    MERGE INTO BerlinEvents AS target
+                    USING (SELECT @Id AS Id) AS source
+                    ON target.Id = source.Id
+
+                    WHEN NOT MATCHED THEN
                     INSERT (
                          Id, OriginalId, Kategorie, Bezirk, Bezeichnung, Strasse, PLZ,
                          Von, Bis, Zeit, Veranstalter, Mail, WWW, Barrierefreiheit, Bemerkungen
@@ -68,48 +73,53 @@ namespace Event_Map
                         @Id, @OriginalId, @Kategorie, @Bezirk, @Bezeichnung, @Strasse, @PLZ,
                         @Von, @Bis, @Zeit, @Veranstalter, @Mail, @WWW, @Barrierefreiheit, @Bemerkungen
                     );
-                ";
+                    ";
+                    using var cmd = new SqlCommand(cmdText, conn);
 
-                using var cmd = new SqlCommand(cmdText, conn);
+                    //Set id and prefix
+                    int originalId = ev.id;
+                    string idMitPrefix = $"{prefix}{originalId}";
 
 
-                string kategorie = "Straßenfest"; // fest für diese URL
-                string prefix = "";
-
-                switch (kategorie)
-                {
-                    case "Straßenfest": prefix = "SF"; break;
-                    case "Wochenmarkt": prefix = "WM"; break;
-                    case "Kunstmarkt": prefix = "KM"; break;
-                    default: prefix = kategorie.Substring(0, 2).ToUpper(); break;
+                    //magic
+                    //adds Parameters to cmdText
+                    cmd.Parameters.AddWithValue("@Id", idMitPrefix);
+                    cmd.Parameters.AddWithValue("@OriginalId", originalId);
+                    cmd.Parameters.AddWithValue("@Kategorie", kategorie);
+                    cmd.Parameters.AddWithValue("@Bezirk", DbValue(ev.bezirk));
+                    cmd.Parameters.AddWithValue("@Bezeichnung", DbValue(ev.bezeichnung));
+                    cmd.Parameters.AddWithValue("@Strasse", DbValue(ev.strasse));
+                    cmd.Parameters.AddWithValue("@PLZ", DbValue(ev.plz));
+                    cmd.Parameters.AddWithValue("@Von", DbValue(dateVon));
+                    cmd.Parameters.AddWithValue("@Bis", DbValue(dateBis));
+                    cmd.Parameters.AddWithValue("@Zeit", DbValue(ev.zeit));
+                    cmd.Parameters.AddWithValue("@Veranstalter", DbValue(ev.veranstalter));
+                    cmd.Parameters.AddWithValue("@Mail", DbValue(ev.mail));
+                    cmd.Parameters.AddWithValue("@WWW", DbValue(ev.www));
+                    cmd.Parameters.AddWithValue("@Barrierefreiheit", DbValue(ev.barrierefreiheit));
+                    cmd.Parameters.AddWithValue("@Bemerkungen", DbValue(ev.bemerkungen));
+                    //send cmd command with all Parameters to SQL
+                    await cmd.ExecuteNonQueryAsync();
                 }
-
-                int originalId = ev.id;
-                string idMitPrefix = $"{prefix}{originalId}";
-
-                // Wir verwenden (object?)ev.xyz ?? DBNull.Value, weil SQL kein C#-null akzeptiert.
-                // CSV-Felder können leer sein -> ev.xyz ist dann null.
-                // Der Ausdruck wandelt den Wert zunächst in ein object um,
-                // und falls er null ist, wird stattdessen DBNull.Value gespeichert.
-                // Dadurch kann SQL den Wert korrekt als NULL einfügen.
-                cmd.Parameters.AddWithValue("@Id", idMitPrefix);
-                cmd.Parameters.AddWithValue("@OriginalId", originalId);
-                cmd.Parameters.AddWithValue("@Kategorie", kategorie);
-                cmd.Parameters.AddWithValue("@Bezirk", (object?)ev.bezirk ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Bezeichnung", (object?)ev.bezeichnung ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Strasse", (object?)ev.strasse ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@PLZ", (object?)ev.plz ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Von", (object?)dateVon ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Bis", (object?)dateBis ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Zeit", (object?)ev.zeit ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Veranstalter", (object?)ev.veranstalter ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Mail", (object?)ev.mail ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@WWW", (object?)ev.www ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Barrierefreiheit", (object?)ev.barrierefreiheit ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@Bemerkungen", (object?)ev.bemerkungen ?? DBNull.Value);
-
-                await cmd.ExecuteNonQueryAsync();
             }
+        }
+        
+        //check URL and set Prefix and Kategorie
+        private (string Kategorie, string Prefix) GetCategoryFromUrl(string url)
+        {
+            if (url.Contains("strassen-volksfeste"))
+                return ("Straßenfest", "SF");
+
+            if (url.Contains("weihnachtsmaerkte"))
+                return ("Weihnachtsmarkt", "WMK");
+
+            return ("Unbekannt", "EV");
+        }
+
+        //if value = Null then DBNull
+        //if value != Null then value
+        private object DbValue(object? value){
+            return value ?? DBNull.Value;
         }
 
         private DateTime? ParseGermanDate(string s)
