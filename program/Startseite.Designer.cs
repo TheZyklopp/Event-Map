@@ -135,7 +135,7 @@
             ErinnerungButton.TabIndex = 2;
             ErinnerungButton.Text = "Erinnerung";
             ErinnerungButton.UseVisualStyleBackColor = true;
-            ErinnerungButton.Click += EventErstellenButton_Click;
+            ErinnerungButton.Click += ErinnerungButton_Click;
             // 
             // RouteButton
             // 

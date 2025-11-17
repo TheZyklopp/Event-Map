@@ -8,11 +8,11 @@ namespace Event_Map
 {
     internal class RegisteredUser /*: IUser*/
     {
-        public int userID;
-        public string name;
-        public double latitude;
-        public double longitude;
-        public List<Event> joinedEvents = new List<Event>();
+        private int userID;
+        private string name;
+        private double latitude;
+        private double longitude;
+        private List<Event> joinedEvents = new List<Event>();
 
         //public string GetRole();
         //public string GetName();

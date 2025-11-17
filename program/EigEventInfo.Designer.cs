@@ -28,12 +28,70 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "EigEventInfo";
+            AnmeldenButton = new Button();
+            TeilenButton = new Button();
+            InfoTextBox = new TextBox();
+            SchliessenButton = new Button();
+            SuspendLayout();
+            // 
+            // AnmeldenButton
+            // 
+            AnmeldenButton.Location = new Point(95, 309);
+            AnmeldenButton.Name = "AnmeldenButton";
+            AnmeldenButton.Size = new Size(112, 34);
+            AnmeldenButton.TabIndex = 0;
+            AnmeldenButton.Text = "Anmelden";
+            AnmeldenButton.UseVisualStyleBackColor = true;
+            // 
+            // TeilenButton
+            // 
+            TeilenButton.Location = new Point(95, 370);
+            TeilenButton.Name = "TeilenButton";
+            TeilenButton.Size = new Size(112, 34);
+            TeilenButton.TabIndex = 1;
+            TeilenButton.Text = "Teilen";
+            TeilenButton.UseVisualStyleBackColor = true;
+            // 
+            // InfoTextBox
+            // 
+            InfoTextBox.Location = new Point(12, 12);
+            InfoTextBox.Multiline = true;
+            InfoTextBox.Name = "InfoTextBox";
+            InfoTextBox.Size = new Size(266, 266);
+            InfoTextBox.TabIndex = 3;
+            InfoTextBox.Text = "Hier kommen die Event Infos rein";
+            InfoTextBox.TextChanged += InfoTextBox_TextChanged;
+            // 
+            // SchliessenButton
+            // 
+            SchliessenButton.Location = new Point(95, 430);
+            SchliessenButton.Name = "SchliessenButton";
+            SchliessenButton.Size = new Size(112, 34);
+            SchliessenButton.TabIndex = 4;
+            SchliessenButton.Text = "Schließen";
+            SchliessenButton.UseVisualStyleBackColor = true;
+            SchliessenButton.Click += SchliessenButton_Click;
+            // 
+            // EigEventInfo
+            // 
+            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(296, 485);
+            Controls.Add(SchliessenButton);
+            Controls.Add(InfoTextBox);
+            Controls.Add(TeilenButton);
+            Controls.Add(AnmeldenButton);
+            Name = "EigEventInfo";
+            Text = "EigEventInfo";
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
+
+        private Button AnmeldenButton;
+        private Button TeilenButton;
+        private TextBox InfoTextBox;
+        private Button SchliessenButton;
     }
 }

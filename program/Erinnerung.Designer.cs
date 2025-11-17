@@ -82,6 +82,7 @@
             textBox1.Size = new Size(150, 150);
             textBox1.TabIndex = 4;
             textBox1.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n";
+            textBox1.TextChanged += textBox1_TextChanged;
             // 
             // textBox2
             // 
@@ -91,6 +92,7 @@
             textBox2.Size = new Size(150, 150);
             textBox2.TabIndex = 5;
             textBox2.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n";
+            textBox2.TextChanged += textBox2_TextChanged;
             // 
             // textBox3
             // 
@@ -100,6 +102,7 @@
             textBox3.Size = new Size(150, 150);
             textBox3.TabIndex = 6;
             textBox3.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n";
+            textBox3.TextChanged += textBox3_TextChanged;
             // 
             // textBox4
             // 
@@ -109,6 +112,7 @@
             textBox4.Size = new Size(150, 150);
             textBox4.TabIndex = 7;
             textBox4.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n";
+            textBox4.TextChanged += textBox4_TextChanged;
             // 
             // Erinnerung
             // 
