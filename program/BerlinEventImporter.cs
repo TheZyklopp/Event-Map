@@ -16,7 +16,7 @@ namespace Event_Map
     public class BerlinEventImporter
     {
         public async Task UpdateDatabaseFromBerlinAsync()
-        {
+        { 
             //Create a Http Connection
             //start stream to url and read the Stream in UFT8 Format.
             using var client = new HttpClient();
