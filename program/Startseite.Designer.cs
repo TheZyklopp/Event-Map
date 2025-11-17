@@ -41,16 +41,18 @@
             RouteButton = new Button();
             AbmeldenButton = new Button();
             mapPanel = new Panel();
+            UpdateDBButton = new ToolStripButton();
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // toolStrip1
             // 
             toolStrip1.ImageScalingSize = new Size(24, 24);
-            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilter, DatumFilter, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilter, DatumFilter, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton, UpdateDBButton });
             toolStrip1.Location = new Point(0, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(570, 25);
+            toolStrip1.Padding = new Padding(0, 0, 4, 0);
+            toolStrip1.Size = new Size(1059, 42);
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip1";
             // 
@@ -60,7 +62,7 @@
             EventFilter.Image = (Image)resources.GetObject("EventFilter.Image");
             EventFilter.ImageTransparentColor = Color.Magenta;
             EventFilter.Name = "EventFilter";
-            EventFilter.Size = new Size(78, 22);
+            EventFilter.Size = new Size(155, 36);
             EventFilter.Text = "Event Filter";
             // 
             // DatumFilter
@@ -69,7 +71,7 @@
             DatumFilter.Image = (Image)resources.GetObject("DatumFilter.Image");
             DatumFilter.ImageTransparentColor = Color.Magenta;
             DatumFilter.Name = "DatumFilter";
-            DatumFilter.Size = new Size(85, 22);
+            DatumFilter.Size = new Size(168, 36);
             DatumFilter.Text = "Datum Filter";
             // 
             // AnmeldenButton
@@ -78,7 +80,7 @@
             AnmeldenButton.Image = (Image)resources.GetObject("AnmeldenButton.Image");
             AnmeldenButton.ImageTransparentColor = Color.Magenta;
             AnmeldenButton.Name = "AnmeldenButton";
-            AnmeldenButton.Size = new Size(66, 22);
+            AnmeldenButton.Size = new Size(128, 36);
             AnmeldenButton.Text = "Anmelden";
             AnmeldenButton.Click += AnmeldenButton_Click;
             // 
@@ -88,7 +90,7 @@
             RegistrierenButton.Image = (Image)resources.GetObject("RegistrierenButton.Image");
             RegistrierenButton.ImageTransparentColor = Color.Magenta;
             RegistrierenButton.Name = "RegistrierenButton";
-            RegistrierenButton.Size = new Size(73, 22);
+            RegistrierenButton.Size = new Size(144, 36);
             RegistrierenButton.Text = "Registrieren";
             RegistrierenButton.ToolTipText = "Registrieren";
             RegistrierenButton.Click += RegistrierenButton_Click;
@@ -99,7 +101,7 @@
             InfoButton.Image = (Image)resources.GetObject("InfoButton.Image");
             InfoButton.ImageTransparentColor = Color.Magenta;
             InfoButton.Name = "InfoButton";
-            InfoButton.Size = new Size(32, 22);
+            InfoButton.Size = new Size(60, 36);
             InfoButton.Text = "Info";
             InfoButton.Click += InfoButton_Click;
             // 
@@ -109,16 +111,16 @@
             InfoEigButton.Image = (Image)resources.GetObject("InfoEigButton.Image");
             InfoEigButton.ImageTransparentColor = Color.Magenta;
             InfoEigButton.Name = "InfoEigButton";
-            InfoEigButton.Size = new Size(54, 22);
+            InfoEigButton.Size = new Size(104, 36);
             InfoEigButton.Text = "Info Eig.";
             InfoEigButton.Click += InfoEigButton_Click;
             // 
             // EventErstellenButton
             // 
-            EventErstellenButton.Location = new Point(480, 30);
-            EventErstellenButton.Margin = new Padding(2);
+            EventErstellenButton.Location = new Point(891, 64);
+            EventErstellenButton.Margin = new Padding(4, 4, 4, 4);
             EventErstellenButton.Name = "EventErstellenButton";
-            EventErstellenButton.Size = new Size(84, 44);
+            EventErstellenButton.Size = new Size(156, 94);
             EventErstellenButton.TabIndex = 1;
             EventErstellenButton.Text = "Event erstellen";
             EventErstellenButton.UseVisualStyleBackColor = true;
@@ -126,10 +128,10 @@
             // 
             // ErinnerungButton
             // 
-            ErinnerungButton.Location = new Point(480, 78);
-            ErinnerungButton.Margin = new Padding(2);
+            ErinnerungButton.Location = new Point(891, 166);
+            ErinnerungButton.Margin = new Padding(4, 4, 4, 4);
             ErinnerungButton.Name = "ErinnerungButton";
-            ErinnerungButton.Size = new Size(84, 36);
+            ErinnerungButton.Size = new Size(156, 77);
             ErinnerungButton.TabIndex = 2;
             ErinnerungButton.Text = "Erinnerung";
             ErinnerungButton.UseVisualStyleBackColor = true;
@@ -137,10 +139,10 @@
             // 
             // RouteButton
             // 
-            RouteButton.Location = new Point(480, 126);
-            RouteButton.Margin = new Padding(2);
+            RouteButton.Location = new Point(891, 269);
+            RouteButton.Margin = new Padding(4, 4, 4, 4);
             RouteButton.Name = "RouteButton";
-            RouteButton.Size = new Size(84, 36);
+            RouteButton.Size = new Size(156, 77);
             RouteButton.TabIndex = 3;
             RouteButton.Text = "Route anzeigen";
             RouteButton.UseVisualStyleBackColor = true;
@@ -148,10 +150,10 @@
             // 
             // AbmeldenButton
             // 
-            AbmeldenButton.Location = new Point(480, 293);
-            AbmeldenButton.Margin = new Padding(2);
+            AbmeldenButton.Location = new Point(891, 625);
+            AbmeldenButton.Margin = new Padding(4, 4, 4, 4);
             AbmeldenButton.Name = "AbmeldenButton";
-            AbmeldenButton.Size = new Size(84, 21);
+            AbmeldenButton.Size = new Size(156, 45);
             AbmeldenButton.TabIndex = 4;
             AbmeldenButton.Text = "Abmelden";
             AbmeldenButton.UseVisualStyleBackColor = true;
@@ -159,24 +161,35 @@
             // 
             // mapPanel
             // 
-            mapPanel.Location = new Point(12, 45);
+            mapPanel.Location = new Point(22, 96);
+            mapPanel.Margin = new Padding(6, 6, 6, 6);
             mapPanel.Name = "mapPanel";
-            mapPanel.Size = new Size(436, 265);
+            mapPanel.Size = new Size(810, 565);
             mapPanel.TabIndex = 5;
+            // 
+            // UpdateDBButton
+            // 
+            UpdateDBButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            UpdateDBButton.Image = (Image)resources.GetObject("UpdateDBButton.Image");
+            UpdateDBButton.ImageTransparentColor = Color.Magenta;
+            UpdateDBButton.Name = "UpdateDBButton";
+            UpdateDBButton.Size = new Size(126, 36);
+            UpdateDBButton.Text = "UpdateDB";
+            UpdateDBButton.Click += UpdateDBButton_Click;
             // 
             // Startseite
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(570, 322);
+            ClientSize = new Size(1059, 687);
             Controls.Add(mapPanel);
             Controls.Add(AbmeldenButton);
             Controls.Add(RouteButton);
             Controls.Add(ErinnerungButton);
             Controls.Add(EventErstellenButton);
             Controls.Add(toolStrip1);
-            Margin = new Padding(2);
+            Margin = new Padding(4, 4, 4, 4);
             Name = "Startseite";
             Text = "Event Map";
             Load += Startseite_Load;
@@ -200,5 +213,6 @@
         private ToolStripButton InfoButton;
         private ToolStripButton InfoEigButton;
         private Panel mapPanel;
+        private ToolStripButton UpdateDBButton;
     }
 }

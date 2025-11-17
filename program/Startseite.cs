@@ -58,5 +58,27 @@ namespace Event_Map
         {
             mapController.ShowMap(mapPanel);
         }
+
+        private async void UpdateDBButton_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                UpdateDBButton.Enabled = false;
+
+                var importer = new BerlinEventImporter();
+
+                await importer.UpdateDatabaseFromBerlinAsync();
+
+                MessageBox.Show("Datenbank aktualisiert.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Fehler beim Aktualisieren:\n" + ex.Message);
+            }
+            finally
+            {
+                UpdateDBButton.Enabled = true;
+            }
+        }
     }
 }
