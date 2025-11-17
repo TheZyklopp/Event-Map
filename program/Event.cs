@@ -28,12 +28,18 @@ namespace Event_Map
         }
 
         public void AddPaticipant(RegisteredUser user)
+            // If the user is not yrt logged in, add him
         {
+            if (!participants.Contains(user))
+                participants.Add(user);
+
 
         }
 
         public void RemovePaticipant(RegisteredUser user)
+            // if they are already logged in, remove them 
         {
+            participants.Remove(user);
 
         }
     }
