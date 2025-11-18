@@ -11,7 +11,7 @@ namespace Event_Map
 
         public List<Event> LoadEvents()
         {
-
+            return events;
         }
         public void SaveUserEvent(RegisteredUser participantionUser, Event e)
         {
@@ -19,12 +19,14 @@ namespace Event_Map
         }
         public void AddEvent(Event e)
         {
+            events.Add(e);
 
         }
         public void DeleteEvent(Event e)
         {
 
         }
+        private List<Event> events = new List<Event>();
 
     }
 }
