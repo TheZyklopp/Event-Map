@@ -14,6 +14,7 @@ namespace Event_Map
     public partial class EventErstellen : Form
     {
         MapController mapController = new MapController();
+        Adress adress = new Adress();
 
         public EventErstellen()
         {
@@ -22,8 +23,9 @@ namespace Event_Map
 
         private void buttonSpeichern_Click(object sender, EventArgs e)
         {
-            string adresse = textBoxAdress.Text;
-            
+            MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress, textBoxHouseNumber, textBoxPostalCode));
+
         }
+
     }
 }
