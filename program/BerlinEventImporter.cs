@@ -16,7 +16,7 @@ namespace Event_Map
     public class BerlinEventImporter
     { 
         public async Task UpdateDatabaseFromBerlinAsync()
-        { 
+        {
             //Create a Http Connection
             //start stream to url and read the Stream in UFT8 Format.
             using var client = new HttpClient();
@@ -122,23 +122,28 @@ namespace Event_Map
             return value ?? DBNull.Value;
         }
 
+        //muss noch bearbeitet werden das auch 1.1.24 erkannt wird und in 01.01.2024 Formatiert wird.
+        //https://learn.microsoft.com/en-us/dotnet/api/system.datetime.tryparseexact?view=net-9.0&utm_source=chatgpt.com
         private DateTime? ParseGermanDate(string s)
         {
             if (string.IsNullOrWhiteSpace(s))
-                return null;
-
-            if (DateTime.TryParseExact(
-                    s.Trim(),
-                    "dd.MM.yyyy",
-                    CultureInfo.GetCultureInfo("de-DE"),
-                    DateTimeStyles.None,
-                    out var dt))
             {
-                return dt;
+                return null;
             }
-
+            string input = s.Trim();
+            DateTime parsedDate;
+            bool success = DateTime.TryParseExact(
+                input,
+                "dd.MM.yyyy",
+                CultureInfo.GetCultureInfo("de-DE"),
+                DateTimeStyles.None,
+                out parsedDate
+            );
+            if (success)
+            {
+                return parsedDate;
+            }
             return null;
         }
     }
 }
-
