@@ -16,5 +16,10 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+        private void Registrieren_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

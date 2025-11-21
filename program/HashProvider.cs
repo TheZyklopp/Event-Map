@@ -11,13 +11,13 @@ namespace Event_Map
     {
         public static string HashPassword(string password)
         {
-            // Generiert einen Hash mit einem intern verwalteten Salt
+            //Creat an hash
             return BCrypt.Net.BCrypt.HashPassword(password);
         }
 
         public static bool VerifyPassword(string password, string hash)
         {
-            // Vergleicht das Klartext-Passwort mit dem gespeicherten Hash
+            //// Compares the plaintext password with the stored hash
             return BCrypt.Net.BCrypt.Verify(password, hash);
         }
     }
