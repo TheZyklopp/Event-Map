@@ -1,8 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,8 +10,8 @@ namespace Event_Map
     // Concrete implementation of IUserDatabase, responsible for SQL operations on dbo.Users.
     internal class UserDatabaseManager : IUserDatabase
     {
-        // IMPORTANT: Replace this with your full connection string
-        private readonly string _connectionString = "Server=tcp:eventmap-sqlserver.database.windows.net,...;User ID=...;Password=...";
+
+        private readonly string _connectionString = "Server=tcp:eventmap-sqlserver.database.windows.net,1433;Initial Catalog=eventmapdb;Persist Security Info=False;User ID=sqladmin;Password=XvME253g00C5;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
 
         public bool SaveUser(RegisteredUser user)
         {

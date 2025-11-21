@@ -41,7 +41,7 @@
             // NameTextBox
             // 
             NameTextBox.Location = new Point(195, 44);
-            NameTextBox.Margin = new Padding(2, 2, 2, 2);
+            NameTextBox.Margin = new Padding(2);
             NameTextBox.Name = "NameTextBox";
             NameTextBox.Size = new Size(121, 27);
             NameTextBox.TabIndex = 0;
@@ -50,7 +50,7 @@
             // EMailTextBox
             // 
             EMailTextBox.Location = new Point(195, 118);
-            EMailTextBox.Margin = new Padding(2, 2, 2, 2);
+            EMailTextBox.Margin = new Padding(2);
             EMailTextBox.Name = "EMailTextBox";
             EMailTextBox.Size = new Size(121, 27);
             EMailTextBox.TabIndex = 1;
@@ -59,7 +59,7 @@
             // PassTextBox
             // 
             PassTextBox.Location = new Point(195, 193);
-            PassTextBox.Margin = new Padding(2, 2, 2, 2);
+            PassTextBox.Margin = new Padding(2);
             PassTextBox.Name = "PassTextBox";
             PassTextBox.Size = new Size(121, 27);
             PassTextBox.TabIndex = 2;
@@ -98,22 +98,24 @@
             // RegistButton
             // 
             RegistButton.Location = new Point(10, 230);
-            RegistButton.Margin = new Padding(2, 2, 2, 2);
+            RegistButton.Margin = new Padding(2);
             RegistButton.Name = "RegistButton";
             RegistButton.Size = new Size(90, 27);
             RegistButton.TabIndex = 6;
             RegistButton.Text = "Registrieren";
             RegistButton.UseVisualStyleBackColor = true;
+            RegistButton.Click += RegistButton_Click;
             // 
             // AbbButton
             // 
             AbbButton.Location = new Point(386, 230);
-            AbbButton.Margin = new Padding(2, 2, 2, 2);
+            AbbButton.Margin = new Padding(2);
             AbbButton.Name = "AbbButton";
             AbbButton.Size = new Size(90, 27);
             AbbButton.TabIndex = 7;
             AbbButton.Text = "Abbrechen";
             AbbButton.UseVisualStyleBackColor = true;
+            AbbButton.Click += AbbButton_Click;
             // 
             // Registrieren
             // 
@@ -129,7 +131,7 @@
             Controls.Add(PassTextBox);
             Controls.Add(EMailTextBox);
             Controls.Add(NameTextBox);
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             Name = "Registrieren";
             Text = "Registrieren";
             Load += Registrieren_Load;
