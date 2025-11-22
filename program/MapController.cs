@@ -12,7 +12,15 @@ namespace Event_Map
         private EventManager eventManager;
         private GMapControl gmap;
         private GMapOverlay markerOverlay; // Overlay for marker in CreateMarkerOnMap (doesn't work without it)
-
+        private Dictionary<string, GMarkerGoogleType> markerColorDict = new Dictionary<string, GMarkerGoogleType> // Dictionary for MarkerColors
+        {
+            {"red", GMarkerGoogleType.red },
+            {"blue", GMarkerGoogleType.blue },
+            {"green", GMarkerGoogleType.green },
+            {"orange",GMarkerGoogleType.orange },
+            {"purple", GMarkerGoogleType.purple },
+            {"pink", GMarkerGoogleType.pink },
+        };
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
         //function should be executed when Startseite loads
@@ -44,30 +52,16 @@ namespace Event_Map
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
         public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor)
         {
-            GMarkerGoogleType gMarkerColor; // is used for color of marker
+            GMarkerGoogleType selectedColor = GMarkerGoogleType.red; // red is default color, if the string is not a key of the Dictionary
 
-            //decides which color the marker will have based on input string (default: red)
-            //mb dictionaray later !!!!
-            if (markerColor == "red")
+            // if the entered string for markerColor is a key of the markerColorDictionary, use the value of the Dictionary for selectedColor
+            if (markerColorDict.ContainsKey(markerColor))
             {
-                gMarkerColor = GMarkerGoogleType.red;
-            }
-            else if (markerColor == "green")
-            {
-                gMarkerColor = GMarkerGoogleType.green;
-            }
-            else if (markerColor == "blue")
-            {
-                gMarkerColor = GMarkerGoogleType.blue;
-            }
-            else
-            {
-                gMarkerColor = GMarkerGoogleType.red;
+                selectedColor = markerColorDict[markerColor];
             }
 
-            GMarkerGoogle marker = new GMarkerGoogle (coordinates, gMarkerColor); //defines marker pos. and color
+            GMarkerGoogle marker = new GMarkerGoogle (coordinates, selectedColor); //defines marker pos. and color
             markerOverlay.Markers.Add(marker); // adds marker to overlay
-            
         }
 
 
