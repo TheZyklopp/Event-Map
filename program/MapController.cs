@@ -47,6 +47,7 @@ namespace Event_Map
             GMarkerGoogleType gMarkerColor; // is used for color of marker
 
             //decides which color the marker will have based on input string (default: red)
+            //mb dictionaray later !!!!
             if (markerColor == "red")
             {
                 gMarkerColor = GMarkerGoogleType.red;

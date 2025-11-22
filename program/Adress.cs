@@ -19,14 +19,14 @@ namespace Event_Map
             return $"{Street} {HouseNumber}, {PostalCode} {City}, {Country}";
         }
 
-        //ChatGPT Prompt: wie lese ich Daten aus einer TextBox in C#
-        public string CreateAdressFromTextBoxInput (TextBox street, TextBox houseNumber, TextBox postalCode)
+        //ChatGPT Prompt: wie lese ich Daten aus einer TextBox in C# , string als angabe
+        public string CreateAdressFromTextBoxInput (string street, string houseNumber, string postalCode)
         {
-            string streetAsString = street.Text;
-            string houseNumberAsString = houseNumber.Text;
-            string postalCodeAsString = postalCode.Text;
+            string streetAsString = street;
+            string houseNumberAsString = houseNumber;
+            string postalCodeAsString = postalCode;
 
-            return $"{street.Text} {houseNumber.Text}, {postalCode.Text} {City}, {Country}";
+            return $"{street} {houseNumber}, {postalCode} {City}, {Country}";
         }
     }
 }

@@ -23,7 +23,7 @@ namespace Event_Map
 
         private void buttonSpeichern_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress, textBoxHouseNumber, textBoxPostalCode));
+            MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text));
 
         }
 
