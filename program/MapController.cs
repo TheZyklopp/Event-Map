@@ -10,7 +10,7 @@ namespace Event_Map
         private IUser currentUser;
         private UserLocationService locationService;
         private EventManager eventManager;
-        private GMapControl gmap;
+        private GMapControl gmap = new GMapControl();
         private GMapOverlay markerOverlay; // Overlay for marker in CreateMarkerOnMap (doesn't work without it)
         private Dictionary<string, GMarkerGoogleType> markerColorDict = new Dictionary<string, GMarkerGoogleType> // Dictionary for MarkerColors
         {
@@ -20,18 +20,22 @@ namespace Event_Map
             {"orange",GMarkerGoogleType.orange },
             {"purple", GMarkerGoogleType.purple },
             {"pink", GMarkerGoogleType.pink },
+            {"yellow", GMarkerGoogleType.yellow },
         };
+
+        private GMapOverlay overlayForMarkers = new GMapOverlay("markerOverlay");
+     
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
         //function should be executed when Startseite loads
         public void ShowMap(Control mapParentObj)
         {
-            gmap = new GMapControl(); //creates a new object of GMapControl to use functions from GMap
+            //gmap = new GMapControl(); //creates a new object of GMapControl to use functions from GMap
             gmap.Parent = mapParentObj; //uses a Control object as a "paintBox" to draw the map inside there
             gmap.Dock = DockStyle.Fill; //uses parent borders as borders where to draw (.Fill uses all borders)
 
             GMaps.Instance.Mode = AccessMode.ServerOnly; //allows GMap to use Maps from the Internet
-            gmap.MapProvider = GMapProviders.GoogleMap; // uses GoogleMaps as a MapProvider
+            gmap.MapProvider = GMapProviders.OpenStreetMap; // uses GoogleMaps as a MapProvider
 
             //allows to Zoom in and out of the map (without this zoom doesnt work properly)
             gmap.MinZoom = 10; //min Zoom if you set higher you cannot zoom out as far
@@ -45,8 +49,8 @@ namespace Event_Map
             gmap.DragButton = MouseButtons.Left; //sets left mouse buttons to be able to drag the map
 
             // CreateMarkerOnMap
-            markerOverlay = new GMapOverlay("markerOverlay"); // creates new GMapOverlay for markers
-            gmap.Overlays.Add(markerOverlay); // adds overlay for markers to gmap
+            //markerOverlay = new GMapOverlay("markerOverlay"); // creates new GMapOverlay for markers
+            gmap.Overlays.Add(overlayForMarkers); // adds overlay for markers to gmap
         }
 
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
@@ -61,19 +65,20 @@ namespace Event_Map
             }
 
             GMarkerGoogle marker = new GMarkerGoogle (coordinates, selectedColor); //defines marker pos. and color
-            markerOverlay.Markers.Add(marker); // adds marker to overlay
+            overlayForMarkers.Markers.Add(marker);// adds marker to overlay
+            //gmap.Position = coordinates; // camera jumps to new created point
         }
 
 
 
-        public void SetCurrentUser(IUser u) { }
-        public void ShowUserLocation() { }
-        public void ShowNearbyEvents(List<Event> events) { }
-        public void AddEventForUser(Event e) { }
-        public void OnEventClicked(Event e) { }
-        public void OnLogin(string username, string password) { }
-        public void OnAdminDeleteEvent(int eventID) { }
-        public void ShowRoute(Event e) { }
+        //public void SetCurrentUser(IUser u) { }
+        //public void ShowUserLocation() { }
+        //public void ShowNearbyEvents(List<Event> events) { }
+        //public void AddEventForUser(Event e) { }
+        //public void OnEventClicked(Event e) { }
+        //public void OnLogin(string username, string password) { }
+        //public void OnAdminDeleteEvent(int eventID) { }
+        //public void ShowRoute(Event e) { }
     }
 }
 

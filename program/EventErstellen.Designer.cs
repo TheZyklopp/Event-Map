@@ -37,6 +37,7 @@
             textBoxHouseNumber = new TextBox();
             textBoxPostalCode = new TextBox();
             textBoxCity = new TextBox();
+            CreateCoordinatesButton = new Button();
             SuspendLayout();
             // 
             // textBoxAdress
@@ -113,11 +114,22 @@
             textBoxCity.Size = new Size(132, 23);
             textBoxCity.TabIndex = 8;
             // 
+            // CreateCoordinatesButton
+            // 
+            CreateCoordinatesButton.Location = new Point(63, 379);
+            CreateCoordinatesButton.Name = "CreateCoordinatesButton";
+            CreateCoordinatesButton.Size = new Size(133, 23);
+            CreateCoordinatesButton.TabIndex = 9;
+            CreateCoordinatesButton.Text = "Create Coordinates";
+            CreateCoordinatesButton.UseVisualStyleBackColor = true;
+            CreateCoordinatesButton.Click += CreateCoordinatesButton_Click;
+            // 
             // EventErstellen
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(382, 451);
+            Controls.Add(CreateCoordinatesButton);
             Controls.Add(textBoxCity);
             Controls.Add(textBoxPostalCode);
             Controls.Add(textBoxHouseNumber);
@@ -144,5 +156,6 @@
         private TextBox textBoxHouseNumber;
         private TextBox textBoxPostalCode;
         private TextBox textBoxCity;
+        private Button CreateCoordinatesButton;
     }
 }

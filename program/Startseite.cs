@@ -5,6 +5,8 @@ namespace Event_Map
     public partial class Startseite : Form
     {
         MapController mapController = new MapController();
+        StringToCoordinateConverter converter = new StringToCoordinateConverter();
+        Adress adress = new Adress();
         public Startseite()
         {
             InitializeComponent();
@@ -14,7 +16,6 @@ namespace Event_Map
         {
             using var dialog = new Erinnerung();
             dialog.ShowDialog(this);
-            //mapController.CreateMarkerOnMap(new PointLatLng(52.530956, 13.474388), "purple"); markertest
         }
 
         private void AnmeldenButton_Click(object sender, EventArgs e)
@@ -43,9 +44,8 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen();
+            using var dialog = new EventErstellen(mapController); // mapController is handed over to EventErstellen, so they use same instance of MapController
             dialog.ShowDialog(this);
-           // mapController.CreateMarkerOnMap(new PointLatLng(52.554251, 13.463402), ""); // markertest
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
@@ -61,7 +61,10 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+           
         }
 
+    
+      
     }
 }

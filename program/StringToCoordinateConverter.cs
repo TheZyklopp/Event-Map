@@ -15,5 +15,31 @@ namespace Event_Map
         // dictionary for adresses => map coordinates
         private readonly Dictionary<string, PointLatLng> addressToCoordinatesDict = new Dictionary<string, PointLatLng>();
 
+        // Converts a adress (string) into coordinates (PointLatLng)
+        public PointLatLng GetCoordinatesFromAddress(string address)
+        {
+            // variable which shows if the input adress exists
+            // GeoStatusCode.OK => everthing is OK ; GeoStatusCode.ZERO_Results => no Adress found ; GeoStatusCode.ERROR => Error ...
+            // everything other than GeoCoderStatus.OK doesnt seem to work !!!
+            GeoCoderStatusCode status; 
+
+            // uses OpenStreetMap to convert the adress into a PointLatLng
+            // GetPoint needs an adress and a GeocoderstatusCode
+            var point = GMapProviders.OpenStreetMap.GetPoint(address, out status); 
+
+            // if the GeoStatusCode is OK and point is not null return the point else it will return the Point(0,0)(bad)(change later)
+          if (status == GeoCoderStatusCode.OK && point != null)
+            {
+                return (PointLatLng)point;
+            }
+          else
+            {
+                MessageBox.Show("Die Adresse konnte nicht zugeordnet werden");
+                return new PointLatLng(0, 0);
+            }
+            
+        }
+
+
     }
 }
