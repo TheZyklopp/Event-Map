@@ -9,6 +9,8 @@ namespace Event_Map
     internal interface IUser
     {
         
+        int UserID {  get; set; }
+        string Name {  get; set; }
         string GetRole();
         List<Event> BrowseEvents();
     }
