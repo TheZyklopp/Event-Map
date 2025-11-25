@@ -16,5 +16,15 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+        private void EMailadresseLabel_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void EMailadresseTextBox_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }
