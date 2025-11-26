@@ -19,7 +19,7 @@ namespace Event_Map
         // Turns a Guest into a RegisteredUser
         public RegisteredUser RegisterAccount(string name, string password)
         {
-            return new RegisteredUser { Username = name };
+            return new RegisteredUser { Name = name };
         }
     }
 }
