@@ -18,13 +18,29 @@ namespace Event_Map
         public async Task UpdateDatabaseFromBerlinAsync()
         {
             //Create a Http Connection
-            //start stream to url and read the Stream in UFT8 Format.
             using var client = new HttpClient();
 
-            var urls = new List<string>
+            //eventprovider erstellen.
+            var providers = new List<EventProvider>
+{
+            new EventProvider
             {
-            "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=",
-            //"https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=",
+                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=",
+                Kategorie = "Straßenfest",
+                Prefix = "SF"
+            },
+            new EventProvider
+            {
+                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=",
+                Kategorie = "Weihnachtsmarkt",
+                Prefix = "WMK"
+            },
+            /*new EventProvider
+            {
+                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/wochen-troedelmaerkte/index.php/index/all.csv?q=",
+                Kategorie = "Wochenmarkt",
+               Prefix = "WTM"
+            }*/
             };
 
             //Configuration for CSV
@@ -40,17 +56,25 @@ namespace Event_Map
             using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync();
 
-            //Loop for all URLS
-            foreach(var url in urls)
+            //Loop for all providers
+            foreach(var provider in providers)
             {
-                var (kategorie, prefix) = GetCategoryFromUrl(url);
-                //load CSVstream
-                using var stream = await client.GetStreamAsync(url);
+                // Load CSV stream from URL
+                using var stream = await client.GetStreamAsync(provider.Url);
                 using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
-
-                //convert stream to CSV-Object
                 using var csv = new CsvReader(reader, config);
-                //give Data to BerlinCsvEvent
+
+                if (provider.Prefix == "SF")
+                {
+                    // Registers the mapping rules defined in StrassenfestMap.
+                    csv.Context.RegisterClassMap<StrassenfestMap>();
+                }
+                else if (provider.Prefix == "WMK")
+                {
+                    csv.Context.RegisterClassMap<WeihnachtsmarktMap>();
+                }
+
+                // Converts each row of the CSV file into a BerlinCsvEvent object
                 var records = csv.GetRecords<BerlinCsvEvent>();
 
                 foreach (var ev in records)
@@ -58,7 +82,11 @@ namespace Event_Map
                     var dateVon = ParseGermanDate(ev.von);
                     var dateBis = ParseGermanDate(ev.bis);
 
-                    //SQL befehl der überprüft ob werte schon exestieren
+                    //ID with prefix
+                    int originalId = ev.id;
+                    string idMitPrefix = $"{provider.Prefix}{originalId}";
+
+                    // SQL MERGE command
                     var cmdText = @"
                     MERGE INTO BerlinEvents AS target
                     USING (SELECT @Id AS Id) AS source
@@ -74,18 +102,14 @@ namespace Event_Map
                         @Von, @Bis, @Zeit, @Veranstalter, @Mail, @WWW, @Barrierefreiheit, @Bemerkungen
                     );
                     ";
+
+                    //connect with SQL
                     using var cmd = new SqlCommand(cmdText, conn);
 
-                    //Set id and prefix
-                    int originalId = ev.id;
-                    string idMitPrefix = $"{prefix}{originalId}";
-
-
-                    //magic
-                    //adds Parameters to cmdText
+                    // Add parameters to SQL command
                     cmd.Parameters.AddWithValue("@Id", idMitPrefix);
                     cmd.Parameters.AddWithValue("@OriginalId", originalId);
-                    cmd.Parameters.AddWithValue("@Kategorie", kategorie);
+                    cmd.Parameters.AddWithValue("@Kategorie", provider.Kategorie);
                     cmd.Parameters.AddWithValue("@Bezirk", DbValue(ev.bezirk));
                     cmd.Parameters.AddWithValue("@Bezeichnung", DbValue(ev.bezeichnung));
                     cmd.Parameters.AddWithValue("@Strasse", DbValue(ev.strasse));
@@ -98,31 +122,19 @@ namespace Event_Map
                     cmd.Parameters.AddWithValue("@WWW", DbValue(ev.www));
                     cmd.Parameters.AddWithValue("@Barrierefreiheit", DbValue(ev.barrierefreiheit));
                     cmd.Parameters.AddWithValue("@Bemerkungen", DbValue(ev.bemerkungen));
-                    //send cmd command with all Parameters to SQL
+
                     await cmd.ExecuteNonQueryAsync();
                 }
             }
         }
         
-        //check URL and set Prefix and Kategorie
-        private (string Kategorie, string Prefix) GetCategoryFromUrl(string url)
-        {
-            if (url.Contains("strassen-volksfeste"))
-                return ("Straßenfest", "SF");
-
-            if (url.Contains("weihnachtsmaerkte"))
-                return ("Weihnachtsmarkt", "WMK");
-
-            return ("Unbekannt", "EV");
-        }
-
-        //if value = Null then DBNull
+        //if value = Null then DBNull.
         //if value != Null then value
         private object DbValue(object? value){
             return value ?? DBNull.Value;
         }
 
-        //muss noch bearbeitet werden das auch 1.1.24 erkannt wird und in 01.01.2024 Formatiert wird.
+        //Check if Date is in the correct Format.
         //https://learn.microsoft.com/en-us/dotnet/api/system.datetime.tryparseexact?view=net-9.0&utm_source=chatgpt.com
         private DateTime? ParseGermanDate(string s)
         {
