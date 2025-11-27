@@ -9,7 +9,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Event_Map
 {
-    internal class DatabaseManager :IEventDatabase
+    internal class DatabaseManager /*: IEventDatabase*/
     {
 
         private readonly string _connectionString;
@@ -101,44 +101,10 @@ namespace Event_Map
             cmd.ExecuteNonQuery();
         }
 
-        // Loads all events from the Events table
-        public List<Event> LoadEvent()
-        {
-            var events = new List<Event>();
-            using var conn = new SqlConnection(_connectionString);
-            conn.Open();
-             string sql = @"
-            SELECT [EventId], [Title], [Description],
-              [Latitude], [Longitude], [Date],
-              [Category], [Link]
-               FROM [dbo].[Events];";
+        //public List<Event> LoadEvent()
+        //{
 
-            using var cmd = new SqlCommand(sql, conn);
-            // Execute the query and obtain a data reader
-            using var reader = cmd.ExecuteReader();
-
-            // Iterate over each row and map it to an Event object
-            while (reader.Read())
-            {
-                // Create event object
-                var ev = new Event
-                {
-
-                    EventId = reader.GetInt32(reader.GetOrdinal("EventId")),
-                    Title = reader["Title"] as string,
-                    Description = reader["Description"] as string,
-                    Latitude = Convert.ToDouble(reader["Latitude"]),
-                    Longitude = Convert.ToDouble(reader["Longitude"]),
-                    Date = (DateTime)reader["Date"],
-                    Category = reader["Category"] as string,
-                    Link = reader["Link"] as string
-
-                };
-                events.Add(ev);
-
-            }
-            return events;
-        }
+        //}
 
         public Event GetEventByID(int eventId)
         {

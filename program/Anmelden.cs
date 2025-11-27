@@ -21,10 +21,5 @@ namespace Event_Map
         {
 
         }
-
-        private void EMailadresseTextBox_TextChanged(object sender, EventArgs e)
-        {
-
-        }
     }
 }

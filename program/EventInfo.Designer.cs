@@ -28,12 +28,58 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "EventInfo";
+            EventInfoTextBox = new TextBox();
+            TeilenButton = new Button();
+            SchließenButton = new Button();
+            SuspendLayout();
+            // 
+            // EventInfoTextBox
+            // 
+            EventInfoTextBox.Location = new Point(45, 25);
+            EventInfoTextBox.Multiline = true;
+            EventInfoTextBox.Name = "EventInfoTextBox";
+            EventInfoTextBox.Size = new Size(150, 170);
+            EventInfoTextBox.TabIndex = 0;
+            EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
+            EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
+            // 
+            // TeilenButton
+            // 
+            TeilenButton.Location = new Point(70, 242);
+            TeilenButton.Name = "TeilenButton";
+            TeilenButton.Size = new Size(112, 34);
+            TeilenButton.TabIndex = 1;
+            TeilenButton.Text = "Teilen";
+            TeilenButton.UseVisualStyleBackColor = true;
+            // 
+            // SchließenButton
+            // 
+            SchließenButton.Location = new Point(70, 300);
+            SchließenButton.Name = "SchließenButton";
+            SchließenButton.Size = new Size(112, 34);
+            SchließenButton.TabIndex = 2;
+            SchließenButton.Text = "Schließen";
+            SchließenButton.UseVisualStyleBackColor = true;
+            // 
+            // EventInfo
+            // 
+            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = SystemColors.ButtonHighlight;
+            ClientSize = new Size(248, 364);
+            Controls.Add(SchließenButton);
+            Controls.Add(TeilenButton);
+            Controls.Add(EventInfoTextBox);
+            Name = "EventInfo";
+            Text = "EventInfo";
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
+
+        private TextBox EventInfoTextBox;
+        private Button TeilenButton;
+        private Button SchließenButton;
     }
 }

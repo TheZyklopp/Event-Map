@@ -21,7 +21,7 @@ namespace Event_Map
         private List<RegisteredUser> participants = new List<RegisteredUser>();
 
 
-       
+        
 
         public void AddPaticipant(RegisteredUser user)
             // If the user is not yrt logged in, add him

@@ -2,9 +2,136 @@ namespace Event_Map
 {
     public partial class Startseite : Form
     {
+        MapController mapController = new MapController();
+
+        private ToolStripDropDown _datumDropDown;
+        private MonthCalendar _datumCalendar;
+        private ToolStripItem _lastDatumFilterItem;
+
         public Startseite()
         {
             InitializeComponent();
+            IntializeDatumKalenderDropdown();
+        }
+
+        private void ErinnerungButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Erinnerung();
+            dialog.ShowDialog(this);
+        }
+
+        private void AnmeldenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Anmelden();
+            dialog.ShowDialog(this);
+        }
+
+        private void RegistrierenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new Registrieren();
+            dialog.ShowDialog(this);
+        }
+
+        private void InfoButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EventInfo();
+            dialog.ShowDialog(this);
+        }
+
+        private void InfoEigButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EigEventInfo();
+            dialog.ShowDialog(this);
+        }
+
+        private void EventErstellenButton_Click(object sender, EventArgs e)
+        {
+            using var dialog = new EventErstellen();
+            dialog.ShowDialog(this);
+        }
+
+        private void RouteButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void AbmeldenButton_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Startseite_Load(object sender, EventArgs e)
+        {
+            mapController.ShowMap(mapPanel);
+        }
+
+        private async void UpdateDBButton_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                UpdateDBButton.Enabled = false;
+
+                var importer = new BerlinEventImporter();
+
+                await importer.UpdateDatabaseFromBerlinAsync();
+
+                MessageBox.Show("Datenbank aktualisiert.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Fehler beim Aktualisieren:\n" + ex.Message);
+            }
+            finally
+            {
+                UpdateDBButton.Enabled = true;
+            }
+        }
+
+        private void DatumFilter_Click(object sender, EventArgs e)
+        {
+            _lastDatumFilterItem = sender as ToolStripItem;
+
+            if (_lastDatumFilterItem?.Owner != null)
+            {
+                var owner = _lastDatumFilterItem.Owner;
+                Rectangle itemRec = _lastDatumFilterItem.Bounds;
+                Point location = owner.PointToScreen(new Point(itemRec.Left, itemRec.Bottom));
+
+                _datumDropDown.Show(location);
+            }
+        }
+
+        private void IntializeDatumKalenderDropdown()
+        {
+            _datumCalendar = new MonthCalendar();
+            _datumCalendar.MaxSelectionCount = 1;
+
+            var host = new ToolStripControlHost(_datumCalendar)
+            {
+                Margin = Padding.Empty,
+                Padding = Padding.Empty,
+                AutoSize = false,
+                Size = new Size(_datumCalendar.Width + 4, _datumCalendar.Height + 4)
+            };
+
+            _datumDropDown = new ToolStripDropDown { Padding = Padding.Empty };
+            _datumDropDown.Items.Add(host);
+
+            _datumCalendar.DateSelected += DatumCalendar_DateSelected;
+        }
+
+        private void DatumCalendar_DateSelected(object sender, DateRangeEventArgs e)
+        {
+            DateTime gewähltesDatum = e.Start.Date;
+
+            if (_lastDatumFilterItem != null)
+            {
+                _lastDatumFilterItem.Text = gewähltesDatum.ToShortDateString();
+            }
+
+            _datumDropDown.Close();
+
+            //Filterlogik...
         }
     }
 }

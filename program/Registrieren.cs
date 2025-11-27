@@ -1,12 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient; 
 
 namespace Event_Map
 {
@@ -15,6 +9,77 @@ namespace Event_Map
         public Registrieren()
         {
             InitializeComponent();
+        }
+
+        private void Registrieren_Load(object sender, EventArgs e)
+        {
+            // Initialisierungslogik beim Laden des Formulars
+        }
+
+        /// <summary>
+        /// Handles the click event for the registration confirmation button.
+        /// It validates input, hashes the password, creates the user object, and saves it to the database.
+        /// </summary>
+        private void RegistButton_Click(object sender, EventArgs e)
+        {
+            //            // 1. Read data from the GUI input fields
+            string name = NameTextBox.Text;
+            string email = EMailTextBox.Text;
+            string password = PassTextBox.Text; // Plaintext password
+
+            //            // Basic client-side validation
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                MessageBox.Show("Please fill in all fields (Name, Email, Password).", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 2. Hash the password (CRITICAL SECURITY STEP!)
+            try
+            {
+                // Requires the HashProvider class to be implemented (e.g., using BCrypt.Net)
+                string passwordHash = HashProvider.HashPassword(password);
+
+                // 3. Create the RegisteredUser object (Model)
+                var newUser = new RegisteredUser
+                {
+                    Name = name,
+                    Email = email,
+                    PasswordHash = passwordHash
+                };
+
+                // 4. Call the Database Manager to save the user
+                IUserDatabase userManager = new UserDatabaseManager();
+                bool success = userManager.SaveUser(newUser);
+
+                if (success)
+                {
+                    // The manager has successfully inserted the user and written the new UserId back into the newUser object.
+                    MessageBox.Show($"Registration successful! Welcome, {newUser.Name}. ", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Close the registration window and potentially open the main application window
+                    this.Close();
+                }
+                else
+                {
+                    // This typically handles database errors like unique constraint violation (Email already exists)
+                    MessageBox.Show("Registration failed. The email might already be in use, or a database connection error occurred.", "Registration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Catch unexpected errors (e.g., database connection failure, hashing error)
+                MessageBox.Show($"An unexpected error occurred during registration: {ex.Message}", "System Error", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                System.Diagnostics.Debug.WriteLine($"Error in registration process: {ex}");
+            }
+        }
+
+        /// <summary>
+        /// Handles the click event for the cancel button and closes the form immediately.
+        /// </summary>
+        private void AbbButton_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }
