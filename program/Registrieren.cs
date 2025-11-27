@@ -27,7 +27,7 @@ namespace Event_Map
             string email = EMailTextBox.Text;
             string password = PassTextBox.Text; // Plaintext password
 
-            //            // Basic client-side validation
+            // Basic client-side validation
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 MessageBox.Show("Please fill in all fields (Name, Email, Password).", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
