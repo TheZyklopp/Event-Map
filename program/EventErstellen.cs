@@ -75,5 +75,11 @@ namespace Event_Map
                         MessageBoxIcon.Error);
                 }
             }
+        private void Startuhrzeit_ValueChanged(object sender, EventArgs e)
+        {
+            // This method is currently not used.
+            // we can add logic here later if you want to react to time changes.
         }
+
+    }
 }
