@@ -9,7 +9,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Event_Map
 {
-    internal class DatabaseManager /*: IEventDatabase*/
+    internal class DatabaseManager : IEventDatabase
     {
 
         private readonly string _connectionString;
@@ -26,7 +26,7 @@ namespace Event_Map
             conn.Open();
 
             const string sql = @"
-            INSERT INTO [dbo].[Events]
+            INSERT INTO [dbo].[dbo.UserEvents]
             ([Title], [Description], [Latitude], [Longitude],
             [Date], [Category], [Link])
             VALUES
@@ -52,7 +52,7 @@ namespace Event_Map
             using var conn = new SqlConnection(_connectionString);
             conn.Open();
 
-            const string sql = @"DELETE FROM [dbo].[BerlinEvents] WHERE [Id] = @id;";
+            const string sql = @"DELETE FROM [dbo].[dbo.UserEvents] WHERE [Id] = @id;";
 
             using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@id", e);
@@ -101,12 +101,41 @@ namespace Event_Map
             cmd.ExecuteNonQuery();
         }
 
-        //public List<Event> LoadEvent()
-        //{
+        public List<Event> LoadEvents()
+        {
+            var events = new List<Event>();
 
-        //}
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
 
-        public Event GetEventByID(int eventId)
+            const string sql = @"
+            SELECT [EventId], [Title], [Description],
+            [Latitude], [Longitude], [Date],
+            [Category], [Link]
+            FROM [dbo].[Events];";
+
+            using var cmd = new SqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                var ev = new Event
+                {
+                    EventId = reader.GetInt32(reader.GetOrdinal("EventId")),
+                    Title = reader["Title"] as string,
+                    Description = reader["Description"] as string,
+                    Latitude = Convert.ToDouble(reader["Latitude"]),
+                    Longitude = Convert.ToDouble(reader["Longitude"]),
+                    Date = (DateTime)reader["Date"],
+                    Category = reader["Category"] as string,
+                    Link = reader["Link"] as string
+                };
+                events.Add(ev);
+            }
+            return events;
+        }
+
+        public Event GetEventById(int eventId)
         {
             using var conn = new SqlConnection(_connectionString);
             conn.Open();

@@ -16,5 +16,10 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+
+        private void Startuhrzeit_ValueChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

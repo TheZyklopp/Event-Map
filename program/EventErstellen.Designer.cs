@@ -48,138 +48,154 @@
             // VeranstaltungLabel
             // 
             VeranstaltungLabel.AutoSize = true;
-            VeranstaltungLabel.Location = new Point(24, 25);
+            VeranstaltungLabel.Location = new Point(19, 20);
+            VeranstaltungLabel.Margin = new Padding(2, 0, 2, 0);
             VeranstaltungLabel.Name = "VeranstaltungLabel";
-            VeranstaltungLabel.Size = new Size(207, 25);
+            VeranstaltungLabel.Size = new Size(172, 20);
             VeranstaltungLabel.TabIndex = 0;
             VeranstaltungLabel.Text = "Name der Veranstaltung:";
             // 
             // DatumLabel
             // 
             DatumLabel.AutoSize = true;
-            DatumLabel.Location = new Point(24, 125);
+            DatumLabel.Location = new Point(19, 100);
+            DatumLabel.Margin = new Padding(2, 0, 2, 0);
             DatumLabel.Name = "DatumLabel";
-            DatumLabel.Size = new Size(70, 25);
+            DatumLabel.Size = new Size(57, 20);
             DatumLabel.TabIndex = 1;
             DatumLabel.Text = "Datum:";
             // 
             // UhrzeitLabel
             // 
             UhrzeitLabel.AutoSize = true;
-            UhrzeitLabel.Location = new Point(27, 265);
+            UhrzeitLabel.Location = new Point(22, 212);
+            UhrzeitLabel.Margin = new Padding(2, 0, 2, 0);
             UhrzeitLabel.Name = "UhrzeitLabel";
-            UhrzeitLabel.Size = new Size(67, 25);
+            UhrzeitLabel.Size = new Size(56, 20);
             UhrzeitLabel.TabIndex = 2;
             UhrzeitLabel.Text = "Uhrzeit";
             // 
             // AdresseLabel
             // 
             AdresseLabel.AutoSize = true;
-            AdresseLabel.Location = new Point(27, 405);
+            AdresseLabel.Location = new Point(22, 324);
+            AdresseLabel.Margin = new Padding(2, 0, 2, 0);
             AdresseLabel.Name = "AdresseLabel";
-            AdresseLabel.Size = new Size(75, 25);
+            AdresseLabel.Size = new Size(61, 20);
             AdresseLabel.TabIndex = 3;
             AdresseLabel.Text = "Adresse";
             // 
             // textBox1
             // 
-            textBox1.Location = new Point(24, 65);
+            textBox1.Location = new Point(19, 52);
+            textBox1.Margin = new Padding(2, 2, 2, 2);
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(300, 31);
+            textBox1.Size = new Size(241, 27);
             textBox1.TabIndex = 4;
             textBox1.Text = "Bitte Info eingeben...";
             // 
             // AdresseTextBox
             // 
-            AdresseTextBox.Location = new Point(27, 445);
+            AdresseTextBox.Location = new Point(22, 356);
+            AdresseTextBox.Margin = new Padding(2, 2, 2, 2);
             AdresseTextBox.Name = "AdresseTextBox";
-            AdresseTextBox.Size = new Size(297, 31);
+            AdresseTextBox.Size = new Size(238, 27);
             AdresseTextBox.TabIndex = 7;
             AdresseTextBox.Text = "Bitte Adresse eingeben...";
             // 
             // BeschreibungTextBox
             // 
-            BeschreibungTextBox.Location = new Point(24, 605);
+            BeschreibungTextBox.Location = new Point(19, 484);
+            BeschreibungTextBox.Margin = new Padding(2, 2, 2, 2);
             BeschreibungTextBox.Multiline = true;
             BeschreibungTextBox.Name = "BeschreibungTextBox";
-            BeschreibungTextBox.Size = new Size(300, 257);
+            BeschreibungTextBox.Size = new Size(241, 206);
             BeschreibungTextBox.TabIndex = 8;
             BeschreibungTextBox.Text = "Beschreibung der Veranstaltung";
             // 
             // VeranstaltungComboBox
             // 
             VeranstaltungComboBox.FormattingEnabled = true;
-            VeranstaltungComboBox.Location = new Point(24, 504);
+            VeranstaltungComboBox.Location = new Point(19, 403);
+            VeranstaltungComboBox.Margin = new Padding(2, 2, 2, 2);
             VeranstaltungComboBox.Name = "VeranstaltungComboBox";
-            VeranstaltungComboBox.Size = new Size(182, 33);
+            VeranstaltungComboBox.Size = new Size(146, 28);
             VeranstaltungComboBox.TabIndex = 9;
             VeranstaltungComboBox.Text = "Art der Veranstaltung";
             // 
             // TeilnehmerZahlComboBox
             // 
             TeilnehmerZahlComboBox.FormattingEnabled = true;
-            TeilnehmerZahlComboBox.Location = new Point(24, 545);
+            TeilnehmerZahlComboBox.Location = new Point(19, 436);
+            TeilnehmerZahlComboBox.Margin = new Padding(2, 2, 2, 2);
             TeilnehmerZahlComboBox.Name = "TeilnehmerZahlComboBox";
-            TeilnehmerZahlComboBox.Size = new Size(182, 33);
+            TeilnehmerZahlComboBox.Size = new Size(146, 28);
             TeilnehmerZahlComboBox.TabIndex = 10;
             TeilnehmerZahlComboBox.Text = "Teilnehmerzahl";
             // 
             // SpeichernButton
             // 
-            SpeichernButton.Location = new Point(27, 884);
+            SpeichernButton.Location = new Point(22, 707);
+            SpeichernButton.Margin = new Padding(2, 2, 2, 2);
             SpeichernButton.Name = "SpeichernButton";
-            SpeichernButton.Size = new Size(112, 34);
+            SpeichernButton.Size = new Size(90, 27);
             SpeichernButton.TabIndex = 11;
             SpeichernButton.Text = "Speichern";
             SpeichernButton.UseVisualStyleBackColor = true;
             // 
             // AbbrechenButton
             // 
-            AbbrechenButton.Location = new Point(215, 884);
+            AbbrechenButton.Location = new Point(172, 707);
+            AbbrechenButton.Margin = new Padding(2, 2, 2, 2);
             AbbrechenButton.Name = "AbbrechenButton";
-            AbbrechenButton.Size = new Size(112, 34);
+            AbbrechenButton.Size = new Size(90, 27);
             AbbrechenButton.TabIndex = 12;
             AbbrechenButton.Text = "Abbrechen";
             AbbrechenButton.UseVisualStyleBackColor = true;
             // 
             // Startdatum
             // 
-            Startdatum.Location = new Point(24, 165);
+            Startdatum.Location = new Point(19, 132);
+            Startdatum.Margin = new Padding(2, 2, 2, 2);
             Startdatum.Name = "Startdatum";
-            Startdatum.Size = new Size(300, 31);
+            Startdatum.Size = new Size(241, 27);
             Startdatum.TabIndex = 13;
             // 
             // Enddatum
             // 
-            Enddatum.Location = new Point(24, 205);
+            Enddatum.Location = new Point(19, 164);
+            Enddatum.Margin = new Padding(2, 2, 2, 2);
             Enddatum.Name = "Enddatum";
-            Enddatum.Size = new Size(300, 31);
+            Enddatum.Size = new Size(241, 27);
             Enddatum.TabIndex = 14;
             // 
             // Startuhrzeit
             // 
             Startuhrzeit.Format = DateTimePickerFormat.Time;
-            Startuhrzeit.Location = new Point(27, 305);
+            Startuhrzeit.Location = new Point(22, 244);
+            Startuhrzeit.Margin = new Padding(2, 2, 2, 2);
             Startuhrzeit.Name = "Startuhrzeit";
             Startuhrzeit.ShowUpDown = true;
-            Startuhrzeit.Size = new Size(300, 31);
+            Startuhrzeit.Size = new Size(241, 27);
             Startuhrzeit.TabIndex = 15;
+            Startuhrzeit.ValueChanged += Startuhrzeit_ValueChanged;
             // 
             // Enduhrzeit
             // 
             Enduhrzeit.Format = DateTimePickerFormat.Time;
-            Enduhrzeit.Location = new Point(27, 345);
+            Enduhrzeit.Location = new Point(22, 276);
+            Enduhrzeit.Margin = new Padding(2, 2, 2, 2);
             Enduhrzeit.Name = "Enduhrzeit";
             Enduhrzeit.ShowUpDown = true;
-            Enduhrzeit.Size = new Size(300, 31);
+            Enduhrzeit.Size = new Size(241, 27);
             Enduhrzeit.TabIndex = 16;
             // 
             // EventErstellen
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(382, 937);
+            ClientSize = new Size(306, 750);
             Controls.Add(Enduhrzeit);
             Controls.Add(Startuhrzeit);
             Controls.Add(Enddatum);
@@ -195,6 +211,7 @@
             Controls.Add(UhrzeitLabel);
             Controls.Add(DatumLabel);
             Controls.Add(VeranstaltungLabel);
+            Margin = new Padding(2, 2, 2, 2);
             Name = "EventErstellen";
             Text = "EventErstellen";
             ResumeLayout(false);

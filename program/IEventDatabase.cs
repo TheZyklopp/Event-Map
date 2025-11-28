@@ -9,29 +9,27 @@ namespace Event_Map
     internal interface IEventDatabase
     {
 
-        void SaveEvent(Event e)
         // Inserts a new event into the dateabase
-        {
+        void SaveEvent(Event e);        
 
-        }
 
+        // Loads all envents
         List<Event> LoadEvents();
-        // Loads all envents from SQL
 
-        void DelateEvent(int eventID)
-         //Remove an event from the database
-        {
+        //Remove an event from the database
+        public void DeleteEvent(Event e);
 
-        }
-        void SaveUserEvent(int UserID, int EventID)
-            // Adds a user to an event  
-        {
 
-        }
-        void RemoveUserEvent(int UserID, int EventID)
-        // Removes user Participation
-        {
+        // Adds a user to an event 
+        void SaveUserEvent(int UserID, int EventID);
+         
 
-        }
+        // Removes a user from an event
+        void RemoveUserEvent(int UserID, int EventID);
+        
+
+        // Loads a single event by its ID
+        Event GetEventById(int eventId);
+
     }
 }
