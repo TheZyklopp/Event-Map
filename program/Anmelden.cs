@@ -116,12 +116,10 @@ namespace Event_Map
         /// </summary>
         private void AbbrechenButton_Click(object sender, EventArgs e)
         {
+
             this.Close();
         }
 
-        private void EMailadresseTextBox_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+    
     }
 }
