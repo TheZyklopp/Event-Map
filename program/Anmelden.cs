@@ -1,34 +1,4 @@
-﻿//using System;
-//using System.Collections.Generic;
-//using System.ComponentModel;
-//using System.Data;
-//using System.Drawing;
-//using System.Linq;
-//using System.Text;
-//using System.Threading.Tasks;
-//using System.Windows.Forms;
-
-//namespace Event_Map
-//{
-//    public partial class Anmelden : Form
-//    {
-//        public Anmelden()
-//        {
-//            InitializeComponent();
-//        }
-
-//        private void EMailadresseLabel_Click(object sender, EventArgs e)
-//        {
-
-//        }
-
-//        private void AbbrechenButton_Click(object sender, EventArgs e)
-//        {
-
-//        }
-//    }
-//}
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -56,7 +26,7 @@ namespace Event_Map
         /// Handles the login button click. Retrieves user credentials from the database and verifies the password hash.
         /// Assumes controls are named EmailTextBox and PasswordTextBox.
         /// </summary>
-        private void AnmeldenButton_Click(object sender, EventArgs e)
+        private void AnmeldButton_Click(object sender, EventArgs e)
         {
             // 1. Read data from the GUI input fields
             string email = EMailadresseTextBox.Text;
@@ -120,6 +90,6 @@ namespace Event_Map
             this.Close();
         }
 
-    
+
     }
 }

@@ -45,6 +45,7 @@
             AnmeldButton.TabIndex = 0;
             AnmeldButton.Text = "Anmelden";
             AnmeldButton.UseVisualStyleBackColor = true;
+            AnmeldButton.Click += AnmeldButton_Click;
             // 
             // AbbrechenButton
             // 
@@ -86,7 +87,6 @@
             EMailadresseTextBox.Size = new Size(121, 27);
             EMailadresseTextBox.TabIndex = 4;
             EMailadresseTextBox.Text = "E-Mail...";
-            EMailadresseTextBox.TextChanged += EMailadresseTextBox_TextChanged;
             // 
             // PasswortTextBox
             // 
