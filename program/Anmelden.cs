@@ -19,7 +19,7 @@ namespace Event_Map
 
         private void EMailadresseLabel_Click(object sender, EventArgs e)
         {
-            // Event handler for the label (usually left empty)
+          
         }
 
         /// <summary>
