@@ -145,6 +145,7 @@
             SpeichernButton.TabIndex = 11;
             SpeichernButton.Text = "Speichern";
             SpeichernButton.UseVisualStyleBackColor = true;
+            SpeichernButton.Click += buttonSpeichern_Click;
             // 
             // AbbrechenButton
             // 
