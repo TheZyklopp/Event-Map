@@ -23,6 +23,7 @@
         /// <param name="userId">The ID of the user to delete.</param>
         /// <returns>True if the deletion was successful.</returns>
         bool DeleteUser(int userId);
+        (int userId, string storedHash, string role, string name, bool success) GetUserCredentialsByEmail(string email);
 
     }
 }

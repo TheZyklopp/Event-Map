@@ -17,9 +17,10 @@ namespace Event_Map
         {
 
         }
-        public void AddEvent(Event e)
+        public void AddEvent(string adress)
         {
             events.Add(e);
+
 
         }
         public void DeleteEvent(Event e)

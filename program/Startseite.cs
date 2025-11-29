@@ -1,3 +1,5 @@
+using GMap.NET;
+
 namespace Event_Map
 {
     public partial class Startseite : Form
@@ -8,6 +10,8 @@ namespace Event_Map
         private MonthCalendar _datumCalendar;
         private ToolStripItem _lastDatumFilterItem;
 
+        StringToCoordinateConverter converter = new StringToCoordinateConverter();
+        Adress adress = new Adress();
         public Startseite()
         {
             InitializeComponent();
@@ -46,7 +50,7 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen();
+            using var dialog = new EventErstellen(mapController); // mapController is handed over to EventErstellen, so they use same instance of MapController
             dialog.ShowDialog(this);
         }
 
@@ -62,7 +66,8 @@ namespace Event_Map
 
         private void Startseite_Load(object sender, EventArgs e)
         {
-            mapController.ShowMap(mapPanel);
+            mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+           
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
