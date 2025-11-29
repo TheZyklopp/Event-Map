@@ -47,18 +47,17 @@ namespace Event_Map
 
         }
 
-        public void DeleteEvent(Event e)
+        public void DeleteEvent(int eventId)
         {
             using var conn = new SqlConnection(_connectionString);
             conn.Open();
 
-            const string sql = @"DELETE FROM [dbo].[dbo.UserEvents] WHERE [Id] = @id;";
+            const string sql = @"DELETE FROM [dbo].[UserEvents] WHERE [EventId] = @id;";
 
             using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@id", e);
+            cmd.Parameters.AddWithValue("@id", eventId);
 
             cmd.ExecuteNonQuery();
-
         }
 
         //Add a user to an event

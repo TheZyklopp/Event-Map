@@ -1,10 +1,14 @@
 using GMap.NET;
+using System.Net.NetworkInformation;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace Event_Map
 {
     public partial class Startseite : Form
     {
         MapController mapController = new MapController();
+
+        private EventManager _eventManager; 
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -15,7 +19,15 @@ namespace Event_Map
         public Startseite()
         {
             InitializeComponent();
+            // create database manager
+            string conn = "Server=DEIN_SERVER;Database=DEINE_DB;Trusted_Connection=True;TrustServerCertificate=True;";
+            IEventDatabase db = new DatabaseManager(conn);
+
+            // create event manager
+            _eventManager = new EventManager(db);
+
             IntializeDatumKalenderDropdown();
+           
         }
 
         private void ErinnerungButton_Click(object sender, EventArgs e)
@@ -50,8 +62,9 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(mapController); // mapController is handed over to EventErstellen, so they use same instance of MapController
+            using var dialog = new EventErstellen(_eventManager);
             dialog.ShowDialog(this);
+            
         }
 
         private void RouteButton_Click(object sender, EventArgs e)

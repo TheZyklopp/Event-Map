@@ -17,7 +17,7 @@ namespace Event_Map
         List<Event> LoadEvents();
 
         //Remove an event from the database
-        public void DeleteEvent(Event e);
+        public void DeleteEvent(int eventId);
 
 
         // Adds a user to an event 
