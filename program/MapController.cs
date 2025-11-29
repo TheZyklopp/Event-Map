@@ -48,6 +48,8 @@ namespace Event_Map
             //Map draging functions (allows draging)
             gmap.DragButton = MouseButtons.Left; //sets left mouse buttons to be able to drag the map
 
+            gmap.ShowCenter = false;
+
             // CreateMarkerOnMap
             //markerOverlay = new GMapOverlay("markerOverlay"); // creates new GMapOverlay for markers
             gmap.Overlays.Add(overlayForMarkers); // adds overlay for markers to gmap

@@ -26,18 +26,16 @@ namespace Event_Map
             _mapController = mapcontroller;
         }
 
-        private void buttonSpeichern_Click(object sender, EventArgs e)
+        private void ButtonSpeichern_Click(object sender, EventArgs e)
         {
             // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
-
-        }
-
-        private void CreateCoordinatesButton_Click(object sender, EventArgs e)
-        {
             string fullAdress = adress.CreateAdressFromTextBoxInput(StraßeTextBox.Text, HausNummerTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
             coordinates = converter.GetCoordinatesFromAddress(fullAdress); //Converts adress String into PointLatLng coordinates
             _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
+            this.Close(); // closes EventErstellen window
         }
+
+ 
 
        
     }
