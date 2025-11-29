@@ -16,7 +16,7 @@ namespace Event_Map
         {
             private readonly EventManager _eventManager;
 
-            internal EventErstellen(EventManager eventManager)
+            public EventErstellen(EventManager eventManager)
             {
                 InitializeComponent();
                 _eventManager = eventManager;
@@ -31,10 +31,11 @@ namespace Event_Map
                 try
                 {
                 //Read user input from form controls
-                    string title = textBox1.Text;                // Name der Veranstaltung
-                    string description = BeschreibungTextBox.Text;  // Beschreibung
-                    string category = VeranstaltungComboBox.Text;   // Art der Veranstaltung
-                                                                    // TeilnehmerZahlComboBox könnt ihr später noch auswerten
+                    string title = textBox1.Text;                // Event title
+                    string description = BeschreibungTextBox.Text;  // Event description
+                    string category = VeranstaltungComboBox.Text;   // Event category
+                    string link = "";                                                 // Optional link (if no input field exists)
+
 
                 //Combine selected date and selected time into one DateTime value
                 DateTime startDateTime = Startdatum.Value.Date +
@@ -53,7 +54,8 @@ namespace Event_Map
                         Date = startDateTime,
                         Latitude = latitude,
                         Longitude = longitude,
-                        
+                        Link = "",
+
                     };
 
                 //Save the event using the EventManager
@@ -68,7 +70,7 @@ namespace Event_Map
                 }
                 catch (Exception ex)
                 {
-                // Error popup if something unexpected happens
+                // show Error if something unexpected happens
                     MessageBox.Show("Fehler beim Speichern des Events:\n" + ex.Message,
                         "Fehler",
                         MessageBoxButtons.OK,
