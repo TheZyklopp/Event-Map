@@ -38,28 +38,33 @@
             // 
             // AnmeldButton
             // 
-            AnmeldButton.Location = new Point(12, 284);
+            AnmeldButton.Location = new Point(10, 227);
+            AnmeldButton.Margin = new Padding(2);
             AnmeldButton.Name = "AnmeldButton";
-            AnmeldButton.Size = new Size(112, 34);
+            AnmeldButton.Size = new Size(90, 27);
             AnmeldButton.TabIndex = 0;
             AnmeldButton.Text = "Anmelden";
             AnmeldButton.UseVisualStyleBackColor = true;
+            AnmeldButton.Click += AnmeldButton_Click;
             // 
             // AbbrechenButton
             // 
-            AbbrechenButton.Location = new Point(482, 284);
+            AbbrechenButton.Location = new Point(386, 227);
+            AbbrechenButton.Margin = new Padding(2);
             AbbrechenButton.Name = "AbbrechenButton";
-            AbbrechenButton.Size = new Size(112, 34);
+            AbbrechenButton.Size = new Size(90, 27);
             AbbrechenButton.TabIndex = 1;
             AbbrechenButton.Text = "Abbrechen";
             AbbrechenButton.UseVisualStyleBackColor = true;
+            AbbrechenButton.Click += AbbrechenButton_Click;
             // 
             // EMailadresseLabel
             // 
             EMailadresseLabel.AutoSize = true;
-            EMailadresseLabel.Location = new Point(213, 36);
+            EMailadresseLabel.Location = new Point(170, 29);
+            EMailadresseLabel.Margin = new Padding(2, 0, 2, 0);
             EMailadresseLabel.Name = "EMailadresseLabel";
-            EMailadresseLabel.Size = new Size(203, 25);
+            EMailadresseLabel.Size = new Size(171, 20);
             EMailadresseLabel.TabIndex = 2;
             EMailadresseLabel.Text = "E-Mailadresse eingeben:";
             EMailadresseLabel.Click += EMailadresseLabel_Click;
@@ -67,40 +72,44 @@
             // PasswortLabel
             // 
             PasswortLabel.AutoSize = true;
-            PasswortLabel.Location = new Point(232, 148);
+            PasswortLabel.Location = new Point(186, 118);
+            PasswortLabel.Margin = new Padding(2, 0, 2, 0);
             PasswortLabel.Name = "PasswortLabel";
-            PasswortLabel.Size = new Size(164, 25);
+            PasswortLabel.Size = new Size(135, 20);
             PasswortLabel.TabIndex = 3;
             PasswortLabel.Text = "Passwort eingeben:";
             // 
             // EMailadresseTextBox
             // 
-            EMailadresseTextBox.Location = new Point(239, 76);
+            EMailadresseTextBox.Location = new Point(191, 61);
+            EMailadresseTextBox.Margin = new Padding(2);
             EMailadresseTextBox.Name = "EMailadresseTextBox";
-            EMailadresseTextBox.Size = new Size(150, 31);
+            EMailadresseTextBox.Size = new Size(121, 27);
             EMailadresseTextBox.TabIndex = 4;
             EMailadresseTextBox.Text = "E-Mail...";
             // 
             // PasswortTextBox
             // 
-            PasswortTextBox.Location = new Point(239, 188);
+            PasswortTextBox.Location = new Point(191, 150);
+            PasswortTextBox.Margin = new Padding(2);
             PasswortTextBox.Name = "PasswortTextBox";
-            PasswortTextBox.Size = new Size(150, 31);
+            PasswortTextBox.Size = new Size(121, 27);
             PasswortTextBox.TabIndex = 5;
             PasswortTextBox.Text = "Passwort...";
             // 
             // Anmelden
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(606, 352);
+            ClientSize = new Size(485, 282);
             Controls.Add(PasswortTextBox);
             Controls.Add(EMailadresseTextBox);
             Controls.Add(PasswortLabel);
             Controls.Add(EMailadresseLabel);
             Controls.Add(AbbrechenButton);
             Controls.Add(AnmeldButton);
+            Margin = new Padding(2);
             Name = "Anmelden";
             Text = "Anmelden";
             ResumeLayout(false);
