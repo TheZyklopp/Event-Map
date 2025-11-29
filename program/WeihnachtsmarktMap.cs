@@ -14,13 +14,13 @@ namespace Event_Map
         public WeihnachtsmarktMap()
         {
 
-            Map(m => m.id).Name("id");               // oder "ID"
-            Map(m => m.bezirk).Name("bezirk");       // oder z.B. "stadtteil"
-            Map(m => m.bezeichnung).Name("name"); // oder "name"
-            Map(m => m.strasse).Name("strasse");     // oder "adresse"
-            Map(m => m.plz).Name("plz_ort");             // oder "postleitzahl"
-            Map(m => m.von).Name("von");             // oder "start"
-            Map(m => m.bis).Name("bis");             // oder "ende"
+            Map(m => m.id).Name("id");               
+            Map(m => m.bezirk).Name("bezirk");       
+            Map(m => m.bezeichnung).Name("name"); 
+            Map(m => m.strasse).Name("strasse");     
+            Map(m => m.plz).Name("plz_ort");       
+            Map(m => m.von).Name("von"); 
+            Map(m => m.bis).Name("bis");             
             Map(m => m.zeit).Name("oeffnungszeiten");
             Map(m => m.veranstalter).Name("veranstalter");
             Map(m => m.mail).Name("email");
