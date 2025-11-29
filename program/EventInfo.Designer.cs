@@ -35,10 +35,11 @@
             // 
             // EventInfoTextBox
             // 
-            EventInfoTextBox.Location = new Point(45, 25);
+            EventInfoTextBox.Location = new Point(12, 25);
             EventInfoTextBox.Multiline = true;
             EventInfoTextBox.Name = "EventInfoTextBox";
-            EventInfoTextBox.Size = new Size(150, 170);
+            EventInfoTextBox.ScrollBars = ScrollBars.Both;
+            EventInfoTextBox.Size = new Size(224, 191);
             EventInfoTextBox.TabIndex = 0;
             EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
             EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
@@ -51,6 +52,7 @@
             TeilenButton.TabIndex = 1;
             TeilenButton.Text = "Teilen";
             TeilenButton.UseVisualStyleBackColor = true;
+            TeilenButton.Click += TeilenButton_Click;
             // 
             // SchließenButton
             // 
@@ -60,6 +62,7 @@
             SchließenButton.TabIndex = 2;
             SchließenButton.Text = "Schließen";
             SchließenButton.UseVisualStyleBackColor = true;
+            SchließenButton.Click += SchließenButton_Click;
             // 
             // EventInfo
             // 
