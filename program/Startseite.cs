@@ -12,6 +12,8 @@ namespace Event_Map
 
         StringToCoordinateConverter converter = new StringToCoordinateConverter();
         Adress adress = new Adress();
+        EventManager eventManager = new EventManager();
+
         public Startseite()
         {
             InitializeComponent();
@@ -67,7 +69,9 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-           
+            MessageBox.Show(eventManager.ShowCoordinatesAsString("SF10"));
+            
+            
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)

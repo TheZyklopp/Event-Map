@@ -28,5 +28,13 @@ namespace Event_Map
 
             return $"{street} {houseNumber}, {postalCode} {City}, {Country}";
         }
+
+        public string CreateAdressFromTextBoxInputTest(string streetAndHouseNumber, string postalCode)
+        {
+            string streetAsString = streetAndHouseNumber;
+            string postalCodeAsString = postalCode;
+
+            return $"{streetAndHouseNumber}, {postalCode} {City}, {Country}";
+        }
     }
 }
