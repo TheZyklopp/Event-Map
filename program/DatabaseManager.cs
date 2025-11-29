@@ -11,14 +11,19 @@ namespace Event_Map
 {
     internal class DatabaseManager : IEventDatabase
     {
+        private readonly string _connectionString =
+    "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
+    "Initial Catalog=eventmapdb;" +
+    "Persist Security Info=False;" +
+    "User ID=sqladmin;" +
+    "Password=XvME253g00C5;" +
+    "MultipleActiveResultSets=False;" +
+    "Encrypt=True;" +
+    "TrustServerCertificate=False;" +
+    "Connection Timeout=30;";
 
-        private readonly string _connectionString;
+       
 
-        //Constructor receives the connection string once and stores it
-        public DatabaseManager(string connectionString)
-        {
-            _connectionString = connectionString;
-        }
         //Insert a new Event into the Events table
         public void SaveEvent(Event e)
         {
@@ -26,7 +31,7 @@ namespace Event_Map
             conn.Open();
 
             const string sql = @"
-            INSERT INTO [dbo].[dbo.UserEvents]
+            INSERT INTO [dbo].[UserEvents]
             ([Title], [Description], [Latitude], [Longitude],
             [Date], [Category], [Link])
             VALUES
@@ -41,9 +46,10 @@ namespace Event_Map
             cmd.Parameters.AddWithValue("@Longitude", e.Longitude);
             cmd.Parameters.AddWithValue("@Date", e.Date);
             cmd.Parameters.AddWithValue("@Category", (object?)e.Category ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@Link", (object?)e.Link ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@Link",string.IsNullOrWhiteSpace(e.Link) ? "" : e.Link);
 
-            cmd.ExecuteNonQuery();
+
+            var rows = cmd.ExecuteNonQuery();
 
         }
 
@@ -111,7 +117,7 @@ namespace Event_Map
             SELECT [EventId], [Title], [Description],
             [Latitude], [Longitude], [Date],
             [Category], [Link]
-            FROM [dbo].[Events];";
+            FROM [dbo].[UserEvents];";
 
             using var cmd = new SqlCommand(sql, conn);
             using var reader = cmd.ExecuteReader();
@@ -138,8 +144,8 @@ namespace Event_Map
         {
             using var conn = new SqlConnection(_connectionString);
             conn.Open();
-            string sql = @"SELECT [EventId], [Description], [Latitude],[Longitude], [Date], [Category], [Link], 
-            FROM[dbo].[Events]
+            const string sql = @"SELECT [EventId], [Description], [Latitude],[Longitude], [Date], [Category], [Link], 
+            FROM[dbo].[UserEvents]
             WHERE [EventId]= qid;";
 
             using var cmd= new SqlCommand(sql, conn);

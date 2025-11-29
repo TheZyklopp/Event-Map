@@ -19,15 +19,25 @@ namespace Event_Map
         public Startseite()
         {
             InitializeComponent();
+            IntializeDatumKalenderDropdown();
             // create database manager
-            string conn = "Server=DEIN_SERVER;Database=DEINE_DB;Trusted_Connection=True;TrustServerCertificate=True;";
-            IEventDatabase db = new DatabaseManager(conn);
+            var connectionString =
+    "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
+    "Initial Catalog=eventmapdb;" +
+    "Persist Security Info=False;" +
+    "User ID=sqladmin;" +
+    "Password=XvME253g00C5;" +
+    "MultipleActiveResultSets=False;" +
+    "Encrypt=True;" +
+    "TrustServerCertificate=False;" +
+    "Connection Timeout=30;";
+        IEventDatabase db = new DatabaseManager();
 
             // create event manager
             _eventManager = new EventManager(db);
 
-            IntializeDatumKalenderDropdown();
-           
+            mapController = new MapController();
+
         }
 
         private void ErinnerungButton_Click(object sender, EventArgs e)
