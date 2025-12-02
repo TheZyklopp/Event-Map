@@ -22,7 +22,7 @@ namespace Event_Map
                 _eventManager = eventManager;
 
             // Klick-Events zuweisen
-            SpeichernButton.Click += SpeichernButton_Click;
+            //SpeichernButton.Click += SpeichernButton_Click;
 
             AbbrechenButton.Click += (s, e) => this.Close();
             }
