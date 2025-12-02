@@ -69,6 +69,7 @@ namespace Event_Map
             GMarkerGoogle marker = new GMarkerGoogle (coordinates, selectedColor); //defines marker pos. and color
             overlayForMarkers.Markers.Add(marker);// adds marker to overlay
             //gmap.Position = coordinates; // camera jumps to new created point
+
         }
 
 

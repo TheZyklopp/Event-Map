@@ -46,6 +46,7 @@
             NameTextBox.Size = new Size(121, 27);
             NameTextBox.TabIndex = 0;
             NameTextBox.Text = "Name...";
+            NameTextBox.TextChanged += NameTextBox_TextChanged;
             // 
             // EMailTextBox
             // 
