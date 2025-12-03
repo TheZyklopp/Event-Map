@@ -16,18 +16,16 @@ namespace Event_Map
         [Key]
         // [Key] tells the database: "This is the unique ID" (Primary Key)
         public int UserId { get; private set; }
-
+        
 
         [Required]
         [StringLength(100)]
         // [Required] means: This field cannot be empty in the database
         // [StringLength] means: Maximum 100 characters allowed
         public string Name { get; set; }
-        [Required]
-        [EmailAddress]
-        // Checks if it is a real email format
+       
         public string Email { get; set; }
-
+        
 
         [Required]
         // Stores the securely hashed version of the password .
@@ -35,7 +33,7 @@ namespace Event_Map
 
         // The list of events the user has joined.
         private List<Event> joinedEvents = new List<Event>();
-
+        
 
 
         // Returns the role of the user, essential for UI access control (RBAC).
@@ -80,11 +78,6 @@ namespace Event_Map
             return joinedEvents;
         }       
         // Promotes the user to an Admin object.
-        public Admin PromoteToAdmin()
-        {
-            // Logic: Updates the 'Role' field in the database to "Admin" and returns a new Admin instance.
-            return new Admin();
-        }               
 
     }
 }
