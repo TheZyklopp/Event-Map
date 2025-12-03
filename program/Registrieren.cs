@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient; 
+using System;
+using System.ComponentModel.DataAnnotations;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient; 
 
 namespace Event_Map
 {
@@ -10,12 +11,89 @@ namespace Event_Map
         {
             InitializeComponent();
         }
+        // Konstanten für die Platzhalter-Texte
+        //Gemini : wie laesst man den infotext in den textbox verschwinden beim draufklicken?
+        private const string NamePlaceholder = "Name...";
+        private const string EmailPlaceholder = "E-Mail...";
+        private const string PasswordPlaceholder = "Passwort...";
+
+
+
 
         private void Registrieren_Load(object sender, EventArgs e)
         {
-            // Initialisierungslogik beim Laden des Formulars
+            // Setze die initialen Platzhalter für alle Felder beim Start
+            SetPlaceholderInitial(NameTextBox, NamePlaceholder, false);
+            SetPlaceholderInitial(EMailTextBox, EmailPlaceholder, false);
+            SetPlaceholderInitial(PassTextBox, PasswordPlaceholder, true);
+        }
+        private void SetPlaceholderInitial(TextBox tb, string placeholder, bool isPassword)
+        {
+            tb.Text = placeholder;
+            tb.ForeColor = Color.Gray;
+            tb.UseSystemPasswordChar = false;
         }
 
+        // Entfernt den Platzhalter-Zustand (schwarzer Text, ggf. Sternchen).
+        private void RemovePlaceholder(TextBox tb, string placeholder, bool isPassword)
+        {
+            if (tb.Text == placeholder)
+            {
+                tb.Text = "";
+                tb.ForeColor = Color.Black;
+
+                if (isPassword)
+                {
+                    tb.UseSystemPasswordChar = true;
+                }
+            }
+        }
+
+        // ----------------------------------------------------
+        // EVENT HANDLER (ENTER / LEAVE)
+        // ----------------------------------------------------
+
+        // ----------------- NAME TEXTBOX -----------------
+        private void NameTextBox_Enter(object sender, EventArgs e)
+        {
+            RemovePlaceholder(NameTextBox, NamePlaceholder, false);
+        }
+
+        private void NameTextBox_Leave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(NameTextBox.Text))
+            {
+                SetPlaceholderInitial(NameTextBox, NamePlaceholder, false);
+            }
+        }
+
+        // ----------------- EMAIL TEXTBOX -----------------
+        private void EMailTextBox_Enter(object sender, EventArgs e)
+        {
+            RemovePlaceholder(EMailTextBox, EmailPlaceholder, false);
+        }
+
+        private void EMailTextBox_Leave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(EMailTextBox.Text))
+            {
+                SetPlaceholderInitial(EMailTextBox, EmailPlaceholder, false);
+            }
+        }
+
+        // ----------------- PASS TEXTBOX -----------------
+        private void PassTextBox_Enter(object sender, EventArgs e)
+        {
+            RemovePlaceholder(PassTextBox, PasswordPlaceholder, true);
+        }
+
+        private void PassTextBox_Leave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(PassTextBox.Text))
+            {
+                SetPlaceholderInitial(PassTextBox, PasswordPlaceholder, true);
+            }
+        }
         /// <summary>
         /// Handles the click event for the registration confirmation button.
         /// It validates input, hashes the password, creates the user object, and saves it to the database.
@@ -26,7 +104,12 @@ namespace Event_Map
             string name = NameTextBox.Text;
             string email = EMailTextBox.Text;
             string password = PassTextBox.Text; // Plaintext password
-
+            // Checks if it is a real email format
+            var Checkemail = new EmailAddressAttribute();
+            if(!Checkemail.IsValid(email) ) {
+                MessageBox.Show("your email is not in the right Format ", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             // Basic client-side validation
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
