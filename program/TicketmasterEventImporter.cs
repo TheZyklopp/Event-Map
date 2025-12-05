@@ -13,19 +13,20 @@ namespace Event_Map
     {
         public async Task UpdateDatabaseFromTicketmasterAsync()
         {
+            //sql and Ticketmaster API
             var connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
             var api = "WZDPwMuOgLowtzjX3oA1Olgjh3XknrU4";
+            var size = 200;
             using var client = new HttpClient();
-
-
             var url =
                 $"https://app.ticketmaster.com/discovery/v2/events.json" +
-                $"?apikey={api}&countryCode=DE&city=Berlin&size=200";
+                $"?apikey={api}&countryCode=DE&city=Berlin&size={size}";
 
             //HTTP-Request
             var response = await client.GetAsync(url);
             response.EnsureSuccessStatusCode();
 
+            //Convert raw JSON to string
             var json = await response.Content.ReadAsStringAsync();
 
 
@@ -33,7 +34,7 @@ namespace Event_Map
             {
                 PropertyNameCaseInsensitive = true
             };
-
+            //Stop if no events returned
             var root = JsonSerializer.Deserialize<TicketmasterRoot>(json, options);
             if (root?._embedded?.events == null)
                 return;
@@ -42,13 +43,12 @@ namespace Event_Map
             using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync();
 
-           
+           //loop to all events
             foreach (var ev in root._embedded.events)
             {
 
-                var id = "TM" + ev.id;        // z.B. TMZ7a... 
+                var id = "TM" + ev.id; 
 
-                // Datum/Zeit zusammenbauen
                 DateTime? startDateTime = null;
                 DateTime? endDateTime = null;
 
@@ -63,11 +63,11 @@ namespace Event_Map
                     if (DateTime.TryParse($"{datePart} {timePart}", out var dt))
                     {
                         startDateTime = dt;
-                        endDateTime = dt;
+                        endDateTime = dt; //Ticketmaster usually has only start date
                     }
                 }
 
-                // Venue-Data
+                //Venue-Data
                 var venue = ev._embedded?.venues?.FirstOrDefault();
                 string city = venue?.city?.name;
                 string street = venue?.address?.line1;
@@ -75,6 +75,7 @@ namespace Event_Map
                 string country = venue?.country?.countryCode ?? "DE";
                 string venueName = venue?.name;
 
+                //Convert lat & lon from string to double
                 double? lat = null;
                 double? lon = null;
 
@@ -90,15 +91,17 @@ namespace Event_Map
                     lon = parsedLon;
                 }
 
+                //Extract Genre + Category + Artist
                 var mainClass = ev.classifications?.FirstOrDefault();
-                string category = mainClass?.segment?.name;   // z.B. "Music"
-                string subCategory = mainClass?.genre?.name;  // z.B. "Rock"
-
+                string category = mainClass?.segment?.name;   
+                string subCategory = mainClass?.genre?.name;
+                //artist / band
                 var mainAttraction = ev._embedded?.attractions?.FirstOrDefault();
                 string artist = mainAttraction?.name;
-
+                //Description text if available
                 string description = ev.info ?? ev.pleaseNote;
 
+                //insert db
                 var cmdText = @"
                 IF NOT EXISTS (SELECT 1 FROM [dbo].[Events] WHERE [Id] = @Id)
                 BEGIN
@@ -158,6 +161,10 @@ namespace Event_Map
             }
         }
 
-        private object DbValue(object value) => value ?? DBNull.Value;
+        // Helper: Converts C# null to SQL NULL automatically.
+        private object DbValue(object? value)
+        {
+            return value ?? DBNull.Value;
+        }
     }
 }
