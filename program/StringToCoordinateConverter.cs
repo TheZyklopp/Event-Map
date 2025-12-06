@@ -12,11 +12,9 @@ namespace Event_Map
     
     internal class StringToCoordinateConverter
     {
-        // dictionary for adresses => map coordinates
-        private readonly Dictionary<string, PointLatLng> addressToCoordinatesDict = new Dictionary<string, PointLatLng>();
-
+       
         // Converts a adress (string) into coordinates (PointLatLng)
-        public PointLatLng GetCoordinatesFromAddress(string address)
+        public PointLatLng GetCoordinatesFromString(string address)
         {
             // variable which shows if the input adress exists
             // GeoStatusCode.OK => everthing is OK ; GeoStatusCode.ZERO_Results => no Adress found ; GeoStatusCode.ERROR => Error ...

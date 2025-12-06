@@ -30,7 +30,7 @@ namespace Event_Map
         {
             // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
             string fullAdress = adress.CreateAdressFromTextBoxInputTest(StraßeTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
-            coordinates = converter.GetCoordinatesFromAddress(fullAdress); //Converts adress String into PointLatLng coordinates
+            coordinates = converter.GetCoordinatesFromString(fullAdress); //Converts adress String into PointLatLng coordinates
             _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
             this.Close(); // closes EventErstellen window
         }
