@@ -12,6 +12,7 @@ namespace Event_Map
 
         StringToCoordinateConverter converter = new StringToCoordinateConverter();
         Adress adress = new Adress();
+        EventCoordinateService eventCoordinateService = new EventCoordinateService();
         EventManager eventManager = new EventManager();
 
         public Startseite()
@@ -69,8 +70,7 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-            
-
+            eventManager.ShowAllEventsOnMap(mapController);
 
         }
 
@@ -145,7 +145,7 @@ namespace Event_Map
 
         private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
         {
-            eventManager.UpdateCoordinatesForAllEvents();
+            eventCoordinateService.UpdateCoordinatesForAllEvents();
         }
     }
 }
