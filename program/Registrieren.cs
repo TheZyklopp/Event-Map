@@ -104,18 +104,25 @@ namespace Event_Map
             string name = NameTextBox.Text;
             string email = EMailTextBox.Text;
             string password = PassTextBox.Text; // Plaintext password
-            // Checks if it is a real email format
-            var Checkemail = new EmailAddressAttribute();
-            if(!Checkemail.IsValid(email) ) {
-                MessageBox.Show("your email is not in the right Format ", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+
+
+
             // Basic client-side validation
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 MessageBox.Show("Please fill in all fields (Name, Email, Password).", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
+
+
+            // Checks if it is a real email format
+            var Checkemail = new EmailAddressAttribute();
+            if(!Checkemail.IsValid(email) ) {
+                MessageBox.Show("your email is not in the right Format ", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
 
             // 2. Hash the password (CRITICAL SECURITY STEP!)
             try
