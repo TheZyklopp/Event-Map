@@ -69,9 +69,9 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-            MessageBox.Show(eventManager.ShowCoordinatesAsString("SF10"));
             
-            
+
+
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -141,6 +141,11 @@ namespace Event_Map
             _datumDropDown.Close();
 
             //Filterlogik...
+        }
+
+        private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
+        {
+            eventManager.UpdateCoordinatesForAllEvents();
         }
     }
 }

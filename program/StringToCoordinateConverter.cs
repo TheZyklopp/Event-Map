@@ -34,7 +34,7 @@ namespace Event_Map
             }
           else
             {
-                MessageBox.Show("Die Adresse konnte nicht zugeordnet werden");
+                //MessageBox.Show("Die Adresse konnte nicht zugeordnet werden");
                 return new PointLatLng(0, 0);
             }
             

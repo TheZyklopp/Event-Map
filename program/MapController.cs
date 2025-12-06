@@ -72,7 +72,6 @@ namespace Event_Map
         }
 
 
-
         //public void SetCurrentUser(IUser u) { }
         //public void ShowUserLocation() { }
         //public void ShowNearbyEvents(List<Event> events) { }

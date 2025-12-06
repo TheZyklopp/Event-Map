@@ -48,7 +48,7 @@ namespace Event_Map
                 }
             }
 
-            MessageBox.Show(street);
+            //MessageBox.Show(street);
             return street;
         }
 
@@ -76,7 +76,7 @@ namespace Event_Map
                 }
             }
 
-            MessageBox.Show(postalCode);
+           // MessageBox.Show(postalCode);
             return postalCode;
         }
 
@@ -99,6 +99,81 @@ namespace Event_Map
             eventCoordinates = converter.GetCoordinatesFromAddress(fullAdress);
             return eventCoordinates;
         }
+
+        public double ConvertPointLatIntoDouble (PointLatLng point)
+        {
+            double lat = point.Lat;
+            return lat;
+        }
+
+        public double ConvertPointLngIntoDouble (PointLatLng point)
+        {
+            double lng = point.Lng;
+            return lng;
+        }
+
+        public void UpdateCoordinatesInDB (string eventID)
+        {
+            PointLatLng coordinates = CreateCoordinatesFromId(eventID);
+
+            double lat = coordinates.Lat;
+            double lng = coordinates.Lng;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                string query = @"UPDATE BerlinEvents 
+                                 SET Lat = @lat, Lng = @lng
+                                 WHERE Id = @eventID";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@lat", lat);
+                    cmd.Parameters.AddWithValue("@lng", lng);
+                    cmd.Parameters.AddWithValue("@eventID", eventID);
+                    cmd.ExecuteNonQuery();
+                }     
+            }
+            //MessageBox.Show("Die Koordinaten für das gewählte Event wurden in die DB übertragen");
+        }
+
+        public void UpdateCoordinatesForAllEvents()
+        {
+            List<string> allEventIds = new List<string>();
+
+            // 1. Alle IDs aus der DB holen
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                string query = "SELECT Id FROM BerlinEvents";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        allEventIds.Add(reader["Id"].ToString());
+                    }
+                }
+            }
+
+            // 2. Für jede ID die Koordinaten berechnen und speichern
+            foreach (string eventId in allEventIds)
+            {
+                try
+                {
+                    UpdateCoordinatesInDB(eventId); // deine bestehende Methode
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Fehler bei EventID {eventId}: {ex.Message}");
+                }
+            }
+
+            MessageBox.Show("Koordinaten für alle Events wurden aktualisiert.");
+        }
+
 
         public string ShowCoordinatesAsString (string eventID)
         {
