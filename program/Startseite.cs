@@ -8,7 +8,7 @@ namespace Event_Map
     {
         MapController mapController = new MapController();
 
-        private EventManager _eventManager; 
+        private EventManager _eventManager;
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -31,13 +31,14 @@ namespace Event_Map
     "Encrypt=True;" +
     "TrustServerCertificate=False;" +
     "Connection Timeout=30;";
-        IEventDatabase db = new DatabaseManager();
+            IEventDatabase db = new DatabaseManager();
 
             // create event manager
             _eventManager = new EventManager(db);
 
             mapController = new MapController();
 
+            EventFilterDropDownButton.DropDown.Closing += EventFilterDropDown_Closing;
         }
 
         private void ErinnerungButton_Click(object sender, EventArgs e)
@@ -74,7 +75,7 @@ namespace Event_Map
         {
             using var dialog = new EventErstellen(_eventManager);
             dialog.ShowDialog(this);
-            
+
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
@@ -90,7 +91,7 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-           
+
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -160,6 +161,19 @@ namespace Event_Map
             _datumDropDown.Close();
 
             //Filterlogik...
+        }
+
+        private void EventFilterDropDownButton_Click(object sender, EventArgs e)
+        {
+            
+        }
+
+        private void EventFilterDropDown_Closing(object? sender, ToolStripDropDownClosingEventArgs e)
+        {
+            if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked)
+            {
+                e.Cancel = true;
+            }
         }
     }
 }

@@ -30,8 +30,11 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Startseite));
             toolStrip1 = new ToolStrip();
-            EventFilter = new ToolStripDropDownButton();
-            DatumFilter = new ToolStripDropDownButton();
+            EventFilterDropDownButton = new ToolStripDropDownButton();
+            AlleEventsMenuItem = new ToolStripMenuItem();
+            StrassenfestMenuItem = new ToolStripMenuItem();
+            WeihnachtsmarktMenuItem = new ToolStripMenuItem();
+            DatumFilterDropDownButton = new ToolStripDropDownButton();
             AnmeldenButton = new ToolStripButton();
             RegistrierenButton = new ToolStripButton();
             InfoButton = new ToolStripButton();
@@ -48,7 +51,7 @@
             // toolStrip1
             // 
             toolStrip1.ImageScalingSize = new Size(24, 24);
-            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilter, DatumFilter, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton, UpdateDBButton });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilterDropDownButton, DatumFilterDropDownButton, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton, UpdateDBButton });
             toolStrip1.Location = new Point(0, 0);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Padding = new Padding(0, 0, 3, 0);
@@ -56,24 +59,47 @@
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip1";
             // 
-            // EventFilter
+            // EventFilterDropDownButton
             // 
-            EventFilter.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            EventFilter.Image = (Image)resources.GetObject("EventFilter.Image");
-            EventFilter.ImageTransparentColor = Color.Magenta;
-            EventFilter.Name = "EventFilter";
-            EventFilter.Size = new Size(116, 29);
-            EventFilter.Text = "Event Filter";
+            EventFilterDropDownButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            EventFilterDropDownButton.DropDownItems.AddRange(new ToolStripItem[] { AlleEventsMenuItem, StrassenfestMenuItem, WeihnachtsmarktMenuItem });
+            EventFilterDropDownButton.Image = (Image)resources.GetObject("EventFilterDropDownButton.Image");
+            EventFilterDropDownButton.ImageTransparentColor = Color.Magenta;
+            EventFilterDropDownButton.Name = "EventFilterDropDownButton";
+            EventFilterDropDownButton.Size = new Size(116, 29);
+            EventFilterDropDownButton.Text = "Event Filter";
+            EventFilterDropDownButton.Click += EventFilterDropDownButton_Click;
             // 
-            // DatumFilter
+            // AlleEventsMenuItem
             // 
-            DatumFilter.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            DatumFilter.Image = (Image)resources.GetObject("DatumFilter.Image");
-            DatumFilter.ImageTransparentColor = Color.Magenta;
-            DatumFilter.Name = "DatumFilter";
-            DatumFilter.Size = new Size(127, 29);
-            DatumFilter.Text = "Datum Filter";
-            DatumFilter.Click += DatumFilter_Click;
+            AlleEventsMenuItem.CheckOnClick = true;
+            AlleEventsMenuItem.Name = "AlleEventsMenuItem";
+            AlleEventsMenuItem.Size = new Size(270, 34);
+            AlleEventsMenuItem.Text = "Alle Events";
+            // 
+            // StrassenfestMenuItem
+            // 
+            StrassenfestMenuItem.CheckOnClick = true;
+            StrassenfestMenuItem.Name = "StrassenfestMenuItem";
+            StrassenfestMenuItem.Size = new Size(270, 34);
+            StrassenfestMenuItem.Text = "Straßenfest";
+            // 
+            // WeihnachtsmarktMenuItem
+            // 
+            WeihnachtsmarktMenuItem.CheckOnClick = true;
+            WeihnachtsmarktMenuItem.Name = "WeihnachtsmarktMenuItem";
+            WeihnachtsmarktMenuItem.Size = new Size(270, 34);
+            WeihnachtsmarktMenuItem.Text = "Weihnachtsmarkt";
+            // 
+            // DatumFilterDropDownButton
+            // 
+            DatumFilterDropDownButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            DatumFilterDropDownButton.Image = (Image)resources.GetObject("DatumFilterDropDownButton.Image");
+            DatumFilterDropDownButton.ImageTransparentColor = Color.Magenta;
+            DatumFilterDropDownButton.Name = "DatumFilterDropDownButton";
+            DatumFilterDropDownButton.Size = new Size(127, 29);
+            DatumFilterDropDownButton.Text = "Datum Filter";
+            DatumFilterDropDownButton.Click += DatumFilter_Click;
             // 
             // AnmeldenButton
             // 
@@ -169,7 +195,7 @@
             // mapPanel
             // 
             mapPanel.Location = new Point(17, 75);
-            mapPanel.Margin = new Padding(5, 5, 5, 5);
+            mapPanel.Margin = new Padding(5);
             mapPanel.Name = "mapPanel";
             mapPanel.Size = new Size(623, 441);
             mapPanel.TabIndex = 5;
@@ -202,13 +228,16 @@
         private Button ErinnerungButton;
         private Button RouteButton;
         private Button AbmeldenButton;
-        private ToolStripDropDownButton EventFilter;
-        private ToolStripDropDownButton DatumFilter;
+        private ToolStripDropDownButton EventFilterDropDownButton;
+        private ToolStripDropDownButton DatumFilterDropDownButton;
         private ToolStripButton AnmeldenButton;
         private ToolStripButton RegistrierenButton;
         private ToolStripButton InfoButton;
         private ToolStripButton InfoEigButton;
         private Panel mapPanel;
         private ToolStripButton UpdateDBButton;
+        private ToolStripMenuItem StrassenfestMenuItem;
+        private ToolStripMenuItem WeihnachtsmarktMenuItem;
+        private ToolStripMenuItem AlleEventsMenuItem;
     }
 }

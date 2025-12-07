@@ -30,6 +30,7 @@ namespace Event_Map
             InitializeComponent();
 
             _provider = new BerlinEventImporter();
+            // Register load handler (actual data loading happens there)
             this.Load += EventInfo_Load;
         }
 
@@ -68,6 +69,7 @@ namespace Event_Map
 
             try
             {
+                // Load and format the event information text
                 var text = await LoadSingleEventSummaryAsync(idToUse); //eig. _idOrOrginalId
                 EventInfoTextBox.Text = text;
             }
@@ -78,16 +80,20 @@ namespace Event_Map
         }
 
 
+        // Loads a single event (by Id or OriginalId) and returns a formatted text summary.
         private async Task<string> LoadSingleEventSummaryAsync(string idOrOrginalId)
         {
+            // Check whether the given id is numeric → then treat it as OriginalId
             bool isNumeric = int.TryParse(idOrOrginalId, System.Globalization.NumberStyles.Integer, CultureInfo.InvariantCulture, out int originalId);
 
+            // Query when searching by OriginalId (numeric)
             string sqlByOriginal = @"
                 SELECT TOP 1 Bezeichnung, Kategorie, Strasse, PLZ, Von, Bis, Zeit, WWW
                 FROM BerlinEvents
                 WHERE OriginalId = @OriginalId
                 ORDER BY Von DESC, OriginalId DESC;";
 
+            // Query when searching by internal Id (string like "SF109")
             string sqlById = @"
                 SELECT TOP 1 Bezeichnung, Kategorie, Strasse, PLZ, Von, Bis, Zeit, WWW
                 FROM BerlinEvents
@@ -97,14 +103,17 @@ namespace Event_Map
             using var conn = new SqlConnection(ConnectionString);
             await conn.OpenAsync();
 
+            // Choose query based on numeric / non-numeric id
             using var cmd = new SqlCommand(isNumeric ? sqlByOriginal : sqlById, conn);
 
             if (isNumeric)
             {
+                // Use @OriginalId when searching by numeric OriginalId
                 cmd.Parameters.Add(new SqlParameter("@Id", SqlDbType.Int) { Value = originalId});
             }
             else
             {
+                // Use @Id when searching by string Id
                 cmd.Parameters.Add(new SqlParameter("@Id", SqlDbType.NVarChar, 100) { Value =(object) idOrOrginalId ?? DBNull.Value});
             }
 
@@ -114,17 +123,20 @@ namespace Event_Map
                 return $"Kein Eintrag gefunden für '{idOrOrginalId}'.";
             }
 
+            // Read basic fields (use empty string if null)
             string bezeichnung = reader["Bezeichnung"] is DBNull ? "" : reader["Bezeichnung"].ToString() ?? "";
             string kategorie = reader["Kategorie"] is DBNull ? "" : reader["Kategorie"].ToString() ?? "";
             string strasse = reader["Strasse"] is DBNull ? "" : reader["Strasse"].ToString() ?? "";
             string plz = reader["PLZ"] is DBNull ? "" : reader["PLZ"].ToString() ?? "";
             string zeit = reader["Zeit"] is DBNull ? "" : reader["Zeit"].ToString() ?? "";
 
+            // Save WWW link for later sharing
             _eventLink = reader["WWW"] is DBNull? "" : reader["WWW"].ToString() ?? "";
 
             DateTime? vonDT = null;
             DateTime? bisDT = null;
 
+            //Date
             int idxVon = reader.GetOrdinal("Von");
             if (!reader.IsDBNull(idxVon))
             {
@@ -188,6 +200,7 @@ namespace Event_Map
             return sb.ToString();
         }
 
+        // Helper that checks if a column exists in the data record (not used currently)
         private static bool HasColumn(IDataRecord reader, string columnName)
         {
             try
@@ -212,6 +225,7 @@ namespace Event_Map
             this.Close();
         }
 
+        // "Teilen" button: copy event link to clipboard (if present)
         private void TeilenButton_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(_eventLink))
