@@ -6,18 +6,18 @@ using System.Threading.Tasks;
 
 namespace Event_Map
 {
-    //https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/#search-venues-v2
-    public class TicketmasterRoot
+    //https://developer.ticketmaster.com/products-and-docs/apis/international-discovery/v2/
+    public class TicketmasterRoot //Entry point for the response, holds _embedded listings
     {
         public TicketmasterEmbedded _embedded { get; set; }
     }
 
-    public class TicketmasterEmbedded
+    public class TicketmasterEmbedded //Wraps the event list returned by the API
     {
         public List<TicketmasterEvent> events { get; set; }
     }
 
-    public class TicketmasterEvent
+    public class TicketmasterEvent //Core event details (name, date, venue, url, info, notes etc.)
     {
         public string id { get; set; }
         public string name { get; set; }
@@ -30,24 +30,24 @@ namespace Event_Map
         public string pleaseNote { get; set; }
     }
 
-    public class TicketmasterDates
+    public class TicketmasterDates //Date and time information
     {
         public TicketmasterStart start { get; set; }
     }
 
-    public class TicketmasterStart
+    public class TicketmasterStart //Date and time information
     {
         public string localDate { get; set; } 
         public string localTime { get; set; }  
     }
 
-    public class TicketmasterEmbeddedVenues
+    public class TicketmasterEmbeddedVenues //Physical event location including city, country & coordinates
     {
         public List<TicketmasterVenue> venues { get; set; }
         public List<TicketmasterAttraction> attractions { get; set; }
     }
 
-    public class TicketmasterVenue
+    public class TicketmasterVenue //Physical event location including city, country & coordinates
     {
         public string name { get; set; }
         public TicketmasterCity city { get; set; }
