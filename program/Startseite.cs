@@ -100,8 +100,10 @@ namespace Event_Map
                 UpdateDBButton.Enabled = false;
 
                 var importer = new BerlinEventImporter();
-
                 await importer.UpdateDatabaseFromBerlinAsync();
+
+                var tmImporter = new TicketmasterEventImporter();
+                await tmImporter.UpdateDatabaseFromTicketmasterAsync();
 
                 MessageBox.Show("Datenbank aktualisiert.");
             }
