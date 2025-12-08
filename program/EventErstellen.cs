@@ -85,14 +85,14 @@ namespace Event_Map
             // we can add logic here later if you want to react to time changes.
         }
 
-        private void buttonSpeichern_Click(object sender, EventArgs e)
-        {
-            // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
-            string fullAdress = adress.CreateAdressFromTextBoxInputTest(StraßeTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
-            coordinates = converter.GetCoordinatesFromString(fullAdress); //Converts adress String into PointLatLng coordinates
-            _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
-            this.Close(); // closes EventErstellen window
-        }
+        //private void buttonSpeichern_Click(object sender, EventArgs e)
+        //{
+        //    // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
+        //    string fullAdress = adress.CreateAdressFromTextBoxInputTest(StraßeTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
+        //    coordinates = converter.GetCoordinatesFromString(fullAdress); //Converts adress String into PointLatLng coordinates
+        //    _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
+        //    this.Close(); // closes EventErstellen window
+        //}
 
     }
 }
