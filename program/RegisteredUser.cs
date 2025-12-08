@@ -8,7 +8,7 @@ using System.Device.Location;
 
 namespace Event_Map
 {
-    internal class RegisteredUser : IUser
+    internal class RegisteredUser  //IUser
     {
 
         private double latitude;
@@ -16,18 +16,16 @@ namespace Event_Map
         [Key]
         // [Key] tells the database: "This is the unique ID" (Primary Key)
         public int UserId { get; private set; }
-
+        
 
         [Required]
         [StringLength(100)]
         // [Required] means: This field cannot be empty in the database
         // [StringLength] means: Maximum 100 characters allowed
         public string Name { get; set; }
-        [Required]
-        [EmailAddress]
-        // Checks if it is a real email format
+       
         public string Email { get; set; }
-
+        
 
         [Required]
         // Stores the securely hashed version of the password .
@@ -37,9 +35,39 @@ namespace Event_Map
         private List<Event> joinedEvents = new List<Event>();
 
 
+        // NEW: Property to store the role as defined in the database.
+        public string Role { get;  set; }
+
+
+
+        //Constructions :
+        // 1. Constructor for new registrations (sets default role)
+        public RegisteredUser()
+        {
+            this.Role = "RegisteredUser";
+        }
+
+        // 2. Constructor for loading existing users from the database (sets all required fields)
+        public RegisteredUser(int userId, string name, string email, string passwordHash, string role) : this()
+        {
+            this.UserId = userId; // Sets the private UserId
+            this.Name = name;
+            this.Email = email;
+            this.PasswordHash = passwordHash;
+            this.Role = role;
+        }
+        public RegisteredUser(string role)
+        {
+            this.Role = role;
+            
+            this.UserId = 0; 
+            this.Name = string.Empty;
+            this.Email = string.Empty;
+            this.PasswordHash = string.Empty;
+        }
 
         // Returns the role of the user, essential for UI access control (RBAC).
-        public string GetRole() { return "Registered User"; }
+        public string GetRole() { return this.Role; }
 
         public string GetName()
         {
@@ -80,11 +108,6 @@ namespace Event_Map
             return joinedEvents;
         }       
         // Promotes the user to an Admin object.
-        public Admin PromoteToAdmin()
-        {
-            // Logic: Updates the 'Role' field in the database to "Admin" and returns a new Admin instance.
-            return new Admin();
-        }               
 
     }
 }

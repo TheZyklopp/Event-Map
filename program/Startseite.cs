@@ -1,10 +1,14 @@
 using GMap.NET;
+using System.Net.NetworkInformation;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace Event_Map
 {
     public partial class Startseite : Form
     {
         MapController mapController = new MapController();
+
+        private EventManager _eventManager; 
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -19,6 +23,24 @@ namespace Event_Map
         {
             InitializeComponent();
             IntializeDatumKalenderDropdown();
+            // create database manager
+            var connectionString =
+    "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
+    "Initial Catalog=eventmapdb;" +
+    "Persist Security Info=False;" +
+    "User ID=sqladmin;" +
+    "Password=XvME253g00C5;" +
+    "MultipleActiveResultSets=False;" +
+    "Encrypt=True;" +
+    "TrustServerCertificate=False;" +
+    "Connection Timeout=30;";
+        IEventDatabase db = new DatabaseManager();
+
+            // create event manager
+            _eventManager = new EventManager(db);
+
+            mapController = new MapController();
+
         }
 
         private void ErinnerungButton_Click(object sender, EventArgs e)
@@ -53,8 +75,9 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(mapController); // mapController is handed over to EventErstellen, so they use same instance of MapController
+            using var dialog = new EventErstellen(_eventManager);
             dialog.ShowDialog(this);
+            
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
@@ -81,8 +104,10 @@ namespace Event_Map
                 UpdateDBButton.Enabled = false;
 
                 var importer = new BerlinEventImporter();
-
                 await importer.UpdateDatabaseFromBerlinAsync();
+
+                var tmImporter = new TicketmasterEventImporter();
+                await tmImporter.UpdateDatabaseFromTicketmasterAsync();
 
                 MessageBox.Show("Datenbank aktualisiert.");
             }
