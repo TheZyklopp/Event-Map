@@ -53,9 +53,34 @@ namespace Event_Map
 
 
 
+        // using gemeni to Handles the full user login process: retrieves credentials, verifies password, and loads the user object.
+        public RegisteredUser LoginUser(string email, string plainPassword)
+        {
+            // 1. Retrieve necessary data (UserId, Hash, Role, Name) from the database using the provided email.
+            var credentials = GetUserCredentialsByEmail(email);
 
-        // In UserDatabaseManager.cs
+            if (!credentials.success)
+            {
+                // User not found or a database error occurred during retrieval.
+                return null;
+            }
 
+            // 2. Verify the plain-text password against the stored hash using the secure HashProvider.
+            if (HashProvider.VerifyPassword(plainPassword, credentials.storedHash))
+            {
+                // Password is correct. The credentials tuple now holds the UserId and Role.
+
+                // 3. Load the full user object using the previously retrieved UserId.
+                // NOTE: The LoadUser(userId) method you provided already handles the dynamic creation
+                // of either a RegisteredUser or an Admin object based on the 'Role' string.
+                return LoadUser(credentials.userId);
+            }
+            else
+            {
+                // Password verification failed.
+                return null;
+            }
+        }
         public RegisteredUser LoadUser(int userId)
         {
             // SQL command to retrieve all user fields based on UserId, including the critical 'Role' column.
