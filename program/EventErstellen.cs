@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static GMap.NET.Entity.OpenStreetMapGeocodeEntity;
+using static System.Resources.ResXFileRef;
 
 namespace Event_Map
 {
@@ -27,15 +29,15 @@ namespace Event_Map
             AbbrechenButton.Click += (s, e) => this.Close();
             }
 
-            private void SpeichernButton_Click(object sender, EventArgs e)
+        private void SpeichernButton_Click(object sender, EventArgs e)
+        {
+            try
             {
-                try
-                {
                 //Read user input from form controls
-                    string title = textBox1.Text;                // Event title
-                    string description = BeschreibungTextBox.Text;  // Event description
-                    string category = VeranstaltungComboBox.Text;   // Event category
-                    string link = "";                                                 // Optional link (if no input field exists)
+                string title = textBox1.Text;                // Event title
+                string description = BeschreibungTextBox.Text;  // Event description
+                string category = VeranstaltungComboBox.Text;   // Event category
+                string link = "";                                                 // Optional link (if no input field exists)
 
 
                 //Combine selected date and selected time into one DateTime value
@@ -43,40 +45,29 @@ namespace Event_Map
                                              Startuhrzeit.Value.TimeOfDay;
 
                 // No real geodata yet
-                    double latitude = 0.0;
-                    double longitude = 0.0;
+                double latitude = 0.0;
+                double longitude = 0.0;
 
                 // Create a new Event object 
-                    var ev = new Event
-                    {
-                        Title = title,
-                        Description = description,
-                        Category = category,
-                        Date = startDateTime,
-                        Latitude = latitude,
-                        Longitude = longitude,
-                        Link = "",
+                var ev = new Event
+                {
+                    Title = title,
+                    Description = description,
+                    Category = category,
+                    Date = startDateTime,
+                    Latitude = latitude,
+                    Longitude = longitude,
+                    Link = "",
 
-                    };
+                };
 
                 //Save the event using the EventManager
-                    _eventManager.AddEvent(ev);
-               
+                _eventManager.AddEvent(ev);
+
                 // Notify the user that the event was saved
 
-                    MessageBox.Show("Event wurde gespeichert.", "Erfolg",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-        private void buttonSpeichern_Click(object sender, EventArgs e)
-        {
-            // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
-            string fullAdress = adress.CreateAdressFromTextBoxInputTest(StraßeTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
-            coordinates = converter.GetCoordinatesFromString(fullAdress); //Converts adress String into PointLatLng coordinates
-            _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
-            this.Close(); // closes EventErstellen window
-        }
-
- 
-
+                MessageBox.Show("Event wurde gespeichert.", "Erfolg",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                     this.Close();
                 }
                 catch (Exception ex)
@@ -92,6 +83,15 @@ namespace Event_Map
         {
             // This method is currently not used.
             // we can add logic here later if you want to react to time changes.
+        }
+
+        private void buttonSpeichern_Click(object sender, EventArgs e)
+        {
+            // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
+            string fullAdress = adress.CreateAdressFromTextBoxInputTest(StraßeTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
+            coordinates = converter.GetCoordinatesFromString(fullAdress); //Converts adress String into PointLatLng coordinates
+            _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
+            this.Close(); // closes EventErstellen window
         }
 
     }
