@@ -8,7 +8,7 @@ using System.Device.Location;
 
 namespace Event_Map
 {
-    internal class RegisteredUser : IUser
+    internal class RegisteredUser  //IUser
     {
 
         private double latitude;

@@ -176,5 +176,10 @@ namespace Event_Map
         {
             this.Close();
         }
+
+        private void NameTextBox_TextChanged(object sender, EventArgs e)
+        {
+            
+        }
     }
 }

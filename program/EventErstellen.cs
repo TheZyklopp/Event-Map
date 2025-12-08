@@ -1,4 +1,4 @@
-﻿using GMap.NET;
+﻿using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,34 +11,78 @@ using System.Windows.Forms;
 
 namespace Event_Map
 {
-    public partial class EventErstellen : Form
-    {
-        private MapController _mapController;
-        Adress adress = new Adress();
-        StringToCoordinateConverter converter = new StringToCoordinateConverter();
-        PointLatLng coordinates = new PointLatLng();
-
-
-
-        internal EventErstellen(MapController mapcontroller) // uses mapController from StartSeite
+    
+        internal partial class EventErstellen : Form
         {
-            InitializeComponent();
-            _mapController = mapcontroller;
+            private readonly EventManager _eventManager;
+
+            public EventErstellen(EventManager eventManager)
+            {
+                InitializeComponent();
+                _eventManager = eventManager;
+
+            // Klick-Events zuweisen
+            //SpeichernButton.Click += SpeichernButton_Click;
+
+            AbbrechenButton.Click += (s, e) => this.Close();
+            }
+
+            private void SpeichernButton_Click(object sender, EventArgs e)
+            {
+                try
+                {
+                //Read user input from form controls
+                    string title = textBox1.Text;                // Event title
+                    string description = BeschreibungTextBox.Text;  // Event description
+                    string category = VeranstaltungComboBox.Text;   // Event category
+                    string link = "";                                                 // Optional link (if no input field exists)
+
+
+                //Combine selected date and selected time into one DateTime value
+                DateTime startDateTime = Startdatum.Value.Date +
+                                             Startuhrzeit.Value.TimeOfDay;
+
+                // No real geodata yet
+                    double latitude = 0.0;
+                    double longitude = 0.0;
+
+                // Create a new Event object 
+                    var ev = new Event
+                    {
+                        Title = title,
+                        Description = description,
+                        Category = category,
+                        Date = startDateTime,
+                        Latitude = latitude,
+                        Longitude = longitude,
+                        Link = "",
+
+                    };
+
+                //Save the event using the EventManager
+                    _eventManager.AddEvent(ev);
+               
+                // Notify the user that the event was saved
+
+                    MessageBox.Show("Event wurde gespeichert.", "Erfolg",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    this.Close();
+                }
+                catch (Exception ex)
+                {
+                // show Error if something unexpected happens
+                    MessageBox.Show("Fehler beim Speichern des Events:\n" + ex.Message,
+                        "Fehler",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+        private void Startuhrzeit_ValueChanged(object sender, EventArgs e)
+        {
+            // This method is currently not used.
+            // we can add logic here later if you want to react to time changes.
         }
 
-        private void buttonSpeichern_Click(object sender, EventArgs e)
-        {
-            // MessageBox.Show(adress.CreateAdressFromTextBoxInput(textBoxAdress.Text, textBoxHouseNumber.Text, textBoxPostalCode.Text)); //test for CreateAdressFromTextBoxInput
-
-        }
-
-        private void CreateCoordinatesButton_Click(object sender, EventArgs e)
-        {
-            string fullAdress = adress.CreateAdressFromTextBoxInput(StraßeTextBox.Text, HausNummerTextBox.Text, PLZTextBox.Text); //Creates adress String from Textboxinputs
-            coordinates = converter.GetCoordinatesFromAddress(fullAdress); //Converts adress String into PointLatLng coordinates
-            _mapController.CreateMarkerOnMap(coordinates, "red"); // uses Coordinates to create Marker on Map
-        }
-
-       
     }
 }
