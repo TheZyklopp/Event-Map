@@ -33,11 +33,41 @@ namespace Event_Map
 
         // The list of events the user has joined.
         private List<Event> joinedEvents = new List<Event>();
-        
 
+
+        // NEW: Property to store the role as defined in the database.
+        public string Role { get;  set; }
+
+
+
+        //Constructions :
+        // 1. Constructor for new registrations (sets default role)
+        public RegisteredUser()
+        {
+            this.Role = "RegisteredUser";
+        }
+
+        // 2. Constructor for loading existing users from the database (sets all required fields)
+        public RegisteredUser(int userId, string name, string email, string passwordHash, string role) : this()
+        {
+            this.UserId = userId; // Sets the private UserId
+            this.Name = name;
+            this.Email = email;
+            this.PasswordHash = passwordHash;
+            this.Role = role;
+        }
+        public RegisteredUser(string role)
+        {
+            this.Role = role;
+            
+            this.UserId = 0; 
+            this.Name = string.Empty;
+            this.Email = string.Empty;
+            this.PasswordHash = string.Empty;
+        }
 
         // Returns the role of the user, essential for UI access control (RBAC).
-        public string GetRole() { return "Registered User"; }
+        public string GetRole() { return this.Role; }
 
         public string GetName()
         {
