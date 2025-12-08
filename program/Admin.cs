@@ -8,7 +8,17 @@ namespace Event_Map
 {
     internal class Admin : RegisteredUser
     {
-        //public new string GetRole() {}
+
+        public Admin(int userId, string name, string email, string passwordHash)
+            : base(userId, name, email, passwordHash, "Admin")
+        {
+        }
+
+        public Admin():base("Admin")
+        {
+        }
+
+
         public string GetRole()
         {  return "Admin"; }
         public void CreateEvent(Event e) { }
