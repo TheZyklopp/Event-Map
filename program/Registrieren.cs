@@ -34,7 +34,7 @@ namespace Event_Map
             tb.UseSystemPasswordChar = false;
         }
 
-        // Entfernt den Platzhalter-Zustand (schwarzer Text, ggf. Sternchen).
+        //remove the infotext from the place holder
         private void RemovePlaceholder(TextBox tb, string placeholder, bool isPassword)
         {
             if (tb.Text == placeholder)
@@ -122,6 +122,11 @@ namespace Event_Map
                 MessageBox.Show("your email is not in the right Format ", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (name == NamePlaceholder || email == EmailPlaceholder || password == PasswordPlaceholder)
+            {
+                MessageBox.Show("Please enter valid data in all fields.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
 
             // 2. Hash the password (CRITICAL SECURITY STEP!)
@@ -131,7 +136,7 @@ namespace Event_Map
                 string passwordHash = HashProvider.HashPassword(password);
 
                 // 3. Create the RegisteredUser object (Model)
-                var newUser = new RegisteredUser
+                var newUser = new RegisteredUser()
                 {
                     Name = name,
                     Email = email,
