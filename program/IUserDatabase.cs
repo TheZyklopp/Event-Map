@@ -9,6 +9,7 @@
         /// <param name="user">The RegisteredUser object to save.</param>
         /// <returns>True if the save/update operation was successful.</returns>
         bool SaveUser(RegisteredUser user);
+        public RegisteredUser LoginUser(string email, string plainPassword);
 
         /// <summary>
         /// Loads a single RegisteredUser object based on their unique UserId.
