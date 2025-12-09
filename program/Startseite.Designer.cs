@@ -52,7 +52,7 @@
             // toolStrip1
             // 
             toolStrip1.ImageScalingSize = new Size(24, 24);
-            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilter, DatumFilter, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton, UpdateDBButton, UpdateCoordinatesButton });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilterDropDownButton, DatumFilterDropDownButton, AnmeldenButton, RegistrierenButton, InfoButton, InfoEigButton, UpdateDBButton, UpdateCoordinatesButton });
             toolStrip1.Location = new Point(0, 0);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Padding = new Padding(0, 0, 2, 0);

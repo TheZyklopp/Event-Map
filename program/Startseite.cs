@@ -94,7 +94,9 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+
             eventMapDisplay.ShowAllEventsOnMap(mapController);
+
 
         }
 
@@ -169,11 +171,7 @@ namespace Event_Map
             //Filterlogik...
         }
 
-        private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
-        {
-            eventCoordinateService.UpdateCoordinatesForAllEvents();
-        }
-
+        
         private void EventFilterDropDownButton_Click(object sender, EventArgs e)
         {
             
@@ -184,7 +182,13 @@ namespace Event_Map
             if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked)
             {
                 e.Cancel = true;
-            }
+            } 
+        }
+
+        private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
+        {
+            eventCoordinateService.UpdateCoordinatesForAllEvents();
+
         }
     }
 }
