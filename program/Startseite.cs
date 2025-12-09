@@ -8,7 +8,10 @@ namespace Event_Map
     {
         MapController mapController = new MapController();
 
-        private EventManager _eventManager; 
+        private EventManager _eventManager;
+
+        private RegisteredUser _currentUser;
+
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -48,8 +51,15 @@ namespace Event_Map
 
         private void AnmeldenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new Anmelden();
-            dialog.ShowDialog(this);
+            // using var dialog = new Anmelden();
+            //dialog.ShowDialog(this);
+            using var dialog = new Anmelden(/* evtl. UserDatabaseManager, HashProvider */);
+
+            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.LoggedInUser != null)
+            {
+                _currentUser = dialog.LoggedInUser;
+                MessageBox.Show("Eingeloggt als: " + _currentUser.Email);
+            }
         }
 
         private void RegistrierenButton_Click(object sender, EventArgs e)
@@ -66,8 +76,19 @@ namespace Event_Map
 
         private void InfoEigButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EigEventInfo();
-            dialog.ShowDialog(this);
+            // Example: get some event to show.
+            // TODO: replace this with the event that is actually selected in your UI.
+            var events = _eventManager.LoadEvents();
+            var selectedEvent = events.FirstOrDefault();
+
+            if (selectedEvent == null)
+            {
+                MessageBox.Show("No event available to show.");
+                return;
+            }
+
+            using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
+            dialog.ShowDialog(this); 
         }
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
@@ -161,5 +182,8 @@ namespace Event_Map
 
             //Filterlogik...
         }
+
+       
+
     }
 }

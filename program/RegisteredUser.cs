@@ -15,7 +15,7 @@ namespace Event_Map
         private double longitude;
         [Key]
         // [Key] tells the database: "This is the unique ID" (Primary Key)
-        public int UserId { get; private set; }
+        public int UserId { get; set; }
 
 
         [Required]

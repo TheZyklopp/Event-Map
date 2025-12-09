@@ -10,7 +10,8 @@ namespace Event_Map
     {
 
         // Inserts a new event into the dateabase
-        void SaveEvent(Event e);        
+        void SaveEvent(Event e);
+        
 
 
         // Loads all envents
@@ -30,6 +31,9 @@ namespace Event_Map
 
         // Loads a single event by its ID
         Event GetEventById(int eventId);
+
+        bool IsUserRegisteredForEvent(int userId, int eventId);
+
 
     }
 }

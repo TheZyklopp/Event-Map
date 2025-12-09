@@ -18,25 +18,45 @@ namespace Event_Map
         public string Category { get; set; }
         public string Link { get; set; }
 
+        // In-memory list of users that are registered for this event
         private List<RegisteredUser> participants = new List<RegisteredUser>();
 
 
         
 
         public void AddPaticipant(RegisteredUser user)
-            // If the user is not yrt logged in, add him
+        // Adds a participant if they are not already in the list
+
         {
-            if (!participants.Contains(user))
-                participants.Add(user);
+            if (user == null)
+                    throw new ArgumentNullException(nameof(user));
+
+                // NOTE: Contains() uses reference equality by default.
+                // This is OK if you always use the same RegisteredUser objects.
+                if (!participants.Contains(user))
+                {
+                    participants.Add(user);
+                }
+            }
 
 
-        }
+
+        
 
         public void RemovePaticipant(RegisteredUser user)
             // if they are already logged in, remove them 
         {
+            if (user == null)
+                return;
+
             participants.Remove(user);
 
+        }
+
+        /// Returns a copy of the participant list.
+        public IReadOnlyList<RegisteredUser> GetParticipants()
+        {
+            return participants.AsReadOnly();
         }
     }
 }

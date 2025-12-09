@@ -12,10 +12,12 @@ namespace Event_Map
 {
     public partial class Anmelden : Form
     {
+        internal RegisteredUser LoggedInUser { get; private set; }
         public Anmelden()
         {
             InitializeComponent();
         }
+
 
         private void EMailadresseLabel_Click(object sender, EventArgs e)
         {
@@ -57,9 +59,20 @@ namespace Event_Map
                         // 4. LOGIN SUCCESSFUL
                         MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                        LoggedInUser = new RegisteredUser
+                        {
+                            UserId = credentials.userId,      // kommt aus GetUserCredentialsByEmail
+                            Name = credentials.name,
+                            Email = email,
+                            PasswordHash = credentials.storedHash
+                            // joinedEvents bleibt erstmal leer – ist für Event-Anmeldung egal
+                        };
+
+                        DialogResult = DialogResult.OK;
+                        Close();
                         // TODO: Here, open the main application form (e.g., MapController) 
                         // and pass the UserId or the whole user object for session management.
-                        this.Close();
+                        
                     }
                     else
                     {
@@ -87,7 +100,8 @@ namespace Event_Map
         private void AbbrechenButton_Click(object sender, EventArgs e)
         {
 
-            this.Close();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
 
