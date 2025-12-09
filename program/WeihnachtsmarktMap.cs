@@ -13,7 +13,6 @@ namespace Event_Map
     {
         public WeihnachtsmarktMap()
         {
-
             Map(m => m.id).Name("id");               
             Map(m => m.bezirk).Name("bezirk");       
             Map(m => m.bezeichnung).Name("name"); 

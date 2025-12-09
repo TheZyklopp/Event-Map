@@ -51,9 +51,39 @@ namespace Event_Map
             }
         }
 
+
+
+        // using gemeni to Handles the full user login process: retrieves credentials, verifies password, and loads the user object.
+        public RegisteredUser LoginUser(string email, string plainPassword)
+        {
+            // 1. Retrieve necessary data (UserId, Hash, Role, Name) from the database using the provided email.
+            var credentials = GetUserCredentialsByEmail(email);
+
+            if (!credentials.success)
+            {
+                // User not found or a database error occurred during retrieval.
+                return null;
+            }
+
+            // 2. Verify the plain-text password against the stored hash using the secure HashProvider.
+            if (HashProvider.VerifyPassword(plainPassword, credentials.storedHash))
+            {
+                // Password is correct. The credentials tuple now holds the UserId and Role.
+
+                // 3. Load the full user object using the previously retrieved UserId.
+                // NOTE: The LoadUser(userId) method you provided already handles the dynamic creation
+                // of either a RegisteredUser or an Admin object based on the 'Role' string.
+                return LoadUser(credentials.userId);
+            }
+            else
+            {
+                // Password verification failed.
+                return null;
+            }
+        }
         public RegisteredUser LoadUser(int userId)
         {
-            // SQL command to retrieve all user fields based on UserId
+            // SQL command to retrieve all user fields based on UserId, including the critical 'Role' column.
             string sqlQuery = "SELECT Name, Email, PasswordHash, Role FROM dbo.Users WHERE UserId = @UserId";
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -68,9 +98,28 @@ namespace Event_Map
                     {
                         if (reader.Read())
                         {
-                            // Implementation to initialize and return the RegisteredUser object
-                            // NOTE: Proper object initialization logic is required here.
-                            return new RegisteredUser { Name = reader.GetString(0), Email = reader.GetString(1) };
+                            // 1. Read all required data fields from the database reader
+                            string name = reader.GetString(reader.GetOrdinal("Name"));
+                            string email = reader.GetString(reader.GetOrdinal("Email"));
+                            string passwordHash = reader.GetString(reader.GetOrdinal("PasswordHash"));
+
+                            // KEY STEP: Read the user's role string from the database
+                            string role = reader.GetString(reader.GetOrdinal("Role"));
+
+                            // 2. DYNAMIC OBJECT INSTANTIATION (Role-Based Access Control)
+                            // We check the role read from the database to create the correct C# class.
+                            if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                            {
+                                // If the role is 'Admin', create an Admin object, which inherits all special rights.
+                                // The Admin constructor handles setting the 'Role' property to "Admin".
+                                return new Admin(userId, name, email, passwordHash);
+                            }
+                            else
+                            {
+                                // For all other roles (e.g., 'RegisteredUser'), create the base object.
+                                // The base constructor sets the Role property with the value read from the DB.
+                                return new RegisteredUser(userId, name, email, passwordHash, role);
+                            }
                         }
                         else
                         {
@@ -80,11 +129,16 @@ namespace Event_Map
                 }
                 catch (SqlException ex)
                 {
+                    // Log the exception for debugging purposes
                     System.Diagnostics.Debug.WriteLine($"LoadUser error: {ex.Message}");
                     return null;
                 }
             }
         }
+
+
+
+
 
         public bool DeleteUser(int userId)
         {
@@ -132,10 +186,10 @@ namespace Event_Map
                     {
                         if (reader.Read())
                         {
-                            int userId = reader.GetInt32(0);
-                            string storedHash = reader.GetString(1);
-                            string role = reader.GetString(2);
-                            string name = reader.GetString(3);
+                            int userId = reader.GetInt32(reader.GetOrdinal("UserId"));
+                            string storedHash = reader.GetString(reader.GetOrdinal("PasswordHash"));
+                            string role = reader.GetString(reader.GetOrdinal("Role"));
+                            string name = reader.GetString(reader.GetOrdinal("Name"));
 
                             return (userId, storedHash, role, name, true);
                         }

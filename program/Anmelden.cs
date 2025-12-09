@@ -22,9 +22,11 @@ namespace Event_Map
           
         }
 
+
+
         /// <summary>
-        /// Handles the login button click. Retrieves user credentials from the database and verifies the password hash.
-        /// Assumes controls are named EmailTextBox and PasswordTextBox.
+        /// Handles the login button click. Uses the unified LoginUser method to verify credentials 
+        /// and retrieve the correct RegisteredUser or Admin object.
         /// </summary>
         private void AnmeldButton_Click(object sender, EventArgs e)
         {
@@ -38,38 +40,34 @@ namespace Event_Map
                 return;
             }
 
-            // 2. Instantiate the Database Manager and retrieve stored credentials
+            // 2. Instantiate the Database Manager
             try
             {
                 IUserDatabase userManager = new UserDatabaseManager();
 
-                // Get UserId, stored Hash, Role, and Name from the database
-                var credentials = userManager.GetUserCredentialsByEmail(email);
+                // 3. USE THE UNIFIED LOGIN METHOD: This single call handles:
+                //    a) Retrieving UserId, Hash, Role from DB.
+                //    b) Verifying the password hash.
+                //    c) Creating the correct object (RegisteredUser or Admin) via LoadUser(userId).
+                RegisteredUser loggedInUser = userManager.LoginUser(email, password);
 
-                if (credentials.success)
+                if (loggedInUser != null)
                 {
-                    // 3. Verify the password hash (CRITICAL SECURITY STEP!)
-                    // Compares the entered password against the stored hash.
-                    bool isPasswordValid = HashProvider.VerifyPassword(password, credentials.storedHash);
+                    // 4. LOGIN SUCCESSFUL
+                    MessageBox.Show($"Login successful! Welcome back, {loggedInUser.Name} ({loggedInUser.GetRole()}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    if (isPasswordValid)
-                    {
-                        // 4. LOGIN SUCCESSFUL
-                        MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // 5. CRITICAL STEP: OPEN MAIN FORM AND PASS THE USER OBJECT
+                    // Pass the fully loaded object to the main application for session and RBAC management.
 
-                        // TODO: Here, open the main application form (e.g., MapController) 
-                        // and pass the UserId or the whole user object for session management.
-                        this.Close();
-                    }
-                    else
-                    {
-                        // Password hash does not match
-                        MessageBox.Show("Invalid email or password.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                    // Beispiel: Angenommen, Ihre Hauptform heißt MapMainForm
+                    // var mainForm = new MapMainForm(loggedInUser);
+                    // mainForm.Show();
+
+                    this.Close();
                 }
                 else
                 {
-                    // User (Email) was not found in the database
+                    // Login failed (User not found OR Password incorrect)
                     MessageBox.Show("Invalid email or password.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -80,6 +78,11 @@ namespace Event_Map
                 System.Diagnostics.Debug.WriteLine($"Error during login process: {ex}");
             }
         }
+
+
+
+
+       
 
         /// <summary>
         /// Closes the login form when the cancel button is clicked.

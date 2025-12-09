@@ -38,7 +38,7 @@ namespace Event_Map
             gmap.MapProvider = GMapProviders.OpenStreetMap; // uses GoogleMaps as a MapProvider
 
             //allows to Zoom in and out of the map (without this zoom doesnt work properly)
-            gmap.MinZoom = 10; //min Zoom if you set higher you cannot zoom out as far
+            gmap.MinZoom = 1; //min Zoom if you set higher you cannot zoom out as far
             gmap.MaxZoom = 20; //max Zoom if set higher you can zoom closer
             gmap.Zoom = 11; // default Zoom Settings
 
@@ -71,7 +71,6 @@ namespace Event_Map
             //gmap.Position = coordinates; // camera jumps to new created point
 
         }
-
 
 
         //public void SetCurrentUser(IUser u) { }

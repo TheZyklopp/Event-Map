@@ -16,6 +16,9 @@ namespace Event_Map
 
         StringToCoordinateConverter converter = new StringToCoordinateConverter();
         Adress adress = new Adress();
+        EventCoordinateService eventCoordinateService = new EventCoordinateService();
+        EventMapDisplay eventMapDisplay = new EventMapDisplay();
+
         public Startseite()
         {
             InitializeComponent();
@@ -91,6 +94,7 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+            eventMapDisplay.ShowAllEventsOnMap(mapController);
 
         }
 
@@ -101,8 +105,10 @@ namespace Event_Map
                 UpdateDBButton.Enabled = false;
 
                 var importer = new BerlinEventImporter();
-
                 await importer.UpdateDatabaseFromBerlinAsync();
+
+                var tmImporter = new TicketmasterEventImporter();
+                await tmImporter.UpdateDatabaseFromTicketmasterAsync();
 
                 MessageBox.Show("Datenbank aktualisiert.");
             }
@@ -161,6 +167,11 @@ namespace Event_Map
             _datumDropDown.Close();
 
             //Filterlogik...
+        }
+
+        private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
+        {
+            eventCoordinateService.UpdateCoordinatesForAllEvents();
         }
 
         private void EventFilterDropDownButton_Click(object sender, EventArgs e)

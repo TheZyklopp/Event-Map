@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using GMap.NET;
 
 namespace Event_Map
 {
     internal class EventManager
     {
+
+        // Assumption: Database is injected via an interface for loose coupling.
+        public IEventDatabase Database { get; set; }
+        // Note: IEventDatabase must have a method to delete by ID, e.g., DeleteEvent(int eventID).
 
         // Database abstraction used to store and load events
         private readonly IEventDatabase _database;
@@ -28,19 +33,19 @@ namespace Event_Map
 
         public void SaveUserEvent(RegisteredUser participantionUser, Event e)
         {
-            
+
         }
         // Add a new event and save it to the database
         internal Event AddEvent(Event e)
         {
-            if (e == null) 
-                throw new ArgumentNullException(nameof(e));  
+            if (e == null)
+                throw new ArgumentNullException(nameof(e));
             if (string.IsNullOrWhiteSpace(e.Title))
-                throw new ArgumentNullException("Titel must not be empty.",nameof(e));
+                throw new ArgumentNullException("Titel must not be empty.", nameof(e));
 
             //Save to SQL database
             _database.SaveEvent(e);
-            
+
             // Save in Local (optional)
             _events.Add(e);
 
@@ -50,10 +55,10 @@ namespace Event_Map
         internal void DeleteEvent(int eventId)
         {
             _database.DeleteEvent(eventId);
-        
 
-        // reomve from the Local List 
-        _events.RemoveAll(ev => ev.EventId == eventId);
+
+            // reomve from the Local List 
+            _events.RemoveAll(ev => ev.EventId == eventId);
 
         }
         // Get a single event by id
@@ -61,7 +66,8 @@ namespace Event_Map
         {
             return _database.GetEventById(eventId);
         }
-
     }
+
 }
+
 

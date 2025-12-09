@@ -2,6 +2,10 @@
 {
     partial class Registrieren
     {
+
+
+
+
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -46,7 +50,8 @@
             NameTextBox.Size = new Size(121, 27);
             NameTextBox.TabIndex = 0;
             NameTextBox.Text = "Name...";
-            NameTextBox.TextChanged += NameTextBox_TextChanged;
+            NameTextBox.Enter += NameTextBox_Enter;
+            NameTextBox.Leave += NameTextBox_Leave;
             // 
             // EMailTextBox
             // 
@@ -56,6 +61,8 @@
             EMailTextBox.Size = new Size(121, 27);
             EMailTextBox.TabIndex = 1;
             EMailTextBox.Text = "E-Mail...";
+            EMailTextBox.Enter += EMailTextBox_Enter;
+            EMailTextBox.Leave += EMailTextBox_Leave;
             // 
             // PassTextBox
             // 
@@ -65,6 +72,8 @@
             PassTextBox.Size = new Size(121, 27);
             PassTextBox.TabIndex = 2;
             PassTextBox.Text = "Passwort...";
+            PassTextBox.Enter += PassTextBox_Enter;
+            PassTextBox.Leave += PassTextBox_Leave;
             // 
             // NameLabel
             // 
@@ -152,3 +161,4 @@
         private Button AbbButton;
     }
 }
+

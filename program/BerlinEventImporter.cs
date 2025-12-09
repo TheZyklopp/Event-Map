@@ -6,10 +6,8 @@ using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
-using System.Security.Policy;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-
 
 namespace Event_Map
 {
@@ -35,12 +33,6 @@ namespace Event_Map
                 Kategorie = "Weihnachtsmarkt",
                 Prefix = "WMK"
             },
-            /*new EventProvider
-            {
-                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/wochen-troedelmaerkte/index.php/index/all.csv?q=",
-                Kategorie = "Wochenmarkt",
-               Prefix = "WTM"
-            }*/
             };
 
             //Configuration for CSV
@@ -88,41 +80,62 @@ namespace Event_Map
 
                     // SQL MERGE command
                     var cmdText = @"
-                    MERGE INTO BerlinEvents AS target
+                    MERGE INTO Events AS target
                     USING (SELECT @Id AS Id) AS source
                     ON target.Id = source.Id
 
                     WHEN NOT MATCHED THEN
                     INSERT (
-                         Id, OriginalId, Kategorie, Bezirk, Bezeichnung, Strasse, PLZ,
-                         Von, Bis, Zeit, Veranstalter, Mail, WWW, Barrierefreiheit, Bemerkungen
+                         Id, Source, OriginalId,
+                         Name, Category, SubCategory, Artist,
+                         VenueName, Street, ZipCode, City, Country,
+                         Latitude, Longitude,
+                         StartDateTime, EndDateTime, TimeInfoRaw,
+                         Url, Email, Organizer,
+                         Accessibility, Description
                     )
                     VALUES (
-                        @Id, @OriginalId, @Kategorie, @Bezirk, @Bezeichnung, @Strasse, @PLZ,
-                        @Von, @Bis, @Zeit, @Veranstalter, @Mail, @WWW, @Barrierefreiheit, @Bemerkungen
+                        @Id, @Source, @OriginalId,
+                        @Name, @Category, @SubCategory, @Artist,
+                        @VenueName, @Street, @ZipCode, @City, @Country,
+                        @Latitude, @Longitude,
+                        @StartDateTime, @EndDateTime, @TimeInfoRaw,
+                        @Url, @Email, @Organizer,
+                        @Accessibility, @Description
                     );
                     ";
 
                     //connect with SQL
                     using var cmd = new SqlCommand(cmdText, conn);
 
-                    // Add parameters to SQL command
                     cmd.Parameters.AddWithValue("@Id", idMitPrefix);
-                    cmd.Parameters.AddWithValue("@OriginalId", originalId);
-                    cmd.Parameters.AddWithValue("@Kategorie", provider.Kategorie);
-                    cmd.Parameters.AddWithValue("@Bezirk", DbValue(ev.bezirk));
-                    cmd.Parameters.AddWithValue("@Bezeichnung", DbValue(ev.bezeichnung));
-                    cmd.Parameters.AddWithValue("@Strasse", DbValue(ev.strasse));
-                    cmd.Parameters.AddWithValue("@PLZ", DbValue(ev.plz));
-                    cmd.Parameters.AddWithValue("@Von", DbValue(dateVon));
-                    cmd.Parameters.AddWithValue("@Bis", DbValue(dateBis));
-                    cmd.Parameters.AddWithValue("@Zeit", DbValue(ev.zeit));
-                    cmd.Parameters.AddWithValue("@Veranstalter", DbValue(ev.veranstalter));
-                    cmd.Parameters.AddWithValue("@Mail", DbValue(ev.mail));
-                    cmd.Parameters.AddWithValue("@WWW", DbValue(ev.www));
-                    cmd.Parameters.AddWithValue("@Barrierefreiheit", DbValue(ev.barrierefreiheit));
-                    cmd.Parameters.AddWithValue("@Bemerkungen", DbValue(ev.bemerkungen));
+                    cmd.Parameters.AddWithValue("@Source", "Berlin");
+                    cmd.Parameters.AddWithValue("@OriginalId", originalId.ToString());
 
+                    cmd.Parameters.AddWithValue("@Name", DbValue(ev.bezeichnung));
+                    cmd.Parameters.AddWithValue("@Category", DbValue(provider.Kategorie)); // z.B. Straßenfest, Weihnachtsmarkt
+                    cmd.Parameters.AddWithValue("@SubCategory", DBNull.Value);             // Berlin hat hier nichts
+                    cmd.Parameters.AddWithValue("@Artist", DBNull.Value);                  // Berlin kennt keinen Künstler
+
+                    cmd.Parameters.AddWithValue("@VenueName", DBNull.Value);               // Berlin-CSV hat keinen Venue-Namen
+                    cmd.Parameters.AddWithValue("@Street", DbValue(ev.strasse));
+                    cmd.Parameters.AddWithValue("@ZipCode", DbValue(ev.plz));
+                    cmd.Parameters.AddWithValue("@City", DbValue(ev.bezirk));
+                    cmd.Parameters.AddWithValue("@Country", "DE");                         // kannst du fix setzen
+
+                    cmd.Parameters.AddWithValue("@Latitude", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Longitude", DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@StartDateTime", DbValue(dateVon));
+                    cmd.Parameters.AddWithValue("@EndDateTime", DbValue(dateBis));
+                    cmd.Parameters.AddWithValue("@TimeInfoRaw", DbValue(ev.zeit));
+
+                    cmd.Parameters.AddWithValue("@Url", DbValue(ev.www));
+                    cmd.Parameters.AddWithValue("@Email", DbValue(ev.mail));
+                    cmd.Parameters.AddWithValue("@Organizer", DbValue(ev.veranstalter));
+
+                    cmd.Parameters.AddWithValue("@Accessibility", DbValue(ev.barrierefreiheit));
+                    cmd.Parameters.AddWithValue("@Description", DbValue(ev.bemerkungen));
                     await cmd.ExecuteNonQueryAsync();
                 }
             }
@@ -136,24 +149,31 @@ namespace Event_Map
 
         //Check if Date is in the correct Format.
         //https://learn.microsoft.com/en-us/dotnet/api/system.datetime.tryparseexact?view=net-9.0&utm_source=chatgpt.com
-        private DateTime? ParseGermanDate(string s)
+        private DateTime? ParseGermanDate(string input)
         {
-            if (string.IsNullOrWhiteSpace(s))
-            {
+            if (string.IsNullOrWhiteSpace(input))
                 return null;
-            }
-            string input = s.Trim();
-            DateTime parsedDate;
-            bool success = DateTime.TryParseExact(
-                input,
-                "dd.MM.yyyy",
+
+            input = input.Trim();
+
+            string[] allowedFormats = new[]
+            {
+            "dd.MM.yyyy", // 01.12.2025
+            "d.MM.yyyy",  // 1.12.2025
+            "dd.M.yyyy",  // 01.1.2025
+            "d.M.yyyy",   // 1.1.2025
+            "dd.MM.yy",   // 01.12.25
+            "d.MM.yy",    // 1.12.25
+            "dd.M.yy",    // 01.1.25
+            "d.M.yy"      // 1.1.25
+            };
+
+            if (DateTime.TryParseExact(input, allowedFormats,
                 CultureInfo.GetCultureInfo("de-DE"),
                 DateTimeStyles.None,
-                out parsedDate
-            );
-            if (success)
+                out DateTime parsed))
             {
-                return parsedDate;
+                return parsed;
             }
             return null;
         }
