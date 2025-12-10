@@ -29,7 +29,7 @@ namespace Event_Map
 
         private void SchliessenButton_Click(object sender, EventArgs e)
         {
-
+            this.Close();
         }
 
         private void InfoTextBox_TextChanged(object sender, EventArgs e)
