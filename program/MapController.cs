@@ -50,13 +50,16 @@ namespace Event_Map
 
             gmap.ShowCenter = false;
 
+            gmap.OnMarkerClick -= Gmap_OnMarkerClick;
+            gmap.OnMarkerClick += Gmap_OnMarkerClick;
+
             // CreateMarkerOnMap
             //markerOverlay = new GMapOverlay("markerOverlay"); // creates new GMapOverlay for markers
             gmap.Overlays.Add(overlayForMarkers); // adds overlay for markers to gmap
         }
 
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
-        public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor)
+        public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor, string? markerId = null)
         {
             GMarkerGoogleType selectedColor = GMarkerGoogleType.red; // red is default color, if the string is not a key of the Dictionary
 
@@ -67,11 +70,94 @@ namespace Event_Map
             }
 
             GMarkerGoogle marker = new GMarkerGoogle (coordinates, selectedColor); //defines marker pos. and color
+
+            if (!string.IsNullOrWhiteSpace(markerId))
+            {
+                marker.Tag = markerId;
+                marker.ToolTipText = markerId;
+                marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
+            }
+
             overlayForMarkers.Markers.Add(marker);// adds marker to overlay
             //gmap.Position = coordinates; // camera jumps to new created point
 
         }
 
+        private void Gmap_OnMarkerClick(GMapMarker item, MouseEventArgs e)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            // Try to read the event ID stored in the marker's Tag property
+            var id = item.Tag as string;
+
+            // If no ID is stored, attempt to resolve it by matching coordinates
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                try
+                {
+                    // Load all event IDs with their coordinates from the database
+                    var esc = new EventCoordinateService();
+                    var events = esc.GetAllEventIdsWithCoordinates();
+
+                    if (events != null && events.Count > 0)
+                    {
+                        // Build a dictionary for fast lookup by coordinate key
+                        var lookup = new Dictionary<string, string>(StringComparer.Ordinal);
+                        foreach (var ev in events)
+                        {
+                            lookup[CoordinateKey(ev.Coordinates)] = ev.Id;
+                        }
+
+                        // Create a key for the clicked marker's coordinates
+                        var key = CoordinateKey(item.Position);
+
+                        // Try to find a matching event ID using the coordinate lookup
+                        if (lookup.TryGetValue(key, out var foundId))
+                        {
+                            id = foundId;
+                            // Cache the resolved ID inside the marker
+                            item.Tag = id;
+
+                            // If the marker is a Google marker, update its tooltip
+                            if (item is GMarkerGoogle gm)
+                            {
+                                gm.ToolTipText = id;
+                                gm.ToolTipMode = MarkerTooltipMode.OnMouseOver;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Fehler beim Ermitteln der Event‑ID: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                MessageBox.Show("Keine ID bei diesem Marker vorhanden.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                // Open the detailed EventInfo dialog for the found ID
+                using var info = new EventInfo(id);
+                info.ShowDialog();
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Öffnen der Event-Info: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+        }
+        // Generates a string key from latitude/longitude with fixed formatting for dictionary lookup
+        private static string CoordinateKey(PointLatLng p) => $"{p.Lat:F6}|{p.Lng:F6}";
+
+    }
 
         //public void SetCurrentUser(IUser u) { }
         //public void ShowUserLocation() { }
@@ -81,6 +167,6 @@ namespace Event_Map
         //public void OnLogin(string username, string password) { }
         //public void OnAdminDeleteEvent(int eventID) { }
         //public void ShowRoute(Event e) { }
-    }
+    
 }
 
