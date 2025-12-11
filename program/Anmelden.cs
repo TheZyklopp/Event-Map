@@ -12,10 +12,12 @@ namespace Event_Map
 {
     public partial class Anmelden : Form
     {
+        internal RegisteredUser LoggedInUser { get; private set; }
         public Anmelden()
         {
             InitializeComponent();
         }
+
 
         private void EMailadresseLabel_Click(object sender, EventArgs e)
         {
@@ -63,6 +65,30 @@ namespace Event_Map
                     // var mainForm = new MapMainForm(loggedInUser);
                     // mainForm.Show();
 
+                        LoggedInUser = new RegisteredUser
+                        {
+                            UserId = credentials.userId,      // kommt aus GetUserCredentialsByEmail
+                            Name = credentials.name,
+                            Email = email,
+                            PasswordHash = credentials.storedHash
+                            // joinedEvents bleibt erstmal leer – ist für Event-Anmeldung egal
+                        };
+
+                        DialogResult = DialogResult.OK;
+                        Close();
+                        // TODO: Here, open the main application form (e.g., MapController) 
+                        // and pass the UserId or the whole user object for session management.
+                        
+                    }
+                    else
+                    {
+                        // Password hash does not match
+                        MessageBox.Show("Invalid email or password.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                else
+                {
+                    // User (Email) was not found in the database
                     this.Close();
                 }
                 else
@@ -90,7 +116,8 @@ namespace Event_Map
         private void AbbrechenButton_Click(object sender, EventArgs e)
         {
 
-            this.Close();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
 

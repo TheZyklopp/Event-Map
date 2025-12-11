@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic.ApplicationServices;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,6 +21,9 @@ namespace Event_Map
         // Optional in-memory list of events (cache)
         private readonly List<Event> _events = new();
 
+        
+
+
         // Constructor: EventManager gets the database from outside (Dependency Injection)
         internal EventManager(IEventDatabase database)
         {
@@ -31,10 +35,20 @@ namespace Event_Map
             return _database.LoadEvents();
         }
 
-        public void SaveUserEvent(RegisteredUser participantionUser, Event e)
+        public bool SaveUserEvent(RegisteredUser participantUser, Event e)
         {
+            if (participantUser == null || e == null)
+                return false;
 
+            if (_database.IsUserRegisteredForEvent(participantUser.UserId, e.EventId))
+                return false;
+
+            _database.SaveUserEvent(participantUser.UserId, e.EventId);
+            e.AddPaticipant(participantUser);
+
+            return true;
         }
+
         // Add a new event and save it to the database
         internal Event AddEvent(Event e)
         {

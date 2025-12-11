@@ -1,10 +1,13 @@
-﻿using Microsoft.VisualBasic.ApplicationServices;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.ComponentModel.Design.ObjectSelectorEditor;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Event_Map
@@ -22,7 +25,7 @@ namespace Event_Map
     "TrustServerCertificate=False;" +
     "Connection Timeout=30;";
 
-       
+
 
         //Insert a new Event into the Events table
         public void SaveEvent(Event e)
@@ -36,7 +39,8 @@ namespace Event_Map
             [Date], [Category], [Link])
             VALUES
             (@Title, @Description, @Latitude, @Longitude,
-            @Date, @Category, @Link);";
+            @Date, @Category, @Link);
+            SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             using var cmd = new SqlCommand(sql, conn);
 
@@ -46,10 +50,11 @@ namespace Event_Map
             cmd.Parameters.AddWithValue("@Longitude", e.Longitude);
             cmd.Parameters.AddWithValue("@Date", e.Date);
             cmd.Parameters.AddWithValue("@Category", (object?)e.Category ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@Link",string.IsNullOrWhiteSpace(e.Link) ? "" : e.Link);
+            cmd.Parameters.AddWithValue("@Link", string.IsNullOrWhiteSpace(e.Link) ? "" : e.Link);
 
 
-            var rows = cmd.ExecuteNonQuery();
+            int newId = (int)cmd.ExecuteScalar();
+            e.EventId = newId;
 
         }
 
@@ -67,27 +72,29 @@ namespace Event_Map
         }
 
         //Add a user to an event
-        public void SaveUserEvent(int UserID, int EventID)
-        {
-            using var conn= new SqlConnection(_connectionString);
-            conn.Open();
-            string sql = @"
-        IF NOT EXISTS (
-         SELECT 1 FROM [dbo].[EventTeilnahme]
-            WHERE [UserId] = @uid AND [EventId] = @eid
-         )
+         public void SaveUserEvent(int UserID, int EventID)
+         {
+             using var conn = new SqlConnection(_connectionString);
+             conn.Open();
+             const string sql = @"
+             IF NOT EXISTS (
+             SELECT 1 FROM [dbo].[EventTeilnahme]
+             WHERE [UserId] = @uid AND [EventID] = @eid
+             )
              BEGIN
              INSERT INTO [dbo].[EventTeilnahme] ([UserId], [EventId], [ZugesagtAm])
              VALUES (@uid, @eid, SYSDATETIME());
              END";
 
-            using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@uid", UserID);
-            cmd.Parameters.AddWithValue("@eid", EventID);
+             using var cmd = new SqlCommand(sql, conn);
+             cmd.Parameters.AddWithValue("@uid", UserID);
+             cmd.Parameters.AddWithValue("@eid", EventID);
 
-            cmd.ExecuteNonQuery();
+             cmd.ExecuteNonQuery();
 
-        }
+         }
+
+        
 
         //Remove a user from an event 
         public void RemoveUserEvent(int userId, int eventId)
@@ -146,13 +153,14 @@ namespace Event_Map
             conn.Open();
             const string sql = @"SELECT [EventId], [Description], [Latitude],[Longitude], [Date], [Category], [Link], 
             FROM[dbo].[UserEvents]
-            WHERE [EventId]= qid;";
+            WHERE [EventId]= @id;";
 
-            using var cmd= new SqlCommand(sql, conn);
+            using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@id", eventId);
             using var reader = cmd.ExecuteReader();
             if (!reader.Read())
                 return null;
+
             return new Event
             {
                 EventId = reader.GetInt32(reader.GetOrdinal("EventId")),
@@ -164,7 +172,30 @@ namespace Event_Map
                 Category = reader["Category"] as string,
                 Link = reader["Link"] as string
             };
-            
+
         }
+
+
+        // Checks whether a user is already registered for an event.
+        // Uses the EventTeilnahme table.
+        public bool IsUserRegisteredForEvent(int userID, int evenId)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
+            const string sql = @"
+            SELECT COUNT(*)
+            FROM [dbo].[EventTeilnahme]
+            WHERE [UserId] = @uid AND [EventID] = @eid;";
+           
+
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@uid", userID);
+            cmd.Parameters.AddWithValue("@eid", evenId);
+
+            int count = (int)cmd.ExecuteScalar();
+            return count > 0;
+        }
+
+
     }
 }
