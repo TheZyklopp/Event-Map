@@ -98,6 +98,7 @@ namespace Event_Map
             eventMapDisplay.ShowAllEventsOnMap(mapController);
 
 
+
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -171,10 +172,10 @@ namespace Event_Map
             //Filterlogik...
         }
 
-        
+
         private void EventFilterDropDownButton_Click(object sender, EventArgs e)
         {
-            
+
         }
 
         private void EventFilterDropDown_Closing(object? sender, ToolStripDropDownClosingEventArgs e)
@@ -182,12 +183,17 @@ namespace Event_Map
             if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked)
             {
                 e.Cancel = true;
-            } 
+            }
         }
 
         private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
         {
             eventCoordinateService.UpdateCoordinatesForAllEvents();
+
+        }
+
+        private void KonzertMenuItem_Click(object sender, EventArgs e)
+        {
 
         }
     }

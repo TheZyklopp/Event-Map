@@ -234,5 +234,33 @@ namespace Event_Map
             PointLatLng coordinates = CreateCoordinatesFromId(eventID);
             return coordinates.ToString();
         }
+
+        public List<(string Id, PointLatLng Coordinates)> GetAllEventIdsWithCoordinates()
+        {
+            
+            var list = new List<(string Id, PointLatLng Coordinates)>();
+            
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                string query = "SELECT Id, Lat, Lng FROM BerlinEvents WHERE Lat IS NOT NULL AND Lng IS NOT NULL";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader["Id"]?.ToString() ?? string.Empty;
+
+                        double lat = reader["Lat"] is DBNull ? 0.0 : Convert.ToDouble(reader["Lat"]);
+                        double lng = reader["Lng"] is DBNull ? 0.0 : Convert.ToDouble(reader["Lng"]);
+
+                        var pt = new PointLatLng(lat, lng);
+                        list.Add((id, pt));
+                    }
+                }
+            }
+            return list;
+        }
     }
 }
