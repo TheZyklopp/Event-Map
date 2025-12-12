@@ -24,7 +24,16 @@ namespace Event_Map
         };
 
         private GMapOverlay overlayForMarkers = new GMapOverlay("markerOverlay");
-     
+
+        //Field to store the ID of the last clicked event/marker
+        private string _lastClickedEventId = null;
+
+        // Public method to retrieve the last clicked ID for external components (like Startseite)
+        public string GetLastClickedEventId()
+        {
+            return _lastClickedEventId;
+        }
+
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
         //function should be executed when Startseite loads
