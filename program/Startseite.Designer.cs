@@ -169,7 +169,7 @@
             UpdateCoordinatesButton.Image = (Image)resources.GetObject("UpdateCoordinatesButton.Image");
             UpdateCoordinatesButton.ImageTransparentColor = Color.Magenta;
             UpdateCoordinatesButton.Name = "UpdateCoordinatesButton";
-            UpdateCoordinatesButton.Size = new Size(142, 31);
+            UpdateCoordinatesButton.Size = new Size(142, 24);
             UpdateCoordinatesButton.Text = "UpdateCoordinates";
             UpdateCoordinatesButton.Click += UpdateCoordinatesButton_Click;
             // 
@@ -177,7 +177,7 @@
             // 
             EventErstellenButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             EventErstellenButton.Location = new Point(549, 40);
-            EventErstellenButton.Margin = new Padding(2, 2, 2, 2);
+            EventErstellenButton.Margin = new Padding(2);
             EventErstellenButton.Name = "EventErstellenButton";
             EventErstellenButton.Size = new Size(96, 58);
             EventErstellenButton.TabIndex = 1;
@@ -189,7 +189,7 @@
             // 
             ErinnerungButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             ErinnerungButton.Location = new Point(549, 104);
-            ErinnerungButton.Margin = new Padding(2, 2, 2, 2);
+            ErinnerungButton.Margin = new Padding(2);
             ErinnerungButton.Name = "ErinnerungButton";
             ErinnerungButton.Size = new Size(96, 48);
             ErinnerungButton.TabIndex = 2;
@@ -201,7 +201,7 @@
             // 
             RouteButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             RouteButton.Location = new Point(549, 168);
-            RouteButton.Margin = new Padding(2, 2, 2, 2);
+            RouteButton.Margin = new Padding(2);
             RouteButton.Name = "RouteButton";
             RouteButton.Size = new Size(96, 48);
             RouteButton.TabIndex = 3;
@@ -213,7 +213,7 @@
             // 
             AbmeldenButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             AbmeldenButton.Location = new Point(549, 390);
-            AbmeldenButton.Margin = new Padding(2, 2, 2, 2);
+            AbmeldenButton.Margin = new Padding(2);
             AbmeldenButton.Name = "AbmeldenButton";
             AbmeldenButton.Size = new Size(96, 28);
             AbmeldenButton.TabIndex = 4;
@@ -232,13 +232,15 @@
             // 
             // LoeschenButten
             // 
+            LoeschenButten.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            LoeschenButten.FlatStyle = FlatStyle.System;
             LoeschenButten.Location = new Point(549, 231);
             LoeschenButten.Name = "LoeschenButten";
             LoeschenButten.Size = new Size(96, 43);
             LoeschenButten.TabIndex = 6;
             LoeschenButten.Text = "Löschen";
             LoeschenButten.UseVisualStyleBackColor = true;
-            LoeschenButten.Click += this.LoeschenButten_Click;
+            LoeschenButten.Click += LoeschenButten_Click;
             // 
             // Startseite
             // 
@@ -253,7 +255,7 @@
             Controls.Add(ErinnerungButton);
             Controls.Add(EventErstellenButton);
             Controls.Add(toolStrip1);
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             Name = "Startseite";
             Text = "Event Map";
             Load += Startseite_Load;
