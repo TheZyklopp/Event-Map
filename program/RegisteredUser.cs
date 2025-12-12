@@ -36,7 +36,7 @@ namespace Event_Map
 
 
         // NEW: Property to store the role as defined in the database.
-        public string Role { get;  set; }
+        public string Role { get;  protected set; }
 
 
 

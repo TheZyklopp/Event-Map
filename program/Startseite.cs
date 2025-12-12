@@ -43,6 +43,8 @@ namespace Event_Map
             _eventManager = new EventManager(db);
 
             mapController = new MapController();
+            // Initialize permissions for the guest state up on startup
+            ApplyRolePermissions();
 
             EventFilterDropDownButton.DropDown.Closing += EventFilterDropDown_Closing;
         }
@@ -62,6 +64,7 @@ namespace Event_Map
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.LoggedInUser != null)
             {
                 _currentUser = dialog.LoggedInUser;
+                ApplyRolePermissions();
                 MessageBox.Show("Eingeloggt als: " + _currentUser.Email);
             }
         }
@@ -107,10 +110,41 @@ namespace Event_Map
 
         }
 
-        private void AbmeldenButton_Click(object sender, EventArgs e)
+        // Yazan:
+        /// <summary>
+        /// Controls the visibility and enabled state of UI elements based on the role of the current user.
+        /// Called after login, logout, and upon form initialization.
+        /// </summary>
+        private void ApplyRolePermissions()
         {
+            // Check user state
+            bool isLoggedIn = _currentUser != null;
+            // Check if the user is an Admin (case-insensitive comparison of the role string)
+            bool isAdmin = isLoggedIn && _currentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
 
+            // 1. Authentication Buttons toggle
+            AnmeldenButton.Visible = !isLoggedIn;
+            RegistrierenButton.Visible = !isLoggedIn;
+            AbmeldenButton.Visible = isLoggedIn;
+
+            // 2. User-specific features (visible only when logged in)
+            ErinnerungButton.Visible = isLoggedIn;
+            EventErstellenButton.Visible = isLoggedIn;
+            InfoEigButton.Visible = isLoggedIn;
+
+            // 3. Admin-specific features
+            // These buttons are only visible to users with the "Admin" role.
+            UpdateDBButton.Visible = isAdmin;
+            UpdateCoordinatesButton.Visible = isAdmin;
+
+            // Optional: Update window title to show current status
+            this.Text = isLoggedIn
+                ? $"Event Map - Logged in as: {_currentUser.Name} ({_currentUser.GetRole()})"
+                : "Event Map - Guest";
         }
+
+
+
 
         private void Startseite_Load(object sender, EventArgs e)
         {
