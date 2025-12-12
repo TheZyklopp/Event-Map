@@ -150,6 +150,8 @@ namespace Event_Map
                 MessageBox.Show("Keine ID bei diesem Marker vorhanden.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            // Store the resolved ID internally for external access
+            this._lastClickedEventId = id;
 
             try
             {
