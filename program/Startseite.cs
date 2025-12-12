@@ -256,6 +256,18 @@ namespace Event_Map
 
         }
 
+
+
+        /// <summary>
+        /// Retrieves the ID of the event/marker that was last clicked on the map via the MapController.
+        /// </summary>
+        /// <returns>The ID (string) of the selected event, or null if no event is selected.</returns>
+        private string GetSelectedEventIdFromMap()
+        {
+            // Access the state of the MapController instance
+            return mapController.GetLastClickedEventId();
+        }
+
         private void LoeschenButten_Click(object sender, EventArgs e)
         {
             // Die ID des ausgewählten Events muss ermittelt werden (z.B. aus der Karte oder einer Liste).
