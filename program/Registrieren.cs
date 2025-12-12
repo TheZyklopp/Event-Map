@@ -114,6 +114,11 @@ namespace Event_Map
                 return;
             }
 
+            if (name == NamePlaceholder || email == EmailPlaceholder || password == PasswordPlaceholder)
+            {
+                MessageBox.Show("Please enter valid data in all fields.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
 
             // Checks if it is a real email format
@@ -122,11 +127,7 @@ namespace Event_Map
                 MessageBox.Show("your email is not in the right Format ", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (name == NamePlaceholder || email == EmailPlaceholder || password == PasswordPlaceholder)
-            {
-                MessageBox.Show("Please enter valid data in all fields.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+
 
 
             // 2. Hash the password (CRITICAL SECURITY STEP!)
@@ -177,9 +178,6 @@ namespace Event_Map
             this.Close();
         }
 
-        private void NameTextBox_TextChanged(object sender, EventArgs e)
-        {
-            
-        }
+
     }
 }

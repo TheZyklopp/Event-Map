@@ -57,7 +57,7 @@ namespace Event_Map
                     if (isPasswordValid)
                     {
                         // 4. LOGIN SUCCESSFUL
-                        MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        //MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         LoggedInUser = new RegisteredUser
                         {
@@ -65,13 +65,12 @@ namespace Event_Map
                             Name = credentials.name,
                             Email = email,
                             PasswordHash = credentials.storedHash
-                            // joinedEvents bleibt erstmal leer – ist für Event-Anmeldung egal
+
                         };
 
                         DialogResult = DialogResult.OK;
                         Close();
-                        // TODO: Here, open the main application form (e.g., MapController) 
-                        // and pass the UserId or the whole user object for session management.
+
 
                     }
                     else
