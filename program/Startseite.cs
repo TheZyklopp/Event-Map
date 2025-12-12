@@ -143,7 +143,27 @@ namespace Event_Map
                 : "Event Map - Guest";
         }
 
+        private void AbmeldenButton_Click(object sender, EventArgs e)
 
+        {
+
+            // Set user state to logged out
+
+            _currentUser = null;
+
+
+
+            // Update the UI to show Login/Register buttons again
+
+            ApplyRolePermissions();
+
+
+
+            MessageBox.Show("Successfully logged out.", "Logout", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+
+
+        }
 
 
         private void Startseite_Load(object sender, EventArgs e)
