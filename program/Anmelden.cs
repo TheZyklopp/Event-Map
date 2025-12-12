@@ -59,14 +59,31 @@ namespace Event_Map
                         // 4. LOGIN SUCCESSFUL
                         //MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                        LoggedInUser = new RegisteredUser
-                        {
-                            UserId = credentials.userId,      // kommt aus GetUserCredentialsByEmail
-                            Name = credentials.name,
-                            Email = email,
-                            PasswordHash = credentials.storedHash
 
-                        };
+                        string role = credentials.role; // Angenommen, das Feld existiert
+
+                        // 1. if its admin :
+                        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // take that user as admin and make a new admin constroctur
+                            LoggedInUser = new Admin(
+                                credentials.userId,
+                                credentials.name,
+                                email,
+                                credentials.storedHash
+                            );
+                        }
+                        else
+                        {
+                            // for a normal user (not admin)
+                            LoggedInUser = new RegisteredUser(
+                                credentials.userId,
+                                credentials.name,
+                                email,
+                                credentials.storedHash,
+                                role 
+                            );
+                        }
 
                         DialogResult = DialogResult.OK;
                         Close();

@@ -11,8 +11,12 @@ namespace Event_Map
         {
             InitializeComponent();
         }
-        // Konstanten für die Platzhalter-Texte
+
+
+        internal RegisteredUser NewRegisteredUser { get; private set; }
         //Gemini : wie laesst man den infotext in den textbox verschwinden beim draufklicken?
+        // Konstanten für die Platzhalter-Texte
+
         private const string NamePlaceholder = "Name...";
         private const string EmailPlaceholder = "E-Mail...";
         private const string PasswordPlaceholder = "Passwort...";
@@ -100,7 +104,7 @@ namespace Event_Map
         /// </summary>
         private void RegistButton_Click(object sender, EventArgs e)
         {
-            //            // 1. Read data from the GUI input fields
+             // 1. Read data from the GUI input fields
             string name = NameTextBox.Text;
             string email = EMailTextBox.Text;
             string password = PassTextBox.Text; // Plaintext password
@@ -133,8 +137,16 @@ namespace Event_Map
             // 2. Hash the password (CRITICAL SECURITY STEP!)
             try
             {
+
+                IUserDatabase userManager = new UserDatabaseManager();
+
+
+
+
                 // Requires the HashProvider class to be implemented (e.g., using BCrypt.Net)
                 string passwordHash = HashProvider.HashPassword(password);
+
+
 
                 // 3. Create the RegisteredUser object (Model)
                 var newUser = new RegisteredUser()
@@ -145,13 +157,20 @@ namespace Event_Map
                 };
 
                 // 4. Call the Database Manager to save the user
-                IUserDatabase userManager = new UserDatabaseManager();
+
                 bool success = userManager.SaveUser(newUser);
 
                 if (success)
                 {
                     // The manager has successfully inserted the user and written the new UserId back into the newUser object.
                     MessageBox.Show($"Registration successful! Welcome, {newUser.Name}. ", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // save the new user object in the system
+                    this.NewRegisteredUser = newUser;
+
+                    
+                    this.DialogResult = DialogResult.OK;
+
 
                     // Close the registration window and potentially open the main application window
                     this.Close();
