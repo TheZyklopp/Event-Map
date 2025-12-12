@@ -57,9 +57,8 @@ namespace Event_Map
 
         private void AnmeldenButton_Click(object sender, EventArgs e)
         {
-            // using var dialog = new Anmelden();
-            //dialog.ShowDialog(this);
-            using var dialog = new Anmelden(/* evtl. UserDatabaseManager, HashProvider */);
+
+            using var dialog = new Anmelden();
 
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.LoggedInUser != null)
             {
@@ -269,36 +268,51 @@ namespace Event_Map
         }
 
         private void LoeschenButten_Click(object sender, EventArgs e)
-        {
-            // Die ID des ausgewählten Events muss ermittelt werden (z.B. aus der Karte oder einer Liste).
-            int eventIdToDelete = GetSelectedEventIdFromMap(); // <- Eigene Methode implementieren
+        {// 1. Get the selected event ID from the map controller
+            string eventIdString = GetSelectedEventIdFromMap();
 
-            // Sichern Sie den Zugriff, indem Sie das Objekt in den tatsächlichen Admin-Typ umwandeln.
-            if (_currentUser is Admin adminUser)
+            if (string.IsNullOrWhiteSpace(eventIdString))
             {
-                if (MessageBox.Show($"Sind Sie sicher, dass Sie Event ID {eventIdToDelete} löschen möchten?",
-                                    "Event löschen", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    try
-                    {
-                        // Aufruf der spezifischen Admin-Methode
-                        adminUser.DeleteEvent(eventIdToDelete);
-
-                        MessageBox.Show($"Event ID {eventIdToDelete} wurde erfolgreich gelöscht.", "Erfolg", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        // Aktualisierung der Karte
-                        // eventMapDisplay.ShowAllEventsOnMap(mapController);
-                    }
-                    catch (Exception ex)
-                    {
-                        // Fehlerbehandlung für Datenbankprobleme
-                        MessageBox.Show($"Löschfehler: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
+                MessageBox.Show("Bitte wählen Sie zuerst einen Marker auf der Karte aus, den Sie löschen möchten.", "Auswahl fehlt", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
-            else
+
+            // 2. Try to parse the ID to an integer (as DeleteEvent expects an int)
+            if (!int.TryParse(eventIdString, out int eventIdToDelete))
             {
-                // Dies sollte niemals passieren, wenn ApplyRolePermissions korrekt arbeitet.
-                MessageBox.Show("Zugriff verweigert.", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                MessageBox.Show("Die Event-ID ist ungültig .", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // 3. Securely check the role (redundant, but good practice)
+            bool isAdmin = _currentUser != null && _currentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+            if (!isAdmin)
+            {
+                MessageBox.Show("Keine Berechtigung zum Löschen.", "Zugriff verweigert", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
+            // 4. Confirmation and Deletion
+            if (MessageBox.Show($"Sind Sie sicher, dass Sie Event ID {eventIdToDelete} löschen möchten?",
+                                "Event löschen",
+                                MessageBoxButtons.YesNo,
+                                MessageBoxIcon.Warning) == DialogResult.Yes)
+            {
+                try
+                {
+                    // SUCCESS: Call the specific Admin method
+                    Admin adminUser = (Admin)_currentUser;
+                    adminUser.DeleteEvent(eventIdToDelete);
+
+                    MessageBox.Show($"Event ID {eventIdToDelete} wurde erfolgreich gelöscht.", "Erfolg", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Wichtig: Die Marker auf der Karte neu laden (TODO: Implement logic to reload events/markers)
+                    // eventMapDisplay.ShowAllEventsOnMap(mapController);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Löschfehler: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
 
         }
