@@ -95,7 +95,7 @@ namespace Event_Map
             }
 
             using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
-            dialog.ShowDialog(this); 
+            dialog.ShowDialog(this);
         }
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
@@ -136,6 +136,7 @@ namespace Event_Map
             // These buttons are only visible to users with the "Admin" role.
             UpdateDBButton.Visible = isAdmin;
             UpdateCoordinatesButton.Visible = isAdmin;
+            LoeschenButten.Visible = isAdmin;
 
             // Optional: Update window title to show current status
             this.Text = isLoggedIn
@@ -144,36 +145,19 @@ namespace Event_Map
         }
 
         private void AbmeldenButton_Click(object sender, EventArgs e)
-
         {
-
             // Set user state to logged out
-
             _currentUser = null;
-
-
-
             // Update the UI to show Login/Register buttons again
-
             ApplyRolePermissions();
-
-
-
             MessageBox.Show("Successfully logged out.", "Logout", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-
-
         }
 
 
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-
             eventMapDisplay.ShowAllEventsOnMap(mapController);
-
-
-
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -272,7 +256,39 @@ namespace Event_Map
 
         }
 
-       
+        private void LoeschenButten_Click(object sender, EventArgs e)
+        {
+            // Die ID des ausgewählten Events muss ermittelt werden (z.B. aus der Karte oder einer Liste).
+            int eventIdToDelete = GetSelectedEventIdFromMap(); // <- Eigene Methode implementieren
 
+            // Sichern Sie den Zugriff, indem Sie das Objekt in den tatsächlichen Admin-Typ umwandeln.
+            if (_currentUser is Admin adminUser)
+            {
+                if (MessageBox.Show($"Sind Sie sicher, dass Sie Event ID {eventIdToDelete} löschen möchten?",
+                                    "Event löschen", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        // Aufruf der spezifischen Admin-Methode
+                        adminUser.DeleteEvent(eventIdToDelete);
+
+                        MessageBox.Show($"Event ID {eventIdToDelete} wurde erfolgreich gelöscht.", "Erfolg", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        // Aktualisierung der Karte
+                        // eventMapDisplay.ShowAllEventsOnMap(mapController);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Fehlerbehandlung für Datenbankprobleme
+                        MessageBox.Show($"Löschfehler: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            else
+            {
+                // Dies sollte niemals passieren, wenn ApplyRolePermissions korrekt arbeitet.
+                MessageBox.Show("Zugriff verweigert.", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+            }
+
+        }
     }
 }
