@@ -21,6 +21,7 @@ namespace Event_Map
         Adress adress = new Adress();
         EventCoordinateService eventCoordinateService = new EventCoordinateService();
         EventMapDisplay eventMapDisplay = new EventMapDisplay();
+        UserLocationService userLocationService = new UserLocationService();
 
         public Startseite()
         {
@@ -315,6 +316,11 @@ namespace Event_Map
                 }
             }
 
+        }
+
+        private void buttonStandortAnzeigen_Click(object sender, EventArgs e)
+        {
+            userLocationService.ShowLocationOnMapByIP(mapController);
         }
     }
 }
