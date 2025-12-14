@@ -13,7 +13,7 @@ namespace Event_Map
 {
     internal class UserLocationService
     {
-        PointLatLng userLocation = new PointLatLng();
+        private PointLatLng _userLocation = new PointLatLng();
 
         //ChatGPT Promt : Wie würde eine Methode aussehen, um über meine IP Adresse meinen Standort zu ermitteln.
         // !!! THIS VARIANT OF GETTING THE LOCATION IS VERY INACCURATE, SO WE NEED AN ALTERNATIVE !!!
@@ -35,14 +35,14 @@ namespace Event_Map
                 double lat = double.Parse(parts[0], CultureInfo.InvariantCulture); //gets lat from the string
                 double lng = double.Parse(parts[1], CultureInfo.InvariantCulture); //gets lng from the string
 
-                userLocation.Lat = lat; 
-                userLocation.Lng = lng;
+                _userLocation.Lat = lat; 
+                _userLocation.Lng = lng;
             }
             // if it fails make the coordinates (0,0)
             catch
             {
-                userLocation.Lat = 0;
-                userLocation.Lng = 0;
+                _userLocation.Lat = 0;
+                _userLocation.Lng = 0;
             }
         }
 
@@ -51,7 +51,7 @@ namespace Event_Map
         public async Task ShowLocationOnMapByIP(MapController mapController)
         {
             await GetLocationByIPAsync();
-            mapController.CreateMarkerOnMap(userLocation, "blue");
+            mapController.CreateMarkerOnMap(_userLocation, "blue");
         }
 
 

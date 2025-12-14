@@ -177,7 +177,7 @@
             // EventErstellenButton
             // 
             EventErstellenButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            EventErstellenButton.Location = new Point(480, 30);
+            EventErstellenButton.Location = new Point(480, 133);
             EventErstellenButton.Margin = new Padding(2);
             EventErstellenButton.Name = "EventErstellenButton";
             EventErstellenButton.Size = new Size(84, 44);
@@ -189,7 +189,7 @@
             // ErinnerungButton
             // 
             ErinnerungButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            ErinnerungButton.Location = new Point(480, 78);
+            ErinnerungButton.Location = new Point(480, 217);
             ErinnerungButton.Margin = new Padding(2);
             ErinnerungButton.Name = "ErinnerungButton";
             ErinnerungButton.Size = new Size(84, 36);
@@ -201,7 +201,7 @@
             // RouteButton
             // 
             RouteButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            RouteButton.Location = new Point(480, 126);
+            RouteButton.Location = new Point(480, 76);
             RouteButton.Margin = new Padding(2);
             RouteButton.Name = "RouteButton";
             RouteButton.Size = new Size(84, 36);
@@ -235,7 +235,7 @@
             // 
             LoeschenButten.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             LoeschenButten.FlatStyle = FlatStyle.System;
-            LoeschenButten.Location = new Point(480, 173);
+            LoeschenButten.Location = new Point(480, 181);
             LoeschenButten.Margin = new Padding(3, 2, 3, 2);
             LoeschenButten.Name = "LoeschenButten";
             LoeschenButten.Size = new Size(84, 32);
@@ -246,7 +246,8 @@
             // 
             // buttonStandortAngeben
             // 
-            buttonStandortAngeben.Location = new Point(480, 245);
+            buttonStandortAngeben.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            buttonStandortAngeben.Location = new Point(480, 29);
             buttonStandortAngeben.Name = "buttonStandortAngeben";
             buttonStandortAngeben.Size = new Size(84, 42);
             buttonStandortAngeben.TabIndex = 7;
