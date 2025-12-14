@@ -15,7 +15,7 @@ namespace Event_Map
         private readonly MapController _mapController;
         UserLocationService _userLocationService = new UserLocationService();
 
-        public Standort (MapController mapController)
+        public Standort(MapController mapController)
         {
             InitializeComponent();
             this._mapController = mapController;
@@ -23,8 +23,10 @@ namespace Event_Map
 
         private void buttonStandortSpeichern_Click(object sender, EventArgs e)
         {
-            _userLocationService.ShowUserLocationOnMapByTextInput(_mapController, textBoxStraße.Text, textBoxHausnummer.Text,textBoxPostleitzahl.Text);
+            _mapController.DeleteMarkerByMarkerTag("Ihr Standort");
+            _userLocationService.ShowUserLocationOnMapByTextInput(_mapController, textBoxStraße.Text, textBoxHausnummer.Text, textBoxPostleitzahl.Text);
             this.Close();
         }
+
     }
 }
