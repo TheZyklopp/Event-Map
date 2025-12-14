@@ -11,12 +11,14 @@ namespace Event_Map
     {
         EventCoordinateService coordinateService = new EventCoordinateService();
 
+        //if you input one ID of an event from the database the function will create a marker on the map
         public void ShowOneEventOnMap(string eventID, MapController mapController)
         {
             PointLatLng coordinates = coordinateService.GetOneCoordinateFromDB(eventID);
             mapController.CreateMarkerOnMap(coordinates, "red");
         }
 
+        //when this function is executed every event from the database appears as a red marker on the map
         public void ShowAllEventsOnMap(MapController mapController)
         {
             List<PointLatLng> coordinateList = coordinateService.GetAllCoordinatesFromDB();

@@ -14,6 +14,7 @@ namespace Event_Map
         //connection string is the Gateway to our Database
         private readonly string _connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
 
+        // gets the streetname from the database, when you input a matching ID from the database
         public string GetStreetById(string eventId)
         {
             string street = "";
@@ -41,7 +42,7 @@ namespace Event_Map
             //MessageBox.Show(street);
             return street;
         }
-
+        // gets the postalcode from the database, when you input a matching ID from the database
         public string GetPostalCodeById(string eventId)
         {
             string postalCode = "";
@@ -69,7 +70,7 @@ namespace Event_Map
             // MessageBox.Show(postalCode);
             return postalCode;
         }
-
+        //creates an adress from streetname and the postalcode,when you input a matching ID from the database
         public Adress CreateAdressFromId(string eventID)
         {
             Adress adress = new Adress();
@@ -78,6 +79,7 @@ namespace Event_Map
             return adress;
         }
 
+        // uses a stringToCoordinateConverter to create a PointLatLng from the adress, when you input a matching ID from the database
         public PointLatLng CreateCoordinatesFromId(string eventID)
         {
             Adress adress = CreateAdressFromId(eventID);
@@ -89,19 +91,19 @@ namespace Event_Map
             eventCoordinates = converter.GetCoordinatesFromString(fullAdress);
             return eventCoordinates;
         }
-
+        // converts the latitude part of a PointLatLng into a double (not used)
         public double ConvertPointLatIntoDouble(PointLatLng point)
         {
             double lat = point.Lat;
             return lat;
         }
-
+        // converts the longitude part of a PointLatLng into a double (not used)
         public double ConvertPointLngIntoDouble(PointLatLng point)
         {
             double lng = point.Lng;
             return lng;
         }
-
+        // when you input an ID of an event from the database, the function writes the matching coordinates of the event into the database
         public void UpdateCoordinatesInDB(string eventID)
         {
             PointLatLng coordinates = CreateCoordinatesFromId(eventID);
@@ -168,7 +170,7 @@ namespace Event_Map
 
             MessageBox.Show("Koordinaten für alle Events wurden aktualisiert.");
         }
-
+        //the function returns the coordinates of an event from the database when you input the matching ID
         public PointLatLng GetOneCoordinateFromDB (string eventID)
         {
             PointLatLng coordinates = new PointLatLng();
@@ -201,6 +203,7 @@ namespace Event_Map
             return coordinates;
         }
 
+        //uses a foreach loop to get all coordinates from all events as a PointLatLng list
         public List<PointLatLng> GetAllCoordinatesFromDB ()
         {
             List<PointLatLng> coordinatesList = new List<PointLatLng>();
@@ -228,12 +231,14 @@ namespace Event_Map
             return coordinatesList;
         }
 
-
+        //return a string of the coordinates of an event, which matches the input ID
+        //was used to test the previous functions (no further use)
         public string ShowCoordinatesAsString(string eventID)
         {
             PointLatLng coordinates = CreateCoordinatesFromId(eventID);
             return coordinates.ToString();
         }
+
 
         public List<(string Id, PointLatLng Coordinates)> GetAllEventIdsWithCoordinates()
         {
