@@ -13,6 +13,7 @@ namespace Event_Map
     internal partial class Standort : Form
     {
         private readonly MapController _mapController;
+        UserLocationService _userLocationService = new UserLocationService();
 
         public Standort (MapController mapController)
         {
@@ -22,7 +23,8 @@ namespace Event_Map
 
         private void buttonStandortSpeichern_Click(object sender, EventArgs e)
         {
-
+            _userLocationService.ShowUserLocationOnMapByTextInput(_mapController, textBoxStraße.Text, textBoxHausnummer.Text,textBoxPostleitzahl.Text);
+            this.Close();
         }
     }
 }

@@ -14,6 +14,7 @@ namespace Event_Map
     internal class UserLocationService
     {
         private PointLatLng _userLocation = new PointLatLng();
+        private StringToCoordinateConverter coordinateConverter = new StringToCoordinateConverter();
 
         //ChatGPT Promt : Wie würde eine Methode aussehen, um über meine IP Adresse meinen Standort zu ermitteln.
         // !!! THIS VARIANT OF GETTING THE LOCATION IS VERY INACCURATE, SO WE NEED AN ALTERNATIVE !!!
@@ -54,7 +55,17 @@ namespace Event_Map
             mapController.CreateMarkerOnMap(_userLocation, "blue");
         }
 
-
+        //uses the string input of the user in Standort to create a blue marker on the map when he enters the his location
+        //alternative to the automatic search of user location, which is complicated
+        public void ShowUserLocationOnMapByTextInput (MapController mapcontroller ,string street, string houseNumber, string postalCode)
+        {
+            Adress adress = new Adress();
+            adress.Street = street;
+            adress.HouseNumber = houseNumber;
+            adress.PostalCode = postalCode;
+            _userLocation = coordinateConverter.GetCoordinatesFromString(adress.GiveFullAdress());
+            mapcontroller.CreateMarkerOnMap(_userLocation, "blue","Ihr Standort");
+        }
 
     
     }
