@@ -48,7 +48,7 @@
             AbmeldenButton = new Button();
             mapPanel = new Panel();
             LoeschenButten = new Button();
-            buttonStandortAnzeigen = new Button();
+            buttonStandortAngeben = new Button();
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -244,15 +244,15 @@
             LoeschenButten.UseVisualStyleBackColor = true;
             LoeschenButten.Click += LoeschenButten_Click;
             // 
-            // buttonStandortAnzeigen
+            // buttonStandortAngeben
             // 
-            buttonStandortAnzeigen.Location = new Point(480, 245);
-            buttonStandortAnzeigen.Name = "buttonStandortAnzeigen";
-            buttonStandortAnzeigen.Size = new Size(84, 42);
-            buttonStandortAnzeigen.TabIndex = 7;
-            buttonStandortAnzeigen.Text = "Standort anzeigen";
-            buttonStandortAnzeigen.UseVisualStyleBackColor = true;
-            buttonStandortAnzeigen.Click += buttonStandortAnzeigen_Click;
+            buttonStandortAngeben.Location = new Point(480, 245);
+            buttonStandortAngeben.Name = "buttonStandortAngeben";
+            buttonStandortAngeben.Size = new Size(84, 42);
+            buttonStandortAngeben.TabIndex = 7;
+            buttonStandortAngeben.Text = "Standort angeben";
+            buttonStandortAngeben.UseVisualStyleBackColor = true;
+            buttonStandortAngeben.Click += buttonStandortAnzeigen_Click;
             // 
             // Startseite
             // 
@@ -260,7 +260,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
             ClientSize = new Size(570, 322);
-            Controls.Add(buttonStandortAnzeigen);
+            Controls.Add(buttonStandortAngeben);
             Controls.Add(LoeschenButten);
             Controls.Add(mapPanel);
             Controls.Add(AbmeldenButton);
@@ -299,6 +299,6 @@
         private ToolStripButton UpdateCoordinatesButton;
         private ToolStripMenuItem KonzertMenuItem;
         private Button LoeschenButten;
-        private Button buttonStandortAnzeigen;
+        private Button buttonStandortAngeben;
     }
 }
