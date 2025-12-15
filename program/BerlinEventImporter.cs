@@ -8,6 +8,8 @@ using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using MySqlConnector;
+
 
 namespace Event_Map
 {
@@ -44,8 +46,8 @@ namespace Event_Map
             };
 
             //sql Connection
-            var connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
-            using var conn = new SqlConnection(connectionString);
+            var connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
+            using var conn = new MySqlConnection(connectionString);
             await conn.OpenAsync();
 
             //Loop for all providers
@@ -79,50 +81,76 @@ namespace Event_Map
                     string idMitPrefix = $"{provider.Prefix}{originalId}";
 
                     // SQL MERGE command
+                    // Changed From MicrosoftSQL to MARIADB
                     var cmdText = @"
-                    MERGE INTO Events AS target
-                    USING (SELECT @Id AS Id) AS source
-                    ON target.Id = source.Id
-
-                    WHEN NOT MATCHED THEN
-                    INSERT (
-                         Id, Source, OriginalId,
-                         Name, Category, SubCategory, Artist,
-                         VenueName, Street, ZipCode, City, Country,
-                         Latitude, Longitude,
-                         StartDateTime, EndDateTime, TimeInfoRaw,
-                         Url, Email, Organizer,
-                         Accessibility, Description
+                    INSERT INTO Events (
+                        Id, Source, OriginalId,
+                        Name, Category, SubCategory, Artist,
+                        VenueName, Street, ZipCode, City, Country,
+                        Lat, `Long`, Latitude, Longitude,
+                        StartDateTime, EndDateTime, TimeInfoRaw,
+                        Url, Email, Organizer,
+                        Accessibility, Description,
+                        LastUpdatedUtc
                     )
                     VALUES (
                         @Id, @Source, @OriginalId,
                         @Name, @Category, @SubCategory, @Artist,
                         @VenueName, @Street, @ZipCode, @City, @Country,
-                        @Latitude, @Longitude,
+                        @Lat, @Long, @Latitude, @Longitude,
                         @StartDateTime, @EndDateTime, @TimeInfoRaw,
                         @Url, @Email, @Organizer,
-                        @Accessibility, @Description
-                    );
+                        @Accessibility, @Description,
+                        UTC_TIMESTAMP()
+                    )
+                    ON DUPLICATE KEY UPDATE
+                        Source = VALUES(Source),
+                        OriginalId = VALUES(OriginalId),
+                        Name = VALUES(Name),
+                        Category = VALUES(Category),
+                        SubCategory = VALUES(SubCategory),
+                        Artist = VALUES(Artist),
+                        VenueName = VALUES(VenueName),
+                        Street = VALUES(Street),
+                        ZipCode = VALUES(ZipCode),
+                        City = VALUES(City),
+                        Country = VALUES(Country),
+                        Lat = VALUES(Lat),
+                        `Long` = VALUES(`Long`),
+                        Latitude = VALUES(Latitude),
+                        Longitude = VALUES(Longitude),
+                        StartDateTime = VALUES(StartDateTime),
+                        EndDateTime = VALUES(EndDateTime),
+                        TimeInfoRaw = VALUES(TimeInfoRaw),
+                        Url = VALUES(Url),
+                        Email = VALUES(Email),
+                        Organizer = VALUES(Organizer),
+                        Accessibility = VALUES(Accessibility),
+                        Description = VALUES(Description),
+                        LastUpdatedUtc = UTC_TIMESTAMP();
                     ";
 
+
                     //connect with SQL
-                    using var cmd = new SqlCommand(cmdText, conn);
+                    using var cmd = new MySqlCommand(cmdText, conn);
 
                     cmd.Parameters.AddWithValue("@Id", idMitPrefix);
                     cmd.Parameters.AddWithValue("@Source", "Berlin");
                     cmd.Parameters.AddWithValue("@OriginalId", originalId.ToString());
 
                     cmd.Parameters.AddWithValue("@Name", DbValue(ev.bezeichnung));
-                    cmd.Parameters.AddWithValue("@Category", DbValue(provider.Kategorie)); // z.B. Straßenfest, Weihnachtsmarkt
-                    cmd.Parameters.AddWithValue("@SubCategory", DBNull.Value);             // Berlin hat hier nichts
-                    cmd.Parameters.AddWithValue("@Artist", DBNull.Value);                  // Berlin kennt keinen Künstler
+                    cmd.Parameters.AddWithValue("@Category", DbValue(provider.Kategorie));
+                    cmd.Parameters.AddWithValue("@SubCategory", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Artist", DBNull.Value);
 
-                    cmd.Parameters.AddWithValue("@VenueName", DBNull.Value);               // Berlin-CSV hat keinen Venue-Namen
+                    cmd.Parameters.AddWithValue("@VenueName", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Street", DbValue(ev.strasse));
                     cmd.Parameters.AddWithValue("@ZipCode", DbValue(ev.plz));
                     cmd.Parameters.AddWithValue("@City", DbValue(ev.bezirk));
-                    cmd.Parameters.AddWithValue("@Country", "DE");                         // kannst du fix setzen
+                    cmd.Parameters.AddWithValue("@Country", "DE");
 
+                    cmd.Parameters.AddWithValue("@Lat", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Long", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Latitude", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Longitude", DBNull.Value);
 
@@ -136,6 +164,7 @@ namespace Event_Map
 
                     cmd.Parameters.AddWithValue("@Accessibility", DbValue(ev.barrierefreiheit));
                     cmd.Parameters.AddWithValue("@Description", DbValue(ev.bemerkungen));
+
                     await cmd.ExecuteNonQueryAsync();
                 }
             }

@@ -2,38 +2,39 @@
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MySqlConnector;
 
 namespace Event_Map
 {
     internal class EventCoordinateService
     {
         //connection string is the Gateway to our Database
-        private readonly string _connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
+        private readonly string _connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
+
 
         // gets the streetname from the database, when you input a matching ID from the database
         public string GetStreetById(string eventId)
         {
             string street = "";
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
 
-                string query = "SELECT Strasse FROM BerlinEvents WHERE Id = @eventId";
+                string query = "SELECT Street FROM Events WHERE Id = @eventId LIMIT 1;";
 
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventId", eventId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
                         if (reader.Read())
                         {
-                            street = reader["Strasse"].ToString();
+                            street = reader["Street"].ToString();
                         }
                     }
                 }
@@ -47,21 +48,21 @@ namespace Event_Map
         {
             string postalCode = "";
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
 
-                string query = "SELECT PLZ FROM BerlinEvents WHERE Id = @eventId";
+                string query = "SELECT ZipCode FROM Events WHERE Id = @eventId LIMIT 1;";
 
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventId", eventId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
                         if (reader.Read())
                         {
-                            postalCode = reader["PLZ"].ToString();
+                            postalCode = reader["ZipCode"].ToString();
                         }
                     }
                 }
@@ -111,15 +112,18 @@ namespace Event_Map
             double lat = coordinates.Lat;
             double lng = coordinates.Lng;
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
 
-                string query = @"UPDATE BerlinEvents 
-                                 SET Lat = @lat, Lng = @lng
-                                 WHERE Id = @eventID";
-
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                string query = @"
+                UPDATE Events
+                SET Latitude = @lat,
+                    Longitude = @lng,
+                    LastUpdatedUtc = UTC_TIMESTAMP()
+                WHERE Id = @eventID;
+                ";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@lat", lat);
                     cmd.Parameters.AddWithValue("@lng", lng);
@@ -139,13 +143,13 @@ namespace Event_Map
             List<string> allEventIds = new List<string>();
 
             // create SQL connection and read every ID in BerlinEvents
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Id FROM BerlinEvents";
+                string query = "SELECT Id FROM Events;";
 
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
@@ -175,20 +179,24 @@ namespace Event_Map
         {
             PointLatLng coordinates = new PointLatLng();
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Lat, Lng FROM BerlinEvents WHERE Id = @eventID";
-
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                string query = @"
+                    SELECT Latitude, Longitude
+                    FROM Events
+                    WHERE Id = @eventID
+                    LIMIT 1;
+                ";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventID", eventID);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
                         if (reader.Read())
                         {
-                            double lat = Convert.ToDouble(reader["Lat"]);
-                            double lng = Convert.ToDouble(reader["Lng"]);
+                            double lat = Convert.ToDouble(reader["Latitude"]);
+                            double lng = Convert.ToDouble(reader["Longitude"]);
 
                             coordinates.Lat = lat;
                             coordinates.Lng = lng;
@@ -208,19 +216,22 @@ namespace Event_Map
         {
             List<PointLatLng> coordinatesList = new List<PointLatLng>();
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Lat, Lng FROM BerlinEvents WHERE Lat IS NOT NULL AND Lng IS NOT NULL";
-
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                string query = @"
+                    SELECT Latitude, Longitude
+                    FROM Events
+                    WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
+                ";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            double lat = Convert.ToDouble(reader["Lat"]);
-                            double lng = Convert.ToDouble(reader["Lng"]);
+                            double lat = Convert.ToDouble(reader["Latitude"]);
+                            double lng = Convert.ToDouble(reader["Longitude"]);
 
                             coordinatesList.Add(new PointLatLng(lat, lng));
                             
@@ -245,20 +256,23 @@ namespace Event_Map
             
             var list = new List<(string Id, PointLatLng Coordinates)>();
             
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
-                string query = "SELECT Id, Lat, Lng FROM BerlinEvents WHERE Lat IS NOT NULL AND Lng IS NOT NULL";
-
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                string query = @"
+                    SELECT Id, Latitude, Longitude
+                    FROM Events
+                    WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
+                ";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
                         string id = reader["Id"]?.ToString() ?? string.Empty;
 
-                        double lat = reader["Lat"] is DBNull ? 0.0 : Convert.ToDouble(reader["Lat"]);
-                        double lng = reader["Lng"] is DBNull ? 0.0 : Convert.ToDouble(reader["Lng"]);
+                        double lat = reader["Latitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Latitude"]);
+                        double lng = reader["Longitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Longitude"]);
 
                         var pt = new PointLatLng(lat, lng);
                         list.Add((id, pt));

@@ -17,7 +17,11 @@
     City              NVARCHAR(100)  NULL,
     Country           NVARCHAR(100)  NULL DEFAULT 'DE',
 
-    -- Kartenposition
+        -- Kartenposition selber generiert
+    Lat               FLOAT          NULL,     -- X = Breitengrad
+    Long              FLOAT          NULL,     -- Y = Längengrad
+
+    -- Kartenposition aus internet
     Latitude          FLOAT          NULL,     -- X = Breitengrad
     Longitude         FLOAT          NULL,     -- Y = Längengrad
 

@@ -156,7 +156,7 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-           // eventMapDisplay.ShowAllEventsOnMap(mapController);
+            eventMapDisplay.ShowAllEventsOnMap(mapController);
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)

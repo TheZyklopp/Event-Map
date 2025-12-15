@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
+﻿using MySqlConnector;
+using System;
 using System.Globalization;
 using System.Linq;
-using System.Text;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -14,14 +13,14 @@ namespace Event_Map
         public async Task UpdateDatabaseFromTicketmasterAsync()
         {
             //sql and Ticketmaster API
-            var connectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
+            var connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
             var api = "WZDPwMuOgLowtzjX3oA1Olgjh3XknrU4";
             var size = 200;
             int page = 0;
             bool hasMore = true;
 
-            using var client = new HttpClient();
-            using var conn = new SqlConnection(connectionString);
+            using var client = new HttpClient();        
+            using var conn = new MySqlConnection(connectionString);
             await conn.OpenAsync();
 
             while (hasMore)
@@ -83,62 +82,72 @@ namespace Event_Map
                         string country = venue?.country?.countryCode ?? "DE";
                         string venueName = venue?.name;
 
-                        //Convert lat & lon from string to double
                         double? lat = null;
                         double? lon = null;
 
                         if (venue?.location?.latitude != null &&
                             double.TryParse(venue.location.latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLat))
-                        {
                             lat = parsedLat;
-                        }
 
                         if (venue?.location?.longitude != null &&
                             double.TryParse(venue.location.longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLon))
-                        {
                             lon = parsedLon;
-                        }
 
-                        //Extract Genre + Category + Artist
                         var mainClass = ev.classifications?.FirstOrDefault();
                         string category = mainClass?.segment?.name;
                         string subCategory = mainClass?.genre?.name;
-                        //artist / band
+
                         var mainAttraction = ev._embedded?.attractions?.FirstOrDefault();
                         string artist = mainAttraction?.name;
-                        //Description text if available
+
                         string description = ev.info ?? ev.pleaseNote;
 
-                        //insert db
+                        // MariaDB: Insert-only wenn nicht vorhanden
                         var cmdText = @"
-                        IF NOT EXISTS (SELECT 1 FROM [dbo].[Events] WHERE [Id] = @Id)
-                        BEGIN
-                            INSERT INTO [dbo].[Events] (
-                                 [Id], [Source], [OriginalId],
-                                 [Name], [Category], [SubCategory], [Artist],
-                                 [VenueName], [Street], [ZipCode], [City], [Country],
-                                 [Latitude], [Longitude],
-                                 [StartDateTime], [EndDateTime], [TimeInfoRaw],
-                                 [Url], [Email], [Organizer],
-                                 [Accessibility], [Description]
+                            INSERT INTO Events (
+                                Id, Source, OriginalId,
+                                Name, Category, SubCategory, Artist,
+                                VenueName, Street, ZipCode, City, Country,
+                                Latitude, Longitude,
+                                StartDateTime, EndDateTime, TimeInfoRaw,
+                                Url, Email, Organizer,
+                                Accessibility, Description,
+                                LastUpdatedUtc
                             )
                             VALUES (
-                                 @Id, @Source, @OriginalId,
-                                 @Name, @Category, @SubCategory, @Artist,
-                                 @VenueName, @Street, @ZipCode, @City, @Country,
-                                 @Latitude, @Longitude,
-                                 @StartDateTime, @EndDateTime, @TimeInfoRaw,
-                                 @Url, @Email, @Organizer,
-                                 @Accessibility, @Description
-                            );
-                        END
-                        ";
-
-                        using var cmd = new SqlCommand(cmdText, conn);
+                                @Id, @Source, @OriginalId,
+                                @Name, @Category, @SubCategory, @Artist,
+                                @VenueName, @Street, @ZipCode, @City, @Country,
+                                @Latitude, @Longitude,
+                                @StartDateTime, @EndDateTime, @TimeInfoRaw,
+                                @Url, @Email, @Organizer,
+                                @Accessibility, @Description,
+                                UTC_TIMESTAMP()
+                            )
+                            ON DUPLICATE KEY UPDATE
+                                Name = VALUES(Name),
+                                Category = VALUES(Category),
+                                SubCategory = VALUES(SubCategory),
+                                Artist = VALUES(Artist),
+                                VenueName = VALUES(VenueName),
+                                Street = VALUES(Street),
+                                ZipCode = VALUES(ZipCode),
+                                City = VALUES(City),
+                                Country = VALUES(Country),
+                                Latitude = VALUES(Latitude),
+                                Longitude = VALUES(Longitude),
+                                StartDateTime = VALUES(StartDateTime),
+                                EndDateTime = VALUES(EndDateTime),
+                                Url = VALUES(Url),
+                                Accessibility = VALUES(Accessibility),
+                                Description = VALUES(Description),
+                                LastUpdatedUtc = UTC_TIMESTAMP();
+                            ";
+                        using var cmd = new MySqlCommand(cmdText, conn);
 
                         cmd.Parameters.AddWithValue("@Id", id);
                         cmd.Parameters.AddWithValue("@Source", "Ticketmaster");
-                        cmd.Parameters.AddWithValue("@OriginalId", ev.id);
+                        cmd.Parameters.AddWithValue("@OriginalId", DbValue(ev.id));
 
                         cmd.Parameters.AddWithValue("@Name", DbValue(ev.name));
                         cmd.Parameters.AddWithValue("@Category", DbValue(category));
@@ -164,10 +173,8 @@ namespace Event_Map
 
                         cmd.Parameters.AddWithValue("@Accessibility", DBNull.Value);
                         cmd.Parameters.AddWithValue("@Description", DbValue(description));
-
                         await cmd.ExecuteNonQueryAsync();
-
-                        
+                      
                     }
                     page++;
                 }

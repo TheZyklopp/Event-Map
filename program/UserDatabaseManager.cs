@@ -1,9 +1,9 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MySqlConnector;
 
 namespace Event_Map
 {
@@ -11,7 +11,7 @@ namespace Event_Map
     internal class UserDatabaseManager : IUserDatabase
     {
 
-        private readonly string _connectionString = "Server=tcp:eventmap-sqlserver.database.windows.net,1433;Initial Catalog=eventmapdb;Persist Security Info=False;User ID=sqladmin;Password=XvME253g00C5;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
+        private readonly string _connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
         public bool SaveUser(RegisteredUser user)
         {
@@ -20,12 +20,12 @@ namespace Event_Map
             {
                 // INSERT/Registration logic
                 string sqlQuery = @"
-                    INSERT INTO dbo.Users (Name, Email, PasswordHash, Role) 
-                    VALUES (@Name, @Email, @PasswordHash, @Role)
+                    INSERT INTO RegisteredUsers (Name, Email, PasswordHash, Role)
+                    VALUES (@Name, @Email, @PasswordHash, @Role);
                 ";
 
-                using (SqlConnection connection = new SqlConnection(_connectionString))
-                using (SqlCommand command = new SqlCommand(sqlQuery, connection))
+                using var connection = new MySqlConnection(_connectionString);
+                using var command = new MySqlCommand(sqlQuery, connection);
                 {
                     command.Parameters.AddWithValue("@Name", user.Name);
                     command.Parameters.AddWithValue("@Email", user.Email);
@@ -37,7 +37,7 @@ namespace Event_Map
                         connection.Open();
                         return command.ExecuteNonQuery() > 0;
                     }
-                    catch (SqlException ex)
+                    catch (MySqlException ex)
                     {
                         System.Diagnostics.Debug.WriteLine($"Registration database error: {ex.Message}");
                         return false;
@@ -84,17 +84,20 @@ namespace Event_Map
         public RegisteredUser LoadUser(int userId)
         {
             // SQL command to retrieve all user fields based on UserId, including the critical 'Role' column.
-            string sqlQuery = "SELECT Name, Email, PasswordHash, Role FROM dbo.Users WHERE UserId = @UserId";
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            using (SqlCommand command = new SqlCommand(sqlQuery, connection))
+            string sqlQuery = @"
+                SELECT Name, Email, PasswordHash, Role
+                FROM RegisteredUsers
+                WHERE UserId = @UserId;
+            ";
+            using var connection = new MySqlConnection(_connectionString);
+            using var command = new MySqlCommand(sqlQuery, connection);
             {
                 command.Parameters.AddWithValue("@UserId", userId);
 
                 try
                 {
                     connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
+                    using (MySqlDataReader reader = command.ExecuteReader())
                     {
                         if (reader.Read())
                         {
@@ -127,7 +130,7 @@ namespace Event_Map
                         }
                     }
                 }
-                catch (SqlException ex)
+                catch (MySqlException ex)
                 {
                     // Log the exception for debugging purposes
                     System.Diagnostics.Debug.WriteLine($"LoadUser error: {ex.Message}");
@@ -143,10 +146,10 @@ namespace Event_Map
         public bool DeleteUser(int userId)
         {
             // SQL command for deleting a user record
-            string sqlQuery = "DELETE FROM dbo.Users WHERE UserId = @UserId";
+            string sqlQuery = @"DELETE FROM RegisteredUsers WHERE UserId = @UserId;";
 
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            using (SqlCommand command = new SqlCommand(sqlQuery, connection))
+            using (MySqlConnection connection = new MySqlConnection(_connectionString))
+            using (MySqlCommand command = new MySqlCommand(sqlQuery, connection))
             {
                 command.Parameters.AddWithValue("@UserId", userId);
 
@@ -156,7 +159,7 @@ namespace Event_Map
                     int rowsAffected = command.ExecuteNonQuery();
                     return rowsAffected > 0;
                 }
-                catch (SqlException ex)
+                catch (MySqlException ex)
                 {
                     System.Diagnostics.Debug.WriteLine($"Deletion database error: {ex.Message}");
                     return false;
@@ -172,17 +175,20 @@ namespace Event_Map
         public (int userId, string storedHash, string role, string name, bool success) GetUserCredentialsByEmail(string email)
         {
             // SQL command to retrieve necessary data for login verification
-            string sqlQuery = "SELECT UserId, PasswordHash, Role, Name FROM dbo.Users WHERE Email = @Email";
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            using (SqlCommand command = new SqlCommand(sqlQuery, connection))
+            string sqlQuery = @"
+                SELECT UserId, PasswordHash, Role, Name
+                FROM RegisteredUsers
+                WHERE Email = @Email;
+            ";
+            using (MySqlConnection connection = new MySqlConnection(_connectionString))
+            using (MySqlCommand command = new MySqlCommand(sqlQuery, connection))
             {
                 command.Parameters.AddWithValue("@Email", email);
 
                 try
                 {
                     connection.Open();
-                    using (SqlDataReader reader = command.ExecuteReader())
+                    using (MySqlDataReader reader = command.ExecuteReader())
                     {
                         if (reader.Read())
                         {
@@ -199,7 +205,7 @@ namespace Event_Map
                         }
                     }
                 }
-                catch (SqlException ex)
+                catch (MySqlException ex)
                 {
                     System.Diagnostics.Debug.WriteLine($"Login credentials retrieval error: {ex.Message}");
                     return (0, null, null, null, false);

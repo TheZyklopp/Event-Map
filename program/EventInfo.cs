@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
+using System.Data.SqlClient;  // <- MUSS RAUS! Danach alle angaben mit SQL ändern zu MYSQL
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
@@ -11,6 +11,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using MySqlConnector;
+
 
 namespace Event_Map
 {
@@ -21,7 +23,7 @@ namespace Event_Map
         private readonly string? _idOrOrginalId;
         private string? _eventLink;
 
-        private const string ConnectionString = "Server=eventmap-sqlserver.database.windows.net;Database=eventmapdb;User Id=sqladmin;Password=XvME253g00C5;Encrypt=True;";
+        private const string ConnectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
        // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
 
