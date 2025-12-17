@@ -57,10 +57,9 @@ namespace Event_Map
                     if (isPasswordValid)
                     {
                         // 4. LOGIN SUCCESSFUL
-                        //MessageBox.Show($"Login successful! Welcome back, {credentials.name} ({credentials.role}).", "Login Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
 
-                        string role = credentials.role; // Angenommen, das Feld existiert
+                        string role = credentials.role; 
 
                         // 1. if its admin :
                         if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))

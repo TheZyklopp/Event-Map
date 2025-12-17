@@ -84,18 +84,19 @@
             EMailadresseTextBox.Location = new Point(191, 61);
             EMailadresseTextBox.Margin = new Padding(2);
             EMailadresseTextBox.Name = "EMailadresseTextBox";
+            EMailadresseTextBox.PlaceholderText = "Email eingeben";
             EMailadresseTextBox.Size = new Size(121, 27);
             EMailadresseTextBox.TabIndex = 4;
-            EMailadresseTextBox.Text = "E-Mail...";
             // 
             // PasswortTextBox
             // 
             PasswortTextBox.Location = new Point(191, 150);
             PasswortTextBox.Margin = new Padding(2);
             PasswortTextBox.Name = "PasswortTextBox";
+            PasswortTextBox.PlaceholderText = "Psaawort";
             PasswortTextBox.Size = new Size(121, 27);
             PasswortTextBox.TabIndex = 5;
-            PasswortTextBox.Text = "Passwort...";
+            PasswortTextBox.UseSystemPasswordChar = true;
             // 
             // Anmelden
             // 
