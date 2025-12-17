@@ -163,7 +163,7 @@ namespace Event_Map
                 if (success)
                 {
                     // The manager has successfully inserted the user and written the new UserId back into the newUser object.
-                    MessageBox.Show($"Registration successful! Welcome, {newUser.Name}. ", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    //MessageBox.Show($"Registration successful! Welcome, {newUser.Name}. ", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     // save the new user object in the system
                     this.NewRegisteredUser = newUser;

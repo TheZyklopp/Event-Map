@@ -70,8 +70,20 @@ namespace Event_Map
 
         private void RegistrierenButton_Click(object sender, EventArgs e)
         {
+            // Create the registration dialog instance
             using var dialog = new Registrieren();
-            dialog.ShowDialog(this);
+
+            // Show the dialog and check the result in a single step
+            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.NewRegisteredUser != null)
+            {
+                // Update the current user session with the newly registered user
+                this._currentUser = dialog.NewRegisteredUser;
+
+                // Refresh UI to show/hide buttons based on the new user state
+                ApplyRolePermissions();
+
+                MessageBox.Show($"Welcome, {_currentUser.Name}! You are now logged in.", "Registration Successful");
+            }
         }
 
         private void InfoButton_Click(object sender, EventArgs e)
