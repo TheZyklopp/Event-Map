@@ -19,7 +19,7 @@ namespace Event_Map
             int page = 0;
             bool hasMore = true;
 
-            using var client = new HttpClient();        
+            using var client = new HttpClient();
             using var conn = new MySqlConnection(connectionString);
             await conn.OpenAsync();
 
@@ -36,12 +36,14 @@ namespace Event_Map
                 //Convert raw JSON to string
                 var json = await response.Content.ReadAsStringAsync();
 
-
+                //ignore large or small spelling.
                 var options = new JsonSerializerOptions
                 {
                     PropertyNameCaseInsensitive = true
                 };
-                //Stop if no events returned
+
+                //Converts the Ticketmaster API JSON response into a TicketmasterRoot object,
+                //mapping JSON properties to C# model classes
                 var root = JsonSerializer.Deserialize<TicketmasterRoot>(json, options);
 
                 if (root?._embedded?.events == null || !root._embedded.events.Any())
@@ -85,12 +87,10 @@ namespace Event_Map
                         double? lat = null;
                         double? lon = null;
 
-                        if (venue?.location?.latitude != null &&
-                            double.TryParse(venue.location.latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLat))
+                        if (venue?.location?.latitude != null && double.TryParse(venue.location.latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLat))
                             lat = parsedLat;
 
-                        if (venue?.location?.longitude != null &&
-                            double.TryParse(venue.location.longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLon))
+                        if (venue?.location?.longitude != null && double.TryParse(venue.location.longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedLon))
                             lon = parsedLon;
 
                         var mainClass = ev.classifications?.FirstOrDefault();
@@ -174,7 +174,7 @@ namespace Event_Map
                         cmd.Parameters.AddWithValue("@Accessibility", DBNull.Value);
                         cmd.Parameters.AddWithValue("@Description", DbValue(description));
                         await cmd.ExecuteNonQueryAsync();
-                      
+
                     }
                     page++;
                 }
