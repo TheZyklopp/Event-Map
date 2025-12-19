@@ -174,7 +174,7 @@ namespace Event_Map
 
             for (int i = _markerOverlay.Markers.Count - 1; i >= 0; i--)
             {
-                if (_markerOverlay.Markers[i] != null && _markerOverlay.Markers[i].Tag.ToString() == markertag)
+                if (_markerOverlay.Markers[i] != null && _markerOverlay.Markers[i].Tag != null && _markerOverlay.Markers[i].Tag.ToString() == markertag)
                 {
                     _markerOverlay.Markers.RemoveAt(i);
                 }
