@@ -115,7 +115,7 @@ namespace Event_Map
         private void AbbrechenButton_Click(object sender, EventArgs e)
         {
 
-            DialogResult = DialogResult.Cancel;
+            //DialogResult = DialogResult.Cancel;
             Close();
         }
 
