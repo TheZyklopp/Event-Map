@@ -21,7 +21,7 @@ namespace Event_Map
         //when this function is executed every event from the database appears as a red marker on the map
         public void ShowAllEventsOnMap(MapController mapController)
         {
-            List<PointLatLng> coordinateList = coordinateService.GetAllCoordinatesFromDB();
+            List<PointLatLng> coordinateList = coordinateService.GetAllPublicEventCoordinatesFromDB();
             foreach (PointLatLng coordinate in coordinateList)
             {
                 if(coordinate.Lat != 0 && coordinate.Lng != 0)

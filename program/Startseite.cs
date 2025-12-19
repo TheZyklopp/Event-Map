@@ -258,7 +258,7 @@ namespace Event_Map
 
         private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
         {
-            eventCoordinateService.UpdateCoordinatesForAllEvents();
+            eventCoordinateService.UpdateCoordinatesForAllPublicEvents();
 
         }
 
