@@ -38,6 +38,12 @@ namespace Event_Map
             
         }
 
+        public PointLatLng GetCoordinatesFromAdress (Adress adress)
+        {
+            if (adress == null || adress.) return new PointLatLng(0, 0);
+
+
+        }
 
     }
 }
