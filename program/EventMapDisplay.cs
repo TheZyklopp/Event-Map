@@ -24,7 +24,11 @@ namespace Event_Map
             List<PointLatLng> coordinateList = coordinateService.GetAllCoordinatesFromDB();
             foreach (PointLatLng coordinate in coordinateList)
             {
-                mapController.CreateMarkerOnMap(coordinate, "red");
+                if(coordinate.Lat != 0 && coordinate.Lng != 0)
+                {
+                    mapController.CreateMarkerOnMap(coordinate, "red");
+                }
+               
             }
 
         }
