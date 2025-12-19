@@ -111,7 +111,7 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(_eventManager);
+            using var dialog = new EventErstellen(_eventManager, _currentUser);
             dialog.ShowDialog(this);
 
         }
@@ -336,5 +336,7 @@ namespace Event_Map
            
 
         }
+
+        
     }
 }

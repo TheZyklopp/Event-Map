@@ -1,13 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;  // <- MUSS RAUS! Danach alle angaben mit SQL ändern zu MYSQL
-using System.Drawing;
 using System.Globalization;
-using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -25,7 +19,7 @@ namespace Event_Map
 
         private const string ConnectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
-       // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
+        // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
 
         public EventInfo()
         {
@@ -40,7 +34,7 @@ namespace Event_Map
         // Create form for a specific event id or original id.
         public EventInfo(string idOrOriginalId) : this()
         {
-           // MessageBox.Show($"EventInfo ctor called with id={idOrOriginalId}", "DEBUG"); //Problem Test
+            // MessageBox.Show($"EventInfo ctor called with id={idOrOriginalId}", "DEBUG"); //Problem Test
             _idOrOrginalId = idOrOriginalId;
         }
 
@@ -50,24 +44,24 @@ namespace Event_Map
         {
 
             //Test
-           /* var idToUse = string.IsNullOrWhiteSpace(_idOrOrginalId) ? TestId : _idOrOrginalId;
-            if (string.IsNullOrWhiteSpace(idToUse))
-            {
-                EventInfoTextBox.Text = "Test fehlgeschlagen";
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(_idOrOrginalId))
-            {
-                EventInfoTextBox.Text = $"{TestId}";
-            } */
+            /* var idToUse = string.IsNullOrWhiteSpace(_idOrOrginalId) ? TestId : _idOrOrginalId;
+             if (string.IsNullOrWhiteSpace(idToUse))
+             {
+                 EventInfoTextBox.Text = "Test fehlgeschlagen";
+                 return;
+             }
+             if (string.IsNullOrWhiteSpace(_idOrOrginalId))
+             {
+                 EventInfoTextBox.Text = $"{TestId}";
+             } */
             //Test
 
 
-             if (string.IsNullOrWhiteSpace(_idOrOrginalId))
+            if (string.IsNullOrWhiteSpace(_idOrOrginalId))
             {
                 EventInfoTextBox.Text = "Keine Event Id übergeben.";
                 return;
-            }   
+            }
 
             EventInfoTextBox.Text = "Event Infos laden...";
 
@@ -85,77 +79,50 @@ namespace Event_Map
 
 
         // Loads a single event (by Id or OriginalId) and returns a formatted text summary.
-         private async Task<string> LoadSingleEventSummaryAsync(string idOrOrginalId)
+        private async Task<string> LoadSingleEventSummaryAsync(string idOrOrginalId)
         {
             // Check whether the given id is numeric → then treat it as OriginalId
             bool isNumeric = int.TryParse(idOrOrginalId, NumberStyles.Integer, CultureInfo.InvariantCulture, out int originalId);
 
-            // Query when searching by OriginalId in Events (numeric) from BerlinEvent
-            string sqlBerlinByOriginal = @"
-                SELECT TOP 1 Bezeichnung, Kategorie, Strasse, PLZ, Von, Bis, Zeit, WWW
-                FROM BerlinEvents
-                WHERE OriginalId = @OriginalId
-                ORDER BY Von DESC, OriginalId DESC;";
+            string sqlBerlinEvents = @"
+                    SELECT Name, Category, Street, ZipCode, StartDateTime, EndDateTime, TimeInfoRaw, Url
+                    FROM Events
+                    WHERE (OriginalId = @OriginalId) OR (Id = @Id)
+                    ORDER BY (OriginalID = @OriginalId) DESC, (Id = @Id) DESC, StartDateTime DESC
+                    LIMIT 1;";
 
-            // Query when searching by Id in Events (string like "SF109")
-            string sqlBerlinById = @"
-                SELECT TOP 1 Bezeichnung, Kategorie, Strasse, PLZ, Von, Bis, Zeit, WWW
-                FROM BerlinEvents
-                WHERE Id = @Id
-                ORDER BY Von DESC;";
 
-            // Query when searching by OriginalId in Events (numeric) from Ticketmaster
-            string sqlTicketmasterByOriginal = @"
-                SELECT TOP 1 Name AS Bezeichnung,
-                             Category AS Kategorie,
-                             Street AS Strasse,
-                             ZipCode AS PLZ,
-                             StartDateTime AS Von,
-                             EndDateTime AS BIs,
-                             TimeInfoRaw AS Zeit,
-                             URL AS WWW
+            const string sqlTicketmaster = @"
+                SELECT Name, Category, Street, ZipCode, StartDateTime, EndDateTime, TimeInfoRaw, Url, Id, OriginalId, Source
                 FROM Events
-                WHERE OriginalID = @ OriginalId AND Source = 'Ticketmaster'
-                ORDER BY StartDateTime DESC, OriginalId DESC;";
+                WHERE Source = 'Ticketmaster' AND ((OriginalId = @OriginalId) OR (Id = @Id))
+                ORDER BY (OriginalId = @OriginalId) DESC, (Id = @Id) DESC, StartDateTime DESC
+                LIMIT 1;";
 
-            // Query when searching by Id in Events (string like "TMZ698xZC2Z16ee77KoY")
-            string sqlTicketmasterById = @"
-                SELECT TOP 1 Name AS Bezeichnung,
-                             Category AS Kategorie,
-                             Street AS Strasse,
-                             ZipCode AS PLZ,
-                             StartDateTime AS Von,
-                             EndDateTime AS Bis,
-                             TimeInfoRaw AS Zeit,
-                             Url AS WWW
-                FROM Events
-                WHERE Id = @Id AND Source = 'Ticketmaster'
-                ORDER BY StartDateTime DESC;";
-
-            using var conn = new SqlConnection(ConnectionString);
+            await using var conn = new MySqlConnection(ConnectionString);
             await conn.OpenAsync();
 
             // Local formatter: converts a data record to a readable text block. This function is pure formatting logic and intentionally uses IDataRecord so it can operate on different reader implementations.
             static string FormatFromReader(IDataRecord reader, out string www)
             {
                 // Read simple textual columns, handling DBNull.
-                string bezeichnung = reader["Bezeichnung"] is DBNull ? "" : reader["Bezeichnung"].ToString() ?? "";
-                string kategorie = reader["Kategorie"] is DBNull ? "" : reader["Kategorie"].ToString() ?? "";
-                string strasse = reader["Strasse"] is DBNull ? "" : reader["Strasse"].ToString() ?? "";
-                string plz = reader["PLZ"] is DBNull ? "" : reader["PLZ"].ToString() ?? "";
-                string zeit = reader["Zeit"] is DBNull ? "" : reader["Zeit"].ToString() ?? "";
+                string bezeichnung = reader["Name"] is DBNull ? "" : reader["Name"].ToString() ?? "";
+                string kategorie = reader["Category"] is DBNull ? "" : reader["Category"].ToString() ?? "";
+                string strasse = reader["Street"] is DBNull ? "" : reader["Street"].ToString() ?? "";
+                string plz = reader["ZipCode"] is DBNull ? "" : reader["ZipCode"].ToString() ?? "";
+                string zeit = reader["TimeInfoRaw"] is DBNull ? "" : reader["TimeInfoRaw"].ToString() ?? "";
 
                 // Save WWW link for later sharing
-                www = reader["WWW"] is DBNull ? "" : reader["WWW"].ToString() ?? "";
+                www = reader["Url"] is DBNull ? "" : reader["Url"].ToString() ?? "";
 
                 // Attempt to read date/time columns safely; columns may be missing or null.
                 DateTime? vonDT = null;
                 DateTime? bisDT = null;
 
-                //Date
+
                 try
                 {
-                    int idxVon = reader.GetOrdinal("Von");
+                    int idxVon = reader.GetOrdinal("StartDateTime");
                     if (!reader.IsDBNull(idxVon))
                     {
                         vonDT = reader.GetDateTime(idxVon);
@@ -165,7 +132,7 @@ namespace Event_Map
 
                 try
                 {
-                    int idxBis = reader.GetOrdinal("Bis");
+                    int idxBis = reader.GetOrdinal("EndDateTime");
                     if (!reader.IsDBNull(idxBis))
                     {
                         bisDT = reader.GetDateTime(idxBis);
@@ -223,82 +190,77 @@ namespace Event_Map
             }
 
 
-                // 1) If id starts with "TM" treat as Ticketmaster id and query Events by Id.
-                if (!string.IsNullOrWhiteSpace(idOrOrginalId) && idOrOrginalId.StartsWith("TM", StringComparison.OrdinalIgnoreCase))
+            async Task<string?> TryQueryAndFormatAsync(string sql, Action<MySqlCommand> addParams)
+            {
+                await using var cmd = new MySqlCommand(sql, conn);
+                addParams?.Invoke(cmd);
+                await using var reader = await cmd.ExecuteReaderAsync();
+                if (await reader.ReadAsync())
                 {
-                    using var cmd = new SqlCommand(sqlTicketmasterById, conn);
-                    {
-                        cmd.Parameters.Add(new SqlParameter("@Id", SqlDbType.NVarChar, 100) { Value = idOrOrginalId });
-
-                        using var reader = await cmd.ExecuteReaderAsync();
-                        if (await reader.ReadAsync())
-                        {
-                            // Format result and cache WWW link for "Teilen" button
-                            var text = FormatFromReader(reader, out var link);
-                            _eventLink = link;
-                            return text;
-                        }
-                    }
+                    var text = FormatFromReader(reader, out var link);
+                    _eventLink = link;
+                    return text;
                 }
+                return null;
+            }
 
-                // 2) If the id is numeric, first try Ticketmaster by OriginalId , then fallback to BerlinEvents where OriginalId is stored as INT.
-                if (isNumeric)
+
+
+            if (!string.IsNullOrWhiteSpace(idOrOrginalId) && idOrOrginalId.StartsWith("TM", StringComparison.OrdinalIgnoreCase))
+            {
+                var resTm = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
                 {
-                    using(var cmd = new SqlCommand(sqlTicketmasterByOriginal, conn))
-                    {
-                        cmd.Parameters.Add(new SqlParameter("@OriginalId", SqlDbType.NVarChar, 100) { Value = originalId.ToString(CultureInfo.InvariantCulture) });
-                        using var reader = await cmd.ExecuteReaderAsync();
-                        if (await reader.ReadAsync())
-                        {
-                            var text = FormatFromReader(reader, out var link);
-                            return text;
-                        }
-                    }
+                    cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
+                });
+                return resTm ?? $"Kein Eintrag gefunden für '{idOrOrginalId}'.";
+            }
 
-                    using(var cmd2 = new SqlCommand(sqlBerlinByOriginal, conn))
-                    {
-                        cmd2.Parameters.Add(new SqlParameter("@OriginalId", SqlDbType.Int) { Value = originalId });
-                        using var reader = await cmd2.ExecuteReaderAsync();
-                        if(await reader.ReadAsync())
-                        {
-                            var text = FormatFromReader(reader, out var link);
-                            _eventLink = link;
-                            return text;
-                        }
-                    }
-                }
 
-                // 3) Non-numeric id (e.g. SF109) - try BerlinEvents by Id first
-                using (var cmdBerlin = new SqlCommand(sqlBerlinById, conn))
+            if (isNumeric)
+            {
+                var resTm = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
                 {
-                    cmdBerlin.Parameters.Add(new SqlParameter("@Id", SqlDbType.NVarChar, 100) { Value = (object)idOrOrginalId ?? DBNull.Value });
-                    using var readerBerlin = await cmdBerlin.ExecuteReaderAsync();
-                    if(await readerBerlin.ReadAsync())
-                    {
-                        var text = FormatFromReader(readerBerlin, out var link);
-                        _eventLink = link;
-                        return text;
-                    }
-                }
+                    // Falls OriginalId-Spalte in Events varchar ist, MySqlConnector erledigt Konvertierung; ansonsten passe an.
+                    cmd.Parameters.AddWithValue("@OriginalId", originalId);
+                    cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
+                });
+                if (resTm is not null) return resTm;
 
-                // Last attempt: query Events by Id.
-                using (var cmdEvents = new SqlCommand(sqlTicketmasterById, conn))
+                var resBerlin = await TryQueryAndFormatAsync(sqlBerlinEvents, cmd =>
                 {
-                    cmdEvents.Parameters.Add(new SqlParameter("@Id", SqlDbType.NVarChar, 100) { Value = (object)idOrOrginalId ?? DBNull.Value});
-                    using var readerEvents = await cmdEvents.ExecuteReaderAsync();
-                    if( await readerEvents.ReadAsync())
-                    {
-                        var text = FormatFromReader(readerEvents, out var link);
-                        _eventLink = link;
-                        return text;
-                    }
-                }
+                    cmd.Parameters.AddWithValue("@OriginalId", originalId);
+                    cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
+                });
+                if (resBerlin is not null) return resBerlin;
 
-                return $"Kein Eintrag gefunden für '{idOrOrginalId}'";
-            
-         }
+                return $"Kein Eintrag gefunden für '{idOrOrginalId}'.";
+            }
 
-        
+
+            var resBerlinById = await TryQueryAndFormatAsync(sqlBerlinEvents, cmd =>
+            {
+                cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
+                cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
+            });
+            if (resBerlinById is not null) return resBerlinById;
+
+            var resTmById = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
+            {
+                cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
+                cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
+            });
+            if (resTmById is not null) return resTmById;
+
+
+
+            return $"Kein Eintrag gefunden für '{idOrOrginalId}'.";
+        }
+
+
+
+
+
 
         private void EventInfoTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -327,8 +289,8 @@ namespace Event_Map
                 MessageBox.Show("Link in die Zwischenablage kopiert", "Teilen", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
-            { 
-            MessageBox.Show($"Fehler beim kopieren in die Zwischenablage: {ex.Message}", "Teilen", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            {
+                MessageBox.Show($"Fehler beim kopieren in die Zwischenablage: {ex.Message}", "Teilen", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
