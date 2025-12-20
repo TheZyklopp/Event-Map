@@ -34,6 +34,14 @@ namespace Event_Map
             return _lastClickedEventId;
         }
 
+        public void ClearAllMarkers()
+        {
+            if(_markerOverlay != null)
+            {
+                _markerOverlay.Markers.Clear();
+            }
+        }
+
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
         //function should be executed when Startseite loads
@@ -83,7 +91,21 @@ namespace Event_Map
             if (!string.IsNullOrWhiteSpace(markerId))
             {
                 marker.Tag = markerId;
-                marker.ToolTipText = markerId;
+                string tooltip = markerId;
+                try
+                {
+                    var svc = new EventCoordinateService();
+                    var category = svc.GetCategoryById(markerId);
+                    if (!string.IsNullOrWhiteSpace(category))
+                    {
+                        tooltip = category;
+                    }
+                }
+                catch
+                {
+
+                }
+                marker.ToolTipText = tooltip;
                 marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
             }
 
@@ -174,7 +196,7 @@ namespace Event_Map
 
             for (int i = _markerOverlay.Markers.Count - 1; i >= 0; i--)
             {
-                if (_markerOverlay.Markers[i] != null && _markerOverlay.Markers[i].Tag.ToString() == markertag)
+                if (_markerOverlay.Markers[i] != null && _markerOverlay.Markers[i].Tag != null && _markerOverlay.Markers[i].Tag.ToString() == markertag)
                 {
                     _markerOverlay.Markers.RemoveAt(i);
                 }

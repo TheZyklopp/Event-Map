@@ -22,10 +22,23 @@ namespace Event_Map
         EventCoordinateService eventCoordinateService = new EventCoordinateService();
         EventMapDisplay eventMapDisplay = new EventMapDisplay();
 
+        private DateTime? _currentDatumFilter = null;
+        private List<string>? _currentCategoryFilter = null;
+
         public Startseite()
         {
             InitializeComponent();
             IntializeDatumKalenderDropdown();
+
+            AlleEventsMenuItem.Click += EventFilterMenuItem_Click;
+            StrassenfestMenuItem.Click += EventFilterMenuItem_Click;
+            WeihnachtsmarktMenuItem.Click += EventFilterMenuItem_Click;
+            KonzertMenuItem.Click += EventFilterMenuItem_Click;
+            KunstMenuItem.Click += EventFilterMenuItem_Click;
+            SportMenuItem.Click += EventFilterMenuItem_Click;
+            VerschiedenesMenuItem.Click += EventFilterMenuItem_Click;
+
+
             // create database manager
             var connectionString =
     "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
@@ -70,8 +83,20 @@ namespace Event_Map
 
         private void RegistrierenButton_Click(object sender, EventArgs e)
         {
+            // Create the registration dialog instance
             using var dialog = new Registrieren();
-            dialog.ShowDialog(this);
+
+            // Show the dialog and check the result in a single step
+            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.NewRegisteredUser != null)
+            {
+                // Update the current user session with the newly registered user
+                this._currentUser = dialog.NewRegisteredUser;
+
+                // Refresh UI to show/hide buttons based on the new user state
+                ApplyRolePermissions();
+
+                MessageBox.Show($"Welcome, {_currentUser.Name}! You are now logged in.", "Registration Successful");
+            }
         }
 
         private void InfoButton_Click(object sender, EventArgs e)
@@ -156,7 +181,7 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-            eventMapDisplay.ShowAllEventsOnMap(mapController);
+            eventMapDisplay.ShowEventsOnMap( mapController, null, null);
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -227,7 +252,15 @@ namespace Event_Map
 
             _datumDropDown.Close();
 
-            //Filterlogik...
+            try
+            {
+                _currentDatumFilter = gewähltesDatum;
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Filtern der Marker: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
 
@@ -243,6 +276,60 @@ namespace Event_Map
                 e.Cancel = true;
             }
         }
+
+        private void EventFilterMenuItem_Click(object?  sender, EventArgs e)
+        {
+            if(!(sender is ToolStripMenuItem clicked))
+            {
+                return;
+            }
+
+            if(clicked == AlleEventsMenuItem)
+            {
+                AlleEventsMenuItem.Checked = true;
+                StrassenfestMenuItem.Checked = false;
+                WeihnachtsmarktMenuItem.Checked = false;
+                KonzertMenuItem.Checked = false;
+                KunstMenuItem.Checked = false;
+                SportMenuItem.Checked = false;
+                VerschiedenesMenuItem.Checked = false;
+            }
+            else
+            {
+                AlleEventsMenuItem.Checked = false;
+
+                StrassenfestMenuItem.Checked = clicked == StrassenfestMenuItem;
+                WeihnachtsmarktMenuItem.Checked = clicked == WeihnachtsmarktMenuItem;
+                KonzertMenuItem.Checked = clicked == KonzertMenuItem;
+                KunstMenuItem.Checked = clicked == KunstMenuItem;
+                SportMenuItem.Checked = clicked == SportMenuItem;
+                VerschiedenesMenuItem.Checked = clicked == VerschiedenesMenuItem;
+            }
+
+            List<string> selected = null;
+            if (!AlleEventsMenuItem.Checked)
+            {
+                selected = new List<string>();
+
+                if(StrassenfestMenuItem.Checked) selected.Add(StrassenfestMenuItem.Text);
+                if(WeihnachtsmarktMenuItem.Checked) selected.Add(WeihnachtsmarktMenuItem.Text);
+                if(KonzertMenuItem.Checked) selected.Add("Music");
+                if(KunstMenuItem.Checked) selected.Add("Arts & Theatre");
+                if(SportMenuItem.Checked) selected.Add("Sports");
+                if(VerschiedenesMenuItem.Checked) selected.Add("Miscellaneous");
+            }
+
+            try
+            {
+                _currentCategoryFilter = selected;
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Anwenden des Filters: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
 
         private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
         {
