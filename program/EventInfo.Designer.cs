@@ -36,22 +36,20 @@
             // 
             // EventInfoTextBox
             // 
-            EventInfoTextBox.Location = new Point(10, 20);
-            EventInfoTextBox.Margin = new Padding(2);
+            EventInfoTextBox.Location = new Point(16, 32);
             EventInfoTextBox.Multiline = true;
             EventInfoTextBox.Name = "EventInfoTextBox";
             EventInfoTextBox.ScrollBars = ScrollBars.Both;
-            EventInfoTextBox.Size = new Size(241, 170);
+            EventInfoTextBox.Size = new Size(389, 270);
             EventInfoTextBox.TabIndex = 0;
             EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
             EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
             // 
             // TeilenButton
             // 
-            TeilenButton.Location = new Point(85, 249);
-            TeilenButton.Margin = new Padding(2);
+            TeilenButton.Location = new Point(138, 398);
             TeilenButton.Name = "TeilenButton";
-            TeilenButton.Size = new Size(90, 27);
+            TeilenButton.Size = new Size(146, 43);
             TeilenButton.TabIndex = 1;
             TeilenButton.Text = "Teilen";
             TeilenButton.UseVisualStyleBackColor = true;
@@ -59,10 +57,9 @@
             // 
             // SchließenButton
             // 
-            SchließenButton.Location = new Point(85, 289);
-            SchließenButton.Margin = new Padding(2);
+            SchließenButton.Location = new Point(138, 462);
             SchließenButton.Name = "SchließenButton";
-            SchließenButton.Size = new Size(90, 27);
+            SchließenButton.Size = new Size(146, 43);
             SchließenButton.TabIndex = 2;
             SchließenButton.Text = "Schließen";
             SchließenButton.UseVisualStyleBackColor = true;
@@ -70,9 +67,10 @@
             // 
             // Loeschen
             // 
-            Loeschen.Location = new Point(85, 205);
+            Loeschen.Location = new Point(138, 328);
+            Loeschen.Margin = new Padding(5, 5, 5, 5);
             Loeschen.Name = "Loeschen";
-            Loeschen.Size = new Size(94, 29);
+            Loeschen.Size = new Size(153, 46);
             Loeschen.TabIndex = 3;
             Loeschen.Text = "Löschen";
             Loeschen.UseVisualStyleBackColor = true;
@@ -80,17 +78,16 @@
             // 
             // EventInfo
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(192F, 192F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(259, 327);
+            ClientSize = new Size(421, 523);
             ControlBox = false;
             Controls.Add(Loeschen);
             Controls.Add(SchließenButton);
             Controls.Add(TeilenButton);
             Controls.Add(EventInfoTextBox);
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(2);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "EventInfo";

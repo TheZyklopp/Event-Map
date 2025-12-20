@@ -245,7 +245,7 @@ namespace Event_Map
 
             mapController.ShowAllEventsOnMap(_eventManager);
 
-            eventMapDisplay.ShowAllEventsOnMap(mapController);
+            //eventMapDisplay.ShowAllEventsOnMap(mapController);
             eventMapDisplay.ShowEventsOnMap( mapController, null, null);
 
             // Load your created events from Azure SQL
