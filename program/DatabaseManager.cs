@@ -28,9 +28,9 @@ namespace Event_Map
 
             const string sql = @"
             INSERT INTO UserCreatedEvents
-            (Title, Description, Latitude, Longitude, EventDate, Category, Link, CreatedByUserId)
+            (Title, Description, Latitude, Longitude, EventDate, Category, Link, CreatedByUserId,ParticipantLimit)
             VALUES
-            (@Title, @Description, @Latitude, @Longitude, @EventDate, @Category, @Link, @CreatedByUserId);
+            (@Title, @Description, @Latitude, @Longitude, @EventDate, @Category, @Link, @CreatedByUserId, @ParticipantLimit);
             SELECT LAST_INSERT_ID();
             ";
             using var cmd = new MySqlCommand(sql, conn);
@@ -43,6 +43,8 @@ namespace Event_Map
             cmd.Parameters.AddWithValue("@Category", (object?)e.Category ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@Link", string.IsNullOrWhiteSpace(e.Link) ? "" : e.Link);
             cmd.Parameters.AddWithValue("@CreatedByUserId", createdByUserId);
+            cmd.Parameters.AddWithValue("@ParticipantLimit", e.ParticipantLimit);
+
 
             object result = cmd.ExecuteScalar();
             e.EventId = Convert.ToInt32(result);
@@ -170,7 +172,7 @@ namespace Event_Map
 
 
         // Checks whether a user is already registered for an event.
-        // Uses the EventTeilnahme table.
+        // Uses the UserEventParticipants table.
         public bool IsUserRegisteredForEvent(int userID, int evenId)
         {
             using var conn = new MySqlConnection(_connectionString);
