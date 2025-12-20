@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualBasic.ApplicationServices;
+﻿using GMap.NET;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -17,14 +18,16 @@ namespace Event_Map
         internal partial class EventErstellen : Form
         {
             private readonly EventManager _eventManager;
+            private readonly RegisteredUser _currentUser;
 
-            public EventErstellen(EventManager eventManager)
+        public EventErstellen(EventManager eventManager, RegisteredUser currentUser)
             {
                 InitializeComponent();
                 _eventManager = eventManager;
+                _currentUser = currentUser;
 
             // Klick-Events zuweisen
-            //SpeichernButton.Click += SpeichernButton_Click;
+            SpeichernButton.Click += SpeichernButton_Click;
 
             AbbrechenButton.Click += (s, e) => this.Close();
             }
@@ -33,20 +36,31 @@ namespace Event_Map
         {
             try
             {
+
+                if (_currentUser == null)
+                {
+                    MessageBox.Show("Bitte zuerst einloggen!");
+                    return;
+                }
                 //Read user input from form controls
                 string title = textBox1.Text;                // Event title
                 string description = BeschreibungTextBox.Text;  // Event description
                 string category = VeranstaltungComboBox.Text;   // Event category
-                string link = "";                                                 // Optional link (if no input field exists)
+                string link = "";
+                string address = StraßeTextBox.Text;// Optional link (if no input field exists)
 
 
                 //Combine selected date and selected time into one DateTime value
                 DateTime startDateTime = Startdatum.Value.Date +
                                              Startuhrzeit.Value.TimeOfDay;
 
-                // No real geodata yet
-                double latitude = 0.0;
-                double longitude = 0.0;
+                //  Convert address string into coordinates
+                StringToCoordinateConverter converter = new StringToCoordinateConverter();
+                PointLatLng coords = converter.GetCoordinatesFromString(address);
+
+                double latitude = coords.Lat;
+                double longitude = coords.Lng;
+
 
                 // Create a new Event object 
                 var ev = new Event
@@ -62,7 +76,7 @@ namespace Event_Map
                 };
 
                 //Save the event using the EventManager
-                _eventManager.AddEvent(ev);
+                _eventManager.AddEvent(ev, _currentUser.UserId);
 
                 // Notify the user that the event was saved
 

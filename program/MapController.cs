@@ -1,12 +1,24 @@
-﻿using GMap.NET.MapProviders;
+﻿using GMap.NET;
+using GMap.NET.MapProviders;
 using GMap.NET.WindowsForms;
-using GMap.NET;
 using GMap.NET.WindowsForms.Markers;
+using Microsoft.Extensions.Logging;
+using System.Drawing; // Required for Pen and Color
 
 namespace Event_Map
 {
     internal class MapController
     {
+
+
+        private PointLatLng? _userHomeLocation = null;
+
+        // Public property to access the home location from Startseite
+        public PointLatLng? UserHomeLocation
+        {
+            get => _userHomeLocation;
+            set => _userHomeLocation = value;
+        }
         private IUser _currentUser;
         private UserLocationService _locationService;
         private EventManager _eventManager;
@@ -32,6 +44,14 @@ namespace Event_Map
         public string GetLastClickedEventId()
         {
             return _lastClickedEventId;
+        }
+
+        public void ClearAllMarkers()
+        {
+            if(_markerOverlay != null)
+            {
+                _markerOverlay.Markers.Clear();
+            }
         }
 
 
@@ -83,7 +103,21 @@ namespace Event_Map
             if (!string.IsNullOrWhiteSpace(markerId))
             {
                 marker.Tag = markerId;
-                marker.ToolTipText = markerId;
+                string tooltip = markerId;
+                try
+                {
+                    var svc = new EventCoordinateService();
+                    var category = svc.GetCategoryById(markerId);
+                    if (!string.IsNullOrWhiteSpace(category))
+                    {
+                        tooltip = category;
+                    }
+                }
+                catch
+                {
+
+                }
+                marker.ToolTipText = tooltip;
                 marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
             }
 
@@ -94,10 +128,7 @@ namespace Event_Map
 
         private void Gmap_OnMarkerClick(GMapMarker item, MouseEventArgs e)
         {
-            if (item == null)
-            {
-                return;
-            }
+            if (item == null) return;
 
             // Try to read the event ID stored in the marker's Tag property
             var id = item.Tag as string;
@@ -107,30 +138,24 @@ namespace Event_Map
             {
                 try
                 {
-                    // Load all event IDs with their coordinates from the database
                     var esc = new EventCoordinateService();
                     var events = esc.GetAllEventIdsWithCoordinates();
 
                     if (events != null && events.Count > 0)
                     {
-                        // Build a dictionary for fast lookup by coordinate key
                         var lookup = new Dictionary<string, string>(StringComparer.Ordinal);
                         foreach (var ev in events)
                         {
                             lookup[CoordinateKey(ev.Coordinates)] = ev.Id;
                         }
 
-                        // Create a key for the clicked marker's coordinates
                         var key = CoordinateKey(item.Position);
 
-                        // Try to find a matching event ID using the coordinate lookup
                         if (lookup.TryGetValue(key, out var foundId))
                         {
                             id = foundId;
-                            // Cache the resolved ID inside the marker
                             item.Tag = id;
 
-                            // If the marker is a Google marker, update its tooltip
                             if (item is GMarkerGoogle gm)
                             {
                                 gm.ToolTipText = id;
@@ -150,22 +175,33 @@ namespace Event_Map
                 MessageBox.Show("Keine ID bei diesem Marker vorhanden.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            // Store the resolved ID internally for external access
+
+            // Store the resolved ID internally for external access (e.g., for the Route button)
             this._lastClickedEventId = id;
 
             try
             {
-                // Open the detailed EventInfo dialog for the found ID
-                using var info = new EventInfo(id);
-                info.ShowDialog();
+                // --- NEW LOGIC START ---
+                // Close existing window if it's already open to prevent multiple windows
+                if (_currentInfoWindow != null && !_currentInfoWindow.IsDisposed)
+                {
+                    _currentInfoWindow.Close();
+                }
+
+                // Create the new window instance
+                _currentInfoWindow = new EventInfo(id, _currentUser);
+
+                // Use .Show() instead of .ShowDialog() so the main map remains interactive
+                _currentInfoWindow.Show();
+                // --- NEW LOGIC END ---
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show($"Fehler beim Öffnen der Event-Info: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
             }
         }
         // Generates a string key from latitude/longitude with fixed formatting for dictionary lookup
+        private EventInfo _currentInfoWindow = null;
         private static string CoordinateKey(PointLatLng p) => $"{p.Lat:F6}|{p.Lng:F6}";
 
         public void DeleteMarkerByMarkerTag (string markertag)
@@ -181,16 +217,96 @@ namespace Event_Map
             }
         }
 
+
+        public void SetCurrentUser(IUser u)
+        {
+            this._currentUser = u;
+        }
+
+
+        //yazan : asks gemini to do that method
+        private GMapOverlay _routeOverlay = new GMapOverlay("routes");
+
+        /// <summary>
+        /// Calculates and displays a route between two points on the map.
+        /// </summary>
+        /// <param name="start">The starting coordinates (e.g., User Location)</param>
+        /// <param name="ziel">The destination coordinates (e.g., Event Location)</param>
+        public void RouteAnzeigen(PointLatLng start, PointLatLng ziel)
+        {
+            // Ensure the route overlay is added to the map instance
+            if (!_gmap.Overlays.Contains(_routeOverlay))
+            {
+                _gmap.Overlays.Add(_routeOverlay);
+            }
+
+            // Clear previous routes before drawing a new one
+            _routeOverlay.Routes.Clear();
+
+            // Fetch route points using OpenStreetMap provider
+            MapRoute route = GMapProviders.OpenStreetMap.GetRoute(start, ziel, false, false, (int)_gmap.Zoom);
+
+            if (route != null)
+            {
+                GMapRoute r = new GMapRoute(route.Points, "Path to Event");
+
+                // Style the route line (Red color, thickness of 3)
+                r.Stroke = new Pen(Color.Red, 3);
+
+                _routeOverlay.Routes.Add(r);
+
+                // Adjust camera to fit the entire route on screen
+                _gmap.ZoomAndCenterRoute(r);
+            }
+            else
+            {
+                MessageBox.Show("Could not calculate route. Please check your internet connection.", "Routing Error");
+            }
+        }
+
+        // Shows all events from the database as markers on the map.
+        // Each marker stores the EventId in marker.Tag, so clicking works.
+        public void ShowAllEventsOnMap(EventManager eventManager)
+        {
+            if (eventManager == null) throw new ArgumentNullException(nameof(eventManager));
+
+            // Load events from DB
+            var events = eventManager.LoadEvents();
+            if (events == null) return;
+
+            // Remove old markers to avoid duplicates
+            _markerOverlay.Markers.Clear();
+
+            foreach (var ev in events)
+            {
+                // Skip invalid coordinates (e.g., 0/0)
+                if (ev == null) continue;
+                if (ev.Latitude == 0 && ev.Longitude == 0) continue;
+
+                var point = new PointLatLng(ev.Latitude, ev.Longitude);
+
+                //  store EventId inside marker.Tag (markerId argument)
+                CreateMarkerOnMap(point, "red", ev.EventId.ToString());
+            }
+
+            //  force refresh
+            _gmap.Refresh();
+        }
+
+
     }
 
-        //public void SetCurrentUser(IUser u) { }
-        //public void ShowUserLocation() { }
-        //public void ShowNearbyEvents(List<Event> events) { }
-        //public void AddEventForUser(Event e) { }
-        //public void OnEventClicked(Event e) { }
-        //public void OnLogin(string username, string password) { }
-        //public void OnAdminDeleteEvent(int eventID) { }
-        //public void ShowRoute(Event e) { }
+
+
     
+    //public void SetCurrentUser(IUser u) { }
+    //public void ShowUserLocation() { }
+    //public void ShowNearbyEvents(List<Event> events) { }
+    //public void AddEventForUser(Event e) { }
+    //public void OnEventClicked(Event e) { }
+    //public void OnLogin(string username, string password) { }
+    //public void OnAdminDeleteEvent(int eventID) { }
+    //public void ShowRoute(Event e) { }
+
 }
 

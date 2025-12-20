@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using MySqlConnector;
 
 
+
 namespace Event_Map
 {
     public partial class EventInfo : Form
@@ -17,6 +18,9 @@ namespace Event_Map
         private readonly string? _idOrOrginalId;
         private string? _eventLink;
 
+        
+        private Event _selectedEvent;
+
         private const string ConnectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
         // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
@@ -24,6 +28,7 @@ namespace Event_Map
         public EventInfo()
         {
             InitializeComponent();
+            
 
             _provider = new BerlinEventImporter();
             // Register load handler (actual data loading happens there)
@@ -32,11 +37,11 @@ namespace Event_Map
 
 
         // Create form for a specific event id or original id.
-        public EventInfo(string idOrOriginalId) : this()
-        {
-            // MessageBox.Show($"EventInfo ctor called with id={idOrOriginalId}", "DEBUG"); //Problem Test
-            _idOrOrginalId = idOrOriginalId;
-        }
+        //public EventInfo(string idOrOriginalId) : this()
+        //{
+        //    // MessageBox.Show($"EventInfo ctor called with id={idOrOriginalId}", "DEBUG"); //Problem Test
+        //    _idOrOrginalId = idOrOriginalId;
+        //}
 
 
 
@@ -293,6 +298,81 @@ namespace Event_Map
                 MessageBox.Show($"Fehler beim kopieren in die Zwischenablage: {ex.Message}", "Teilen", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+
+
+
+        private IUser? _currentUser;
+
+
+        internal EventInfo(string eventId, IUser user) : this()
+        {
+            this._idOrOrginalId = eventId;
+            this._currentUser = user;
+
+
+        }
+
+
+
+
+        private void Loeschen_Click(object sender, EventArgs e)
+        {
+            // 1. Check if a user is logged in at all
+            if (_currentUser == null)
+            {
+                MessageBox.Show("Please log in to perform this action.", "Not Logged In",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 2. Check if the logged-in user has the "Admin" role
+            if (!string.Equals(_currentUser.GetRole(), "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Access denied: You are not an Admin.", "Permission Required",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // 3. Confirm deletion
+            var result = MessageBox.Show("Are you sure you want to delete this event?", "Confirm Deletion",
+                                         MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                // Try to convert the string ID to an int
+                if (int.TryParse(_idOrOrginalId, out int numericId))
+                {
+                    // Check if the object is an Admin and call the method with the int
+                    if (_currentUser is Admin adminUser)
+                    {
+                        try
+                        {
+                            // Call the method using the converted integer
+                            adminUser.DeleteEvent(numericId);
+
+                            MessageBox.Show("Event deleted successfully.", "Success");
+
+                            // Set DialogResult to OK to trigger a refresh on the main map
+                            this.DialogResult = DialogResult.OK;
+                            this.Close();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Error during deletion: {ex.Message}", "Database Error");
+                        }
+                    }
+                }
+                else
+                {
+                    // This happens if the ID is a Ticketmaster ID (e.g., starts with "TM") 
+                    // and your int-based DeleteEvent can't handle strings.
+                    MessageBox.Show("This event has a non-numeric ID and cannot be deleted using this method.",
+                                    "Invalid ID", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
     }
 
 

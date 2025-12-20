@@ -11,5 +11,8 @@ namespace Event_Map
         
         string GetRole();
         List<Event> BrowseEvents();
+        public string Name { get; }
+        public string Email { get;  }
+        public string Role { get; }
     }
 }

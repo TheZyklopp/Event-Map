@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MySqlConnector;
+using System.Drawing.Imaging;
 
 namespace Event_Map
 {
@@ -14,6 +15,8 @@ namespace Event_Map
         //connection string is the Gateway to our Database
         private readonly string _connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
+        private static readonly Dictionary<string, string> _categoryCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly object _cacheLock = new object();
 
         // gets the streetname from the database, when you input a matching ID from the database
         public string GetStreetById(string eventId)
@@ -262,7 +265,7 @@ namespace Event_Map
             {
                 conn.Open();
                 string query = @"
-                    SELECT Id, Latitude, Longitude
+                    SELECT Id, Latitude, Longitude, Category
                     FROM Events
                     WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
                 ";
@@ -276,43 +279,142 @@ namespace Event_Map
                         double lat = reader["Latitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Latitude"]);
                         double lng = reader["Longitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Longitude"]);
 
+                        string category = reader["Category"] is DBNull ? string.Empty : reader["Category"].ToString() ?? string.Empty;
+
                         var pt = new PointLatLng(lat, lng);
                         list.Add((id, pt));
+
+
+                        if (!string.IsNullOrWhiteSpace(id))
+                        {
+                            lock (_cacheLock)
+                            {
+                                if (!_categoryCache.ContainsKey(id))
+                                {
+                                    _categoryCache[id] = category;
+                                }
+                            }
+                        }
                     }
                 }
             }
             return list;
         }
 
-        public List<PointLatLng> GetAllUserEventCoordinatesFromDB()
+
+        public List<(string Id, PointLatLng Coordinates, DateTime? StartDateTime, DateTime? EndDateTime)> GetAllEventIdsWithCoordinatesAndDateRange()
         {
-            List<PointLatLng> coordinatesList = new List<PointLatLng>();
+            var list = new List<(string Id, PointLatLng Coordinate, DateTime? StartDateTime, DateTime? EndDateTime)>();
 
             using (MySqlConnection conn = new MySqlConnection(_connectionString))
             {
                 conn.Open();
+
                 string query = @"
-                    SELECT Latitude, Longitude
-                    FROM UserCreatedEvents
+                    SELECT Id, Latitude, Longitude, StartDateTime, EndDateTime, Category
+                    FROM Events
                     WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
                 ";
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+
+                using(MySqlCommand cmd = new MySqlCommand(query, conn))
+                using(MySqlDataReader reader = cmd.ExecuteReader())
                 {
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    while (reader.Read())
                     {
-                        while (reader.Read())
+                        string id = reader["Id"]?.ToString() ?? string.Empty;
+
+                        double lat = reader["Latitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Latitude"]);
+                        double lng = reader["Longitude"] is DBNull ? 0.0 : Convert.ToDouble(reader["Longitude"]);
+
+                        DateTime? start = null;
+                        DateTime? end = null;
+
+                        try
                         {
-                            double lat = Convert.ToDouble(reader["Latitude"]);
-                            double lng = Convert.ToDouble(reader["Longitude"]);
+                            var valStart = reader["StartDateTime"];
+                            if(!(valStart is DBNull))
+                            {
+                                if (valStart is DateTime dtStart)
+                                {
+                                    start = dtStart;
+                                }
+                                else if (DateTime.TryParse(valStart.ToString(), out var parsedStart))
+                                {
+                                    start = parsedStart;
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            start = null;
+                        }
 
-                            coordinatesList.Add(new PointLatLng(lat, lng));
+                        try
+                        {
+                            var valEnd = reader["EndDateTime"];
+                            if (!(valEnd is DBNull))
+                            {
+                                if (valEnd is DateTime dtEnd)
+                                {
+                                    end = dtEnd;
+                                }
+                                else if (DateTime.TryParse(valEnd.ToString(), out var parsedEnd))
+                                {
+                                    end = parsedEnd;
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            end = null;
+                        }
 
+                        string category = string.Empty;
+
+                        try
+                        {
+                            category = reader["Category"] is DBNull ? string.Empty : reader["Category"].ToString() ?? string.Empty;
+                        }
+                        catch
+                        {
+                            category = string.Empty;
+                        }
+
+                        var pt = new PointLatLng(lat, lng);
+                        list.Add((id, pt, start, end));
+
+                        if (!string.IsNullOrWhiteSpace(id))
+                        {
+                            lock (_cacheLock)
+                            {
+                                if (!_categoryCache.ContainsKey(id))
+                                {
+                                    _categoryCache[id] = category;
+                                }
+                            }
                         }
                     }
                 }
             }
-            return coordinatesList;
+            return list;
         }
 
+        public string GetCategoryById(string eventId)
+        {
+            if (string.IsNullOrWhiteSpace(eventId))
+            {
+                return string.Empty;
+            }
+
+            lock (_cacheLock)
+            {
+                if(_categoryCache.TryGetValue(eventId,  out var cached) && !string.IsNullOrWhiteSpace(cached))
+                {
+                    return cached;
+                }
+                else { return string.Empty; }
+            }
+           
+        }
     }
 }

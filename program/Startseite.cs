@@ -1,4 +1,5 @@
 using GMap.NET;
+using Microsoft.Extensions.Logging;
 using System.Net.NetworkInformation;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
@@ -10,8 +11,7 @@ namespace Event_Map
 
         private EventManager _eventManager;
 
-        private RegisteredUser _currentUser;
-
+        internal RegisteredUser _currentUser;
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -21,22 +21,29 @@ namespace Event_Map
         Adress adress = new Adress();
         EventCoordinateService eventCoordinateService = new EventCoordinateService();
         EventMapDisplay eventMapDisplay = new EventMapDisplay();
+        private Event _selectedEvent;
+
+        private DateTime? _currentDatumFilter = null;
+        private List<string>? _currentCategoryFilter = null;
 
         public Startseite()
         {
             InitializeComponent();
             IntializeDatumKalenderDropdown();
+
+            AlleEventsMenuItem.Click += EventFilterMenuItem_Click;
+            StrassenfestMenuItem.Click += EventFilterMenuItem_Click;
+            WeihnachtsmarktMenuItem.Click += EventFilterMenuItem_Click;
+            KonzertMenuItem.Click += EventFilterMenuItem_Click;
+            KunstMenuItem.Click += EventFilterMenuItem_Click;
+            SportMenuItem.Click += EventFilterMenuItem_Click;
+            VerschiedenesMenuItem.Click += EventFilterMenuItem_Click;
+
+
             // create database manager
             var connectionString =
-    "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
-    "Initial Catalog=eventmapdb;" +
-    "Persist Security Info=False;" +
-    "User ID=sqladmin;" +
-    "Password=XvME253g00C5;" +
-    "MultipleActiveResultSets=False;" +
-    "Encrypt=True;" +
-    "TrustServerCertificate=False;" +
-    "Connection Timeout=30;";
+    "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
+           
             IEventDatabase db = new DatabaseManager();
 
             // create event manager
@@ -62,9 +69,14 @@ namespace Event_Map
 
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.LoggedInUser != null)
             {
+
                 _currentUser = dialog.LoggedInUser;
                 ApplyRolePermissions();
-                MessageBox.Show("Eingeloggt als: " + _currentUser.Email);
+                mapController.SetCurrentUser(this._currentUser);
+                if (_currentUser is RegisteredUser regUser)
+                {
+                    MessageBox.Show("Eingeloggt als: " + regUser.Email);
+                }
             }
         }
 
@@ -78,6 +90,7 @@ namespace Event_Map
             {
                 // Update the current user session with the newly registered user
                 this._currentUser = dialog.NewRegisteredUser;
+                mapController.SetCurrentUser(this._currentUser);
 
                 // Refresh UI to show/hide buttons based on the new user state
                 ApplyRolePermissions();
@@ -85,19 +98,51 @@ namespace Event_Map
                 MessageBox.Show($"Welcome, {_currentUser.Name}! You are now logged in.", "Registration Successful");
             }
         }
-
         private void InfoButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventInfo();
-            dialog.ShowDialog(this);
+            string id = GetSelectedEventIdFromMap(); // Get ID from map
+            if (string.IsNullOrEmpty(id)) return;
+
+            // Use the constructor that takes the ID and the current user
+            using var dialog = new EventInfo(id, _currentUser);
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                // Refresh map if an event was deleted
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
         }
 
         private void InfoEigButton_Click(object sender, EventArgs e)
         {
+            // 1) User must be logged in to register for an event
+            if (_currentUser == null)
+            {
+                MessageBox.Show("Bitte zuerst einloggen!");
+                return;
+            }
+
+            // 2) Get the last clicked marker/event id from the map controller
+            string lastId = mapController.GetLastClickedEventId();
+
+            if (string.IsNullOrWhiteSpace(lastId))
+            {
+                MessageBox.Show("Please click an event marker on the map first.");
+                return;
+            }
+
+            // 3) Convert marker id to integer EventId (for your own UserEvents table)
+            if (!int.TryParse(lastId, out int eventId))
+            {
+                MessageBox.Show("Selected marker does not contain a valid EventId.");
+                return;
+            }
+
             // Example: get some event to show.
             // TODO: replace this with the event that is actually selected in your UI.
+
+
             var events = _eventManager.LoadEvents();
-            var selectedEvent = events.FirstOrDefault();
+            var selectedEvent = _eventManager.GetEventById(eventId);    //events.FirstOrDefault();
 
             if (selectedEvent == null)
             {
@@ -105,20 +150,49 @@ namespace Event_Map
                 return;
             }
 
+
             using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
             dialog.ShowDialog(this);
         }
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(_eventManager);
+            using var dialog = new EventErstellen(_eventManager, _currentUser);
             dialog.ShowDialog(this);
+
+            mapController.ShowAllEventsOnMap(_eventManager);
 
         }
 
         private void RouteButton_Click(object sender, EventArgs e)
         {
+            // 1. Get current user location from controller
+            if (mapController.UserHomeLocation == null)
+            {
+                MessageBox.Show("Please set your location first (Standort anzeigen).", "Location Missing");
+                return;
+            }
 
+            // 2. Get the event ID
+            string eventId = mapController.GetLastClickedEventId();
+            if (string.IsNullOrEmpty(eventId))
+            {
+                MessageBox.Show("Please click on an event marker first.");
+                return;
+            }
+
+            // 3. Get event coordinates
+            var selectedEvent = eventCoordinateService.GetAllEventIdsWithCoordinates()
+                                .FirstOrDefault(x => x.Id == eventId);
+
+            if (selectedEvent.Id == null)
+            {
+                MessageBox.Show("Event coordinates not found.");
+                return;
+            }
+
+            // 4. Draw route from saved home to event
+            mapController.RouteAnzeigen(mapController.UserHomeLocation.Value, selectedEvent.Coordinates);
         }
 
         // Yazan:
@@ -147,7 +221,7 @@ namespace Event_Map
             // These buttons are only visible to users with the "Admin" role.
             UpdateDBButton.Visible = isAdmin;
             UpdateCoordinatesButton.Visible = isAdmin;
-            LoeschenButten.Visible = isAdmin;
+            
 
             // Optional: Update window title to show current status
             this.Text = isLoggedIn
@@ -168,7 +242,28 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
-            eventMapDisplay.ShowAllEventsOnMap(mapController);
+
+            mapController.ShowAllEventsOnMap(_eventManager);
+
+            //eventMapDisplay.ShowAllEventsOnMap(mapController);
+            eventMapDisplay.ShowEventsOnMap( mapController, null, null);
+
+            // Load your created events from Azure SQL
+            var events = _eventManager.LoadEvents();
+
+            foreach (var ev in events)
+            {
+                // Only place markers if coordinates exist
+                if (ev.Latitude != 0 && ev.Longitude != 0)
+                {
+                    // Pass EventId as markerId so we can register for the clicked event later
+                    mapController.CreateMarkerOnMap(
+                        new PointLatLng(ev.Latitude, ev.Longitude),
+                        "blue",
+                        ev.EventId.ToString()
+                    );
+                }
+            }
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -239,7 +334,15 @@ namespace Event_Map
 
             _datumDropDown.Close();
 
-            //Filterlogik...
+            try
+            {
+                _currentDatumFilter = gewähltesDatum;
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Filtern der Marker: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
 
@@ -255,6 +358,60 @@ namespace Event_Map
                 e.Cancel = true;
             }
         }
+
+        private void EventFilterMenuItem_Click(object?  sender, EventArgs e)
+        {
+            if(!(sender is ToolStripMenuItem clicked))
+            {
+                return;
+            }
+
+            if(clicked == AlleEventsMenuItem)
+            {
+                AlleEventsMenuItem.Checked = true;
+                StrassenfestMenuItem.Checked = false;
+                WeihnachtsmarktMenuItem.Checked = false;
+                KonzertMenuItem.Checked = false;
+                KunstMenuItem.Checked = false;
+                SportMenuItem.Checked = false;
+                VerschiedenesMenuItem.Checked = false;
+            }
+            else
+            {
+                AlleEventsMenuItem.Checked = false;
+
+                StrassenfestMenuItem.Checked = clicked == StrassenfestMenuItem;
+                WeihnachtsmarktMenuItem.Checked = clicked == WeihnachtsmarktMenuItem;
+                KonzertMenuItem.Checked = clicked == KonzertMenuItem;
+                KunstMenuItem.Checked = clicked == KunstMenuItem;
+                SportMenuItem.Checked = clicked == SportMenuItem;
+                VerschiedenesMenuItem.Checked = clicked == VerschiedenesMenuItem;
+            }
+
+            List<string> selected = null;
+            if (!AlleEventsMenuItem.Checked)
+            {
+                selected = new List<string>();
+
+                if(StrassenfestMenuItem.Checked) selected.Add(StrassenfestMenuItem.Text);
+                if(WeihnachtsmarktMenuItem.Checked) selected.Add(WeihnachtsmarktMenuItem.Text);
+                if(KonzertMenuItem.Checked) selected.Add("Music");
+                if(KunstMenuItem.Checked) selected.Add("Arts & Theatre");
+                if(SportMenuItem.Checked) selected.Add("Sports");
+                if(VerschiedenesMenuItem.Checked) selected.Add("Miscellaneous");
+            }
+
+            try
+            {
+                _currentCategoryFilter = selected;
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Anwenden des Filters: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
 
         private void UpdateCoordinatesButton_Click(object sender, EventArgs e)
         {
@@ -279,55 +436,7 @@ namespace Event_Map
             return mapController.GetLastClickedEventId();
         }
 
-        private void LoeschenButten_Click(object sender, EventArgs e)
-        {// 1. Get the selected event ID from the map controller
-            string eventIdString = GetSelectedEventIdFromMap();
-
-            if (string.IsNullOrWhiteSpace(eventIdString))
-            {
-                MessageBox.Show("Bitte wählen Sie zuerst einen Marker auf der Karte aus, den Sie löschen möchten.", "Auswahl fehlt", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            // 2. Try to parse the ID to an integer (as DeleteEvent expects an int)
-            if (!int.TryParse(eventIdString, out int eventIdToDelete))
-            {
-                MessageBox.Show("Die Event-ID ist ungültig .", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            // 3. Securely check the role (redundant, but good practice)
-            bool isAdmin = _currentUser != null && _currentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
-            if (!isAdmin)
-            {
-                MessageBox.Show("Keine Berechtigung zum Löschen.", "Zugriff verweigert", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                return;
-            }
-
-            // 4. Confirmation and Deletion
-            if (MessageBox.Show($"Sind Sie sicher, dass Sie Event ID {eventIdToDelete} löschen möchten?",
-                                "Event löschen",
-                                MessageBoxButtons.YesNo,
-                                MessageBoxIcon.Warning) == DialogResult.Yes)
-            {
-                try
-                {
-                    // SUCCESS: Call the specific Admin method
-                    Admin adminUser = (Admin)_currentUser;
-                    adminUser.DeleteEvent(eventIdToDelete);
-
-                    MessageBox.Show($"Event ID {eventIdToDelete} wurde erfolgreich gelöscht.", "Erfolg", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Wichtig: Die Marker auf der Karte neu laden (TODO: Implement logic to reload events/markers)
-                    // eventMapDisplay.ShowAllEventsOnMap(mapController);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Löschfehler: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-
-        }
+       
 
         private void buttonStandortAnzeigen_Click(object sender, EventArgs e)
         {
@@ -336,5 +445,7 @@ namespace Event_Map
            
 
         }
+
+        
     }
 }
