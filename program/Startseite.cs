@@ -143,7 +143,33 @@ namespace Event_Map
 
         private void RouteButton_Click(object sender, EventArgs e)
         {
+            // 1. Get current user location from controller
+            if (mapController.UserHomeLocation == null)
+            {
+                MessageBox.Show("Please set your location first (Standort anzeigen).", "Location Missing");
+                return;
+            }
 
+            // 2. Get the event ID
+            string eventId = mapController.GetLastClickedEventId();
+            if (string.IsNullOrEmpty(eventId))
+            {
+                MessageBox.Show("Please click on an event marker first.");
+                return;
+            }
+
+            // 3. Get event coordinates
+            var selectedEvent = eventCoordinateService.GetAllEventIdsWithCoordinates()
+                                .FirstOrDefault(x => x.Id == eventId);
+
+            if (selectedEvent.Id == null)
+            {
+                MessageBox.Show("Event coordinates not found.");
+                return;
+            }
+
+            // 4. Draw route from saved home to event
+            mapController.RouteAnzeigen(mapController.UserHomeLocation.Value, selectedEvent.Coordinates);
         }
 
         // Yazan:
