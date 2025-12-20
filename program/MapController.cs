@@ -101,31 +101,17 @@ namespace Event_Map
             GMarkerGoogle marker = new GMarkerGoogle (coordinates, selectedColor); //defines marker pos. and color
 
             if (!string.IsNullOrWhiteSpace(markerId))
-            {
+            { 
                 marker.Tag = markerId;
-                
             }
+
 
             if (!string.IsNullOrWhiteSpace(toolTip))
             {
                 marker.ToolTipText = toolTip;
-                string tooltip = markerId;
-                try
-                {
-                    var svc = new EventCoordinateService();
-                    var category = svc.GetCategoryById(markerId);
-                    if (!string.IsNullOrWhiteSpace(category))
-                    {
-                        tooltip = category;
-                    }
-                }
-                catch
-                {
-
-                }
-                marker.ToolTipText = tooltip;
                 marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
             }
+                           
 
             _markerOverlay.Markers.Add(marker);// adds marker to overlay
             //gmap.Position = coordinates; // camera jumps to new created point
@@ -285,6 +271,8 @@ namespace Event_Map
         // Each marker stores the EventId in marker.Tag, so clicking works.
         public void ShowAllEventsOnMap(EventManager eventManager)
         {
+            
+
             if (eventManager == null) throw new ArgumentNullException(nameof(eventManager));
 
             // Load events from DB
