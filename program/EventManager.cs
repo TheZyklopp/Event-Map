@@ -50,7 +50,7 @@ namespace Event_Map
         }
 
         // Add a new event and save it to the database
-        internal Event AddEvent(Event e)
+        internal Event AddEvent(Event e, int createdByUserId)
         {
             if (e == null)
                 throw new ArgumentNullException(nameof(e));
@@ -58,7 +58,7 @@ namespace Event_Map
                 throw new ArgumentNullException("Titel must not be empty.", nameof(e));
 
             //Save to SQL database
-            _database.SaveEvent(e);
+            _database.SaveEvent(e, createdByUserId);
 
             // Save in Local (optional)
             _events.Add(e);

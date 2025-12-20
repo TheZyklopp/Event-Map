@@ -1,4 +1,5 @@
 using GMap.NET;
+using Microsoft.Extensions.Logging;
 using System.Net.NetworkInformation;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
@@ -20,6 +21,7 @@ namespace Event_Map
         Adress adress = new Adress();
         EventCoordinateService eventCoordinateService = new EventCoordinateService();
         EventMapDisplay eventMapDisplay = new EventMapDisplay();
+        private Event _selectedEvent;
 
         private DateTime? _currentDatumFilter = null;
         private List<string>? _currentCategoryFilter = null;
@@ -40,15 +42,8 @@ namespace Event_Map
 
             // create database manager
             var connectionString =
-    "Server=tcp:eventmap-sqlserver.database.windows.net,1433;" +
-    "Initial Catalog=eventmapdb;" +
-    "Persist Security Info=False;" +
-    "User ID=sqladmin;" +
-    "Password=XvME253g00C5;" +
-    "MultipleActiveResultSets=False;" +
-    "Encrypt=True;" +
-    "TrustServerCertificate=False;" +
-    "Connection Timeout=30;";
+    "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
+           
             IEventDatabase db = new DatabaseManager();
 
             // create event manager
@@ -119,10 +114,35 @@ namespace Event_Map
 
         private void InfoEigButton_Click(object sender, EventArgs e)
         {
+            // 1) User must be logged in to register for an event
+            if (_currentUser == null)
+            {
+                MessageBox.Show("Bitte zuerst einloggen!");
+                return;
+            }
+
+            // 2) Get the last clicked marker/event id from the map controller
+            string lastId = mapController.GetLastClickedEventId();
+
+            if (string.IsNullOrWhiteSpace(lastId))
+            {
+                MessageBox.Show("Please click an event marker on the map first.");
+                return;
+            }
+
+            // 3) Convert marker id to integer EventId (for your own UserEvents table)
+            if (!int.TryParse(lastId, out int eventId))
+            {
+                MessageBox.Show("Selected marker does not contain a valid EventId.");
+                return;
+            }
+
             // Example: get some event to show.
             // TODO: replace this with the event that is actually selected in your UI.
+
+
             var events = _eventManager.LoadEvents();
-            var selectedEvent = events.FirstOrDefault();
+            var selectedEvent = _eventManager.GetEventById(eventId);    //events.FirstOrDefault();
 
             if (selectedEvent == null)
             {
@@ -130,14 +150,17 @@ namespace Event_Map
                 return;
             }
 
+
             using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
             dialog.ShowDialog(this);
         }
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(_eventManager);
+            using var dialog = new EventErstellen(_eventManager, _currentUser);
             dialog.ShowDialog(this);
+
+            mapController.ShowAllEventsOnMap(_eventManager);
 
         }
 
@@ -219,7 +242,28 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+
+            mapController.ShowAllEventsOnMap(_eventManager);
+
+            eventMapDisplay.ShowAllEventsOnMap(mapController);
             eventMapDisplay.ShowEventsOnMap( mapController, null, null);
+
+            // Load your created events from Azure SQL
+            var events = _eventManager.LoadEvents();
+
+            foreach (var ev in events)
+            {
+                // Only place markers if coordinates exist
+                if (ev.Latitude != 0 && ev.Longitude != 0)
+                {
+                    // Pass EventId as markerId so we can register for the clicked event later
+                    mapController.CreateMarkerOnMap(
+                        new PointLatLng(ev.Latitude, ev.Longitude),
+                        "blue",
+                        ev.EventId.ToString()
+                    );
+                }
+            }
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
@@ -401,5 +445,7 @@ namespace Event_Map
            
 
         }
+
+        
     }
 }

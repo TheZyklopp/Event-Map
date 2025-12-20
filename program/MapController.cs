@@ -264,10 +264,49 @@ namespace Event_Map
             }
         }
 
+        // Shows all events from the database as markers on the map.
+        // Each marker stores the EventId in marker.Tag, so clicking works.
+        public void ShowAllEventsOnMap(EventManager eventManager)
+        {
+            if (eventManager == null) throw new ArgumentNullException(nameof(eventManager));
+
+            // Load events from DB
+            var events = eventManager.LoadEvents();
+            if (events == null) return;
+
+            // Remove old markers to avoid duplicates
+            _markerOverlay.Markers.Clear();
+
+            foreach (var ev in events)
+            {
+                // Skip invalid coordinates (e.g., 0/0)
+                if (ev == null) continue;
+                if (ev.Latitude == 0 && ev.Longitude == 0) continue;
+
+                var point = new PointLatLng(ev.Latitude, ev.Longitude);
+
+                //  store EventId inside marker.Tag (markerId argument)
+                CreateMarkerOnMap(point, "red", ev.EventId.ToString());
+            }
+
+            //  force refresh
+            _gmap.Refresh();
+        }
+
+
     }
 
 
 
     
+    //public void SetCurrentUser(IUser u) { }
+    //public void ShowUserLocation() { }
+    //public void ShowNearbyEvents(List<Event> events) { }
+    //public void AddEventForUser(Event e) { }
+    //public void OnEventClicked(Event e) { }
+    //public void OnLogin(string username, string password) { }
+    //public void OnAdminDeleteEvent(int eventID) { }
+    //public void ShowRoute(Event e) { }
+
 }
 

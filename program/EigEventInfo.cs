@@ -18,9 +18,17 @@ namespace Event_Map
         public EigEventInfo(EventManager eventManager, RegisteredUser currentUser, Event currentEvent)
         {
             InitializeComponent();
-            _eventManager = eventManager;
+            _eventManager = eventManager ?? 
+                throw new ArgumentNullException(nameof(eventManager));
             _currentUser = currentUser;
-            _currentEvent = currentEvent;
+            _currentEvent = currentEvent ?? 
+                throw new ArgumentNullException(nameof(currentEvent));
+
+            // Show event details in the UI
+            InfoTextBox.Text =
+                $"Title: {_currentEvent.Title}\r\n" +
+                $"Date: {_currentEvent.Date:dd.MM.yyyy HH:mm}\r\n\r\n" +
+                $"{_currentEvent.Description}";
 
             InfoTextBox.Text = _currentEvent.Description;
 
@@ -42,6 +50,13 @@ namespace Event_Map
             if (_currentUser == null)
             {
                 MessageBox.Show("Bitte zuerst einloggen!");
+                return;
+            }
+
+            // Event must already exist in the database (needs a valid EventId)
+            if (_currentEvent.EventId <= 0)
+            {
+                MessageBox.Show("Invalid event (missing EventId). Make sure the event is saved first.");
                 return;
             }
 

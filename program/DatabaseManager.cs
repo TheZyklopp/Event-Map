@@ -1,9 +1,10 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using GMap.NET.MapProviders;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualBasic.ApplicationServices;
+using MySqlConnector;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
-using MySqlConnector;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,7 +21,7 @@ namespace Event_Map
 
 
         //Insert a new Event into the Events table
-        public void SaveEvent(Event e)
+        public void SaveEvent(Event e, int createdByUserId)
         {
             using var conn = new MySqlConnection(_connectionString);
             conn.Open();
@@ -41,9 +42,10 @@ namespace Event_Map
             cmd.Parameters.AddWithValue("@EventDate", e.Date);
             cmd.Parameters.AddWithValue("@Category", (object?)e.Category ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@Link", string.IsNullOrWhiteSpace(e.Link) ? "" : e.Link);
+            cmd.Parameters.AddWithValue("@CreatedByUserId", createdByUserId);
 
-            int newId = (int)cmd.ExecuteScalar();
-            e.EventId = newId;
+            object result = cmd.ExecuteScalar();
+            e.EventId = Convert.ToInt32(result);
 
         }
 
@@ -65,18 +67,23 @@ namespace Event_Map
          {
              using var conn = new MySqlConnection(_connectionString);
              conn.Open();
-             const string sql = @"
-                INSERT IGNORE INTO UserEventParticipants (UserId, EventId)
-                VALUES (@uid, @eid);
-                ";
+            const string sql = @"
+            INSERT INTO UserEventParticipants (UserId, EventId)
+            VALUES (@uid, @eid);
+            ";
 
             using var cmd = new MySqlCommand(sql, conn);
              cmd.Parameters.AddWithValue("@uid", UserID);
              cmd.Parameters.AddWithValue("@eid", EventID);
 
-             cmd.ExecuteNonQuery();
+            int rows = cmd.ExecuteNonQuery();
 
-         }
+            if (rows == 0)
+            {
+                throw new Exception("Registration failed: no row inserted.");
+            }
+
+        }
 
         
 
@@ -178,7 +185,8 @@ namespace Event_Map
             cmd.Parameters.AddWithValue("@uid", userID);
             cmd.Parameters.AddWithValue("@eid", evenId);
 
-            int count = (int)cmd.ExecuteScalar();
+            int count = Convert.ToInt32(cmd.ExecuteScalar());
+        
             return count > 0;
         }
 

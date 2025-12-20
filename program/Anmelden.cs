@@ -12,11 +12,14 @@ namespace Event_Map
 {
     public partial class Anmelden : Form
     {
-        internal RegisteredUser LoggedInUser { get; private set; }
+        internal RegisteredUser LoggedInUser { get; set; }
         public Anmelden()
         {
             InitializeComponent();
         }
+
+        
+
 
 
         private void EMailadresseLabel_Click(object sender, EventArgs e)
