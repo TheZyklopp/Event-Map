@@ -88,7 +88,7 @@ namespace Event_Map
         }
 
         //ChatGPT Prompt: "wie setzt man in gmap ein marker auf einer karte"
-        public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor, string? markerId = null)
+        public void CreateMarkerOnMap (PointLatLng coordinates, string markerColor, string? markerId = null, string? toolTip = null)
         {
             GMarkerGoogleType selectedColor = GMarkerGoogleType.red; // red is default color, if the string is not a key of the Dictionary
 
@@ -103,6 +103,12 @@ namespace Event_Map
             if (!string.IsNullOrWhiteSpace(markerId))
             {
                 marker.Tag = markerId;
+                
+            }
+
+            if (!string.IsNullOrWhiteSpace(toolTip))
+            {
+                marker.ToolTipText = toolTip;
                 string tooltip = markerId;
                 try
                 {
@@ -130,8 +136,18 @@ namespace Event_Map
         {
             if (item == null) return;
 
-            // Try to read the event ID stored in the marker's Tag property
-            var id = item.Tag as string;
+            // Read Tag (for created events we store the numeric EventId as string)
+            var id = item.Tag?.ToString();
+
+            // 1) If this is one of OUR created events: Tag must be an int EventId
+            if (int.TryParse(id, out int createdEventId))
+            {
+                // Store clicked created-event id for Startseite / EigEventInfo
+                _lastClickedEventId = createdEventId.ToString();
+
+                // IMPORTANT: Do NOT resolve by coordinates and do NOT open Berlin EventInfo here.
+                return;
+            }
 
             // If no ID is stored, attempt to resolve it by matching coordinates
             if (string.IsNullOrWhiteSpace(id))
@@ -167,6 +183,7 @@ namespace Event_Map
                 catch (Exception ex)
                 {
                     MessageBox.Show($"Fehler beim Ermitteln der Event‑ID: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
             }
 
@@ -286,7 +303,7 @@ namespace Event_Map
                 var point = new PointLatLng(ev.Latitude, ev.Longitude);
 
                 //  store EventId inside marker.Tag (markerId argument)
-                CreateMarkerOnMap(point, "red", ev.EventId.ToString());
+                CreateMarkerOnMap(point, "red", ev.EventId.ToString(), ev.Title);
             }
 
             //  force refresh

@@ -14,23 +14,46 @@ using static System.Resources.ResXFileRef;
 
 namespace Event_Map
 {
-    
-        internal partial class EventErstellen : Form
-        {
-            private readonly EventManager _eventManager;
-            private readonly RegisteredUser _currentUser;
+
+    internal partial class EventErstellen : Form
+    {
+        private readonly EventManager _eventManager;
+        private readonly RegisteredUser _currentUser;
 
         public EventErstellen(EventManager eventManager, RegisteredUser currentUser)
-            {
-                InitializeComponent();
-                _eventManager = eventManager;
-                _currentUser = currentUser;
+        {
+            InitializeComponent();
+            _eventManager = eventManager;
+            _currentUser = currentUser;
 
-            // Klick-Events zuweisen
-            SpeichernButton.Click += SpeichernButton_Click;
+            // Initialize category combobox (event type)
+            VeranstaltungComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            VeranstaltungComboBox.Items.Clear();
+            VeranstaltungComboBox.Items.AddRange(new object[]
+            {
+                "Sport",
+                "Musik",
+                "Kultur",
+                "Party",
+                "Networking",
+                "Workshop",
+                "Sonstiges"
+            });
+
+            VeranstaltungComboBox.SelectedIndex = 0;
+
+            TeilnehmerZahlComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            TeilnehmerZahlComboBox.Items.Clear();
+            TeilnehmerZahlComboBox.Items.AddRange(new object[]
+            {
+                5, 10, 15, 20, 25, 30, 50, 100
+            });
+            TeilnehmerZahlComboBox.SelectedIndex = 0;
+
+            // SpeichernButton.Click += SpeichernButton_Click;
 
             AbbrechenButton.Click += (s, e) => this.Close();
-            }
+        }
 
         private void SpeichernButton_Click(object sender, EventArgs e)
         {
@@ -45,7 +68,12 @@ namespace Event_Map
                 //Read user input from form controls
                 string title = textBox1.Text;                // Event title
                 string description = BeschreibungTextBox.Text;  // Event description
-                string category = VeranstaltungComboBox.Text;   // Event category
+                string category = VeranstaltungComboBox.SelectedItem?.ToString() ?? "";
+                if (string.IsNullOrWhiteSpace(category))
+                {
+                    MessageBox.Show("Bitte eine Art der Veranstaltung auswählen!");
+                    return;
+                }// Event category
                 string link = "";
                 string address = StraßeTextBox.Text;// Optional link (if no input field exists)
 
@@ -61,6 +89,23 @@ namespace Event_Map
                 double latitude = coords.Lat;
                 double longitude = coords.Lng;
 
+                
+                int participantLimit = Convert.ToInt32(TeilnehmerZahlComboBox.SelectedItem);
+
+                if (TeilnehmerZahlComboBox.SelectedItem != null &&
+                    int.TryParse(TeilnehmerZahlComboBox.SelectedItem.ToString(), out int limit))
+                {
+                    participantLimit = limit;
+                }
+                else
+                {
+                    MessageBox.Show("Bitte eine Teilnehmeranzahl auswählen!");
+                    return;
+                }
+
+                
+
+
 
                 // Create a new Event object 
                 var ev = new Event
@@ -72,31 +117,44 @@ namespace Event_Map
                     Latitude = latitude,
                     Longitude = longitude,
                     Link = "",
+                    ParticipantLimit = participantLimit
 
                 };
 
+               
                 //Save the event using the EventManager
                 _eventManager.AddEvent(ev, _currentUser.UserId);
 
                 // Notify the user that the event was saved
 
+                MessageBox.Show($"Saved EventId: {ev.EventId}");
                 MessageBox.Show("Event wurde gespeichert.", "Erfolg",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.Close();
-                }
-                catch (Exception ex)
-                {
-                // show Error if something unexpected happens
-                    MessageBox.Show("Fehler beim Speichern des Events:\n" + ex.Message,
-                        "Fehler",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
-                }
+                this.Close();
             }
+            catch (Exception ex)
+            {
+                // show Error if something unexpected happens
+                MessageBox.Show("Fehler beim Speichern des Events:\n" + ex.Message,
+                    "Fehler",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
         private void Startuhrzeit_ValueChanged(object sender, EventArgs e)
         {
             // This method is currently not used.
             // we can add logic here later if you want to react to time changes.
+        }
+
+        private void VeranstaltungComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void TeilnehmerZahlComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
         }
 
         //private void buttonSpeichern_Click(object sender, EventArgs e)
