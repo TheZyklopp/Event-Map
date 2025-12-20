@@ -34,6 +34,14 @@ namespace Event_Map
             return _lastClickedEventId;
         }
 
+        public void ClearAllMarkers()
+        {
+            if(_markerOverlay != null)
+            {
+                _markerOverlay.Markers.Clear();
+            }
+        }
+
 
         //ChatGPT Prompt: "was ist die Grundkonfiguration einer GMap Karte"
         //function should be executed when Startseite loads
@@ -83,7 +91,21 @@ namespace Event_Map
             if (!string.IsNullOrWhiteSpace(markerId))
             {
                 marker.Tag = markerId;
-                marker.ToolTipText = markerId;
+                string tooltip = markerId;
+                try
+                {
+                    var svc = new EventCoordinateService();
+                    var category = svc.GetCategoryById(markerId);
+                    if (!string.IsNullOrWhiteSpace(category))
+                    {
+                        tooltip = category;
+                    }
+                }
+                catch
+                {
+
+                }
+                marker.ToolTipText = tooltip;
                 marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
             }
 
