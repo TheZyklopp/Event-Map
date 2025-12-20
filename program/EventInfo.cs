@@ -17,6 +17,9 @@ namespace Event_Map
         private readonly string? _idOrOrginalId;
         private string? _eventLink;
 
+        
+        private Event _selectedEvent;
+
         private const string ConnectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
 
         // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
@@ -24,6 +27,7 @@ namespace Event_Map
         public EventInfo()
         {
             InitializeComponent();
+            
 
             _provider = new BerlinEventImporter();
             // Register load handler (actual data loading happens there)

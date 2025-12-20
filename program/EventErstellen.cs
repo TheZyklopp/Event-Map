@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualBasic.ApplicationServices;
+﻿using GMap.NET;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -45,16 +46,21 @@ namespace Event_Map
                 string title = textBox1.Text;                // Event title
                 string description = BeschreibungTextBox.Text;  // Event description
                 string category = VeranstaltungComboBox.Text;   // Event category
-                string link = "";                                                 // Optional link (if no input field exists)
+                string link = "";
+                string address = StraßeTextBox.Text;// Optional link (if no input field exists)
 
 
                 //Combine selected date and selected time into one DateTime value
                 DateTime startDateTime = Startdatum.Value.Date +
                                              Startuhrzeit.Value.TimeOfDay;
 
-                // No real geodata yet
-                double latitude = 0.0;
-                double longitude = 0.0;
+                //  Convert address string into coordinates
+                StringToCoordinateConverter converter = new StringToCoordinateConverter();
+                PointLatLng coords = converter.GetCoordinatesFromString(address);
+
+                double latitude = coords.Lat;
+                double longitude = coords.Lng;
+
 
                 // Create a new Event object 
                 var ev = new Event

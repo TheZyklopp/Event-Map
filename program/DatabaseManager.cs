@@ -67,18 +67,23 @@ namespace Event_Map
          {
              using var conn = new MySqlConnection(_connectionString);
              conn.Open();
-             const string sql = @"
-                INSERT IGNORE INTO UserEventParticipants (UserId, EventId)
-                VALUES (@uid, @eid);
-                ";
+            const string sql = @"
+            INSERT INTO UserEventParticipants (UserId, EventId)
+            VALUES (@uid, @eid);
+            ";
 
             using var cmd = new MySqlCommand(sql, conn);
              cmd.Parameters.AddWithValue("@uid", UserID);
              cmd.Parameters.AddWithValue("@eid", EventID);
 
-             cmd.ExecuteNonQuery();
+            int rows = cmd.ExecuteNonQuery();
 
-         }
+            if (rows == 0)
+            {
+                throw new Exception("Registration failed: no row inserted.");
+            }
+
+        }
 
         
 
