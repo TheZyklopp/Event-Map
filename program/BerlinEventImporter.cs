@@ -149,8 +149,8 @@ namespace Event_Map
                     cmd.Parameters.AddWithValue("@City", DbValue(ev.bezirk));
                     cmd.Parameters.AddWithValue("@Country", "DE");
 
-                    cmd.Parameters.AddWithValue("@Lat", DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Long", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Lat", DBNull.Value); //kann raus
+                    cmd.Parameters.AddWithValue("@Long", DBNull.Value); //kann raus
                     cmd.Parameters.AddWithValue("@Latitude", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Longitude", DBNull.Value);
 
@@ -185,6 +185,7 @@ namespace Event_Map
 
             input = input.Trim();
 
+            //allowed Date Format
             string[] allowedFormats = new[]
             {
             "dd.MM.yyyy", // 01.12.2025
@@ -197,6 +198,7 @@ namespace Event_Map
             "d.M.yy"      // 1.1.25
             };
 
+            //parse input
             if (DateTime.TryParseExact(input, allowedFormats,
                 CultureInfo.GetCultureInfo("de-DE"),
                 DateTimeStyles.None,
