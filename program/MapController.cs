@@ -1,7 +1,8 @@
-﻿using GMap.NET.MapProviders;
+﻿using GMap.NET;
+using GMap.NET.MapProviders;
 using GMap.NET.WindowsForms;
-using GMap.NET;
 using GMap.NET.WindowsForms.Markers;
+using Microsoft.Extensions.Logging;
 
 namespace Event_Map
 {
@@ -178,7 +179,7 @@ namespace Event_Map
             try
             {
                 // Open the detailed EventInfo dialog for the found ID
-                using var info = new EventInfo(id);
+                var info = new EventInfo(id, _currentUser); ;
                 info.ShowDialog();
             }
             catch(Exception ex)
@@ -203,7 +204,14 @@ namespace Event_Map
             }
         }
 
+
+        public void SetCurrentUser(IUser u)
+        {
+            this._currentUser = u;
+        }
+
     }
+
 
         //public void SetCurrentUser(IUser u) { }
         //public void ShowUserLocation() { }

@@ -31,24 +31,27 @@
             EventInfoTextBox = new TextBox();
             TeilenButton = new Button();
             SchließenButton = new Button();
+            Loeschen = new Button();
             SuspendLayout();
             // 
             // EventInfoTextBox
             // 
-            EventInfoTextBox.Location = new Point(12, 25);
+            EventInfoTextBox.Location = new Point(10, 20);
+            EventInfoTextBox.Margin = new Padding(2);
             EventInfoTextBox.Multiline = true;
             EventInfoTextBox.Name = "EventInfoTextBox";
             EventInfoTextBox.ScrollBars = ScrollBars.Both;
-            EventInfoTextBox.Size = new Size(300, 211);
+            EventInfoTextBox.Size = new Size(241, 170);
             EventInfoTextBox.TabIndex = 0;
             EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
             EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
             // 
             // TeilenButton
             // 
-            TeilenButton.Location = new Point(106, 283);
+            TeilenButton.Location = new Point(85, 249);
+            TeilenButton.Margin = new Padding(2);
             TeilenButton.Name = "TeilenButton";
-            TeilenButton.Size = new Size(112, 34);
+            TeilenButton.Size = new Size(90, 27);
             TeilenButton.TabIndex = 1;
             TeilenButton.Text = "Teilen";
             TeilenButton.UseVisualStyleBackColor = true;
@@ -56,25 +59,38 @@
             // 
             // SchließenButton
             // 
-            SchließenButton.Location = new Point(106, 348);
+            SchließenButton.Location = new Point(85, 289);
+            SchließenButton.Margin = new Padding(2);
             SchließenButton.Name = "SchließenButton";
-            SchließenButton.Size = new Size(112, 34);
+            SchließenButton.Size = new Size(90, 27);
             SchließenButton.TabIndex = 2;
             SchließenButton.Text = "Schließen";
             SchließenButton.UseVisualStyleBackColor = true;
             SchließenButton.Click += SchließenButton_Click;
             // 
+            // Loeschen
+            // 
+            Loeschen.Location = new Point(85, 205);
+            Loeschen.Name = "Loeschen";
+            Loeschen.Size = new Size(94, 29);
+            Loeschen.TabIndex = 3;
+            Loeschen.Text = "Löschen";
+            Loeschen.UseVisualStyleBackColor = true;
+            Loeschen.Click += Loeschen_Click;
+            // 
             // EventInfo
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(324, 409);
+            ClientSize = new Size(259, 327);
             ControlBox = false;
+            Controls.Add(Loeschen);
             Controls.Add(SchließenButton);
             Controls.Add(TeilenButton);
             Controls.Add(EventInfoTextBox);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(2);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "EventInfo";
@@ -88,5 +104,6 @@
         private TextBox EventInfoTextBox;
         private Button TeilenButton;
         private Button SchließenButton;
+        private Button Loeschen;
     }
 }

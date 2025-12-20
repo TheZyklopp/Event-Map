@@ -10,8 +10,7 @@ namespace Event_Map
 
         private EventManager _eventManager;
 
-        private RegisteredUser _currentUser;
-
+        internal RegisteredUser _currentUser;
 
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
@@ -75,9 +74,14 @@ namespace Event_Map
 
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.LoggedInUser != null)
             {
+
                 _currentUser = dialog.LoggedInUser;
                 ApplyRolePermissions();
-                MessageBox.Show("Eingeloggt als: " + _currentUser.Email);
+                mapController.SetCurrentUser(this._currentUser);
+                if (_currentUser is RegisteredUser regUser)
+                {
+                    MessageBox.Show("Eingeloggt als: " + regUser.Email);
+                }
             }
         }
 
@@ -91,6 +95,7 @@ namespace Event_Map
             {
                 // Update the current user session with the newly registered user
                 this._currentUser = dialog.NewRegisteredUser;
+                mapController.SetCurrentUser(this._currentUser);
 
                 // Refresh UI to show/hide buttons based on the new user state
                 ApplyRolePermissions();
@@ -98,11 +103,18 @@ namespace Event_Map
                 MessageBox.Show($"Welcome, {_currentUser.Name}! You are now logged in.", "Registration Successful");
             }
         }
-
         private void InfoButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventInfo();
-            dialog.ShowDialog(this);
+            string id = GetSelectedEventIdFromMap(); // Get ID from map
+            if (string.IsNullOrEmpty(id)) return;
+
+            // Use the constructor that takes the ID and the current user
+            using var dialog = new EventInfo(id, _currentUser);
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                // Refresh map if an event was deleted
+                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+            }
         }
 
         private void InfoEigButton_Click(object sender, EventArgs e)
@@ -160,7 +172,7 @@ namespace Event_Map
             // These buttons are only visible to users with the "Admin" role.
             UpdateDBButton.Visible = isAdmin;
             UpdateCoordinatesButton.Visible = isAdmin;
-            LoeschenButten.Visible = isAdmin;
+            
 
             // Optional: Update window title to show current status
             this.Text = isLoggedIn
@@ -354,55 +366,7 @@ namespace Event_Map
             return mapController.GetLastClickedEventId();
         }
 
-        private void LoeschenButten_Click(object sender, EventArgs e)
-        {// 1. Get the selected event ID from the map controller
-            string eventIdString = GetSelectedEventIdFromMap();
-
-            if (string.IsNullOrWhiteSpace(eventIdString))
-            {
-                MessageBox.Show("Bitte wählen Sie zuerst einen Marker auf der Karte aus, den Sie löschen möchten.", "Auswahl fehlt", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            // 2. Try to parse the ID to an integer (as DeleteEvent expects an int)
-            if (!int.TryParse(eventIdString, out int eventIdToDelete))
-            {
-                MessageBox.Show("Die Event-ID ist ungültig .", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            // 3. Securely check the role (redundant, but good practice)
-            bool isAdmin = _currentUser != null && _currentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
-            if (!isAdmin)
-            {
-                MessageBox.Show("Keine Berechtigung zum Löschen.", "Zugriff verweigert", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                return;
-            }
-
-            // 4. Confirmation and Deletion
-            if (MessageBox.Show($"Sind Sie sicher, dass Sie Event ID {eventIdToDelete} löschen möchten?",
-                                "Event löschen",
-                                MessageBoxButtons.YesNo,
-                                MessageBoxIcon.Warning) == DialogResult.Yes)
-            {
-                try
-                {
-                    // SUCCESS: Call the specific Admin method
-                    Admin adminUser = (Admin)_currentUser;
-                    adminUser.DeleteEvent(eventIdToDelete);
-
-                    MessageBox.Show($"Event ID {eventIdToDelete} wurde erfolgreich gelöscht.", "Erfolg", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Wichtig: Die Marker auf der Karte neu laden (TODO: Implement logic to reload events/markers)
-                    // eventMapDisplay.ShowAllEventsOnMap(mapController);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Löschfehler: {ex.Message}", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-
-        }
+       
 
         private void buttonStandortAnzeigen_Click(object sender, EventArgs e)
         {
