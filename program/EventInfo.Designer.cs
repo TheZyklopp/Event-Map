@@ -35,20 +35,22 @@
             // 
             // EventInfoTextBox
             // 
-            EventInfoTextBox.Location = new Point(12, 25);
+            EventInfoTextBox.Location = new Point(16, 32);
+            EventInfoTextBox.Margin = new Padding(4, 4, 4, 4);
             EventInfoTextBox.Multiline = true;
             EventInfoTextBox.Name = "EventInfoTextBox";
             EventInfoTextBox.ScrollBars = ScrollBars.Both;
-            EventInfoTextBox.Size = new Size(300, 211);
+            EventInfoTextBox.Size = new Size(389, 269);
             EventInfoTextBox.TabIndex = 0;
             EventInfoTextBox.Text = "Hier kommt \r\ndie Event \r\nInfos rein\r\n\r\n";
             EventInfoTextBox.TextChanged += EventInfoTextBox_TextChanged;
             // 
             // TeilenButton
             // 
-            TeilenButton.Location = new Point(106, 283);
+            TeilenButton.Location = new Point(138, 362);
+            TeilenButton.Margin = new Padding(4, 4, 4, 4);
             TeilenButton.Name = "TeilenButton";
-            TeilenButton.Size = new Size(112, 34);
+            TeilenButton.Size = new Size(146, 44);
             TeilenButton.TabIndex = 1;
             TeilenButton.Text = "Teilen";
             TeilenButton.UseVisualStyleBackColor = true;
@@ -56,9 +58,10 @@
             // 
             // SchließenButton
             // 
-            SchließenButton.Location = new Point(106, 348);
+            SchließenButton.Location = new Point(138, 445);
+            SchließenButton.Margin = new Padding(4, 4, 4, 4);
             SchließenButton.Name = "SchließenButton";
-            SchließenButton.Size = new Size(112, 34);
+            SchließenButton.Size = new Size(146, 44);
             SchließenButton.TabIndex = 2;
             SchließenButton.Text = "Schließen";
             SchließenButton.UseVisualStyleBackColor = true;
@@ -66,15 +69,16 @@
             // 
             // EventInfo
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(192F, 192F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(324, 409);
+            ClientSize = new Size(421, 524);
             ControlBox = false;
             Controls.Add(SchließenButton);
             Controls.Add(TeilenButton);
             Controls.Add(EventInfoTextBox);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(4, 4, 4, 4);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "EventInfo";
