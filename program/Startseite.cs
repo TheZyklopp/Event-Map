@@ -243,27 +243,27 @@ namespace Event_Map
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
 
-            mapController.ShowAllEventsOnMap(_eventManager);
+           // mapController.ShowAllEventsOnMap(_eventManager);
 
             //eventMapDisplay.ShowAllEventsOnMap(mapController);
             eventMapDisplay.ShowEventsOnMap( mapController, null, null);
 
             // Load your created events from Azure SQL
-            var events = _eventManager.LoadEvents();
+            //var events = _eventManager.LoadEvents();
 
-            foreach (var ev in events)
-            {
-                // Only place markers if coordinates exist
-                if (ev.Latitude != 0 && ev.Longitude != 0)
-                {
-                    // Pass EventId as markerId so we can register for the clicked event later
-                    mapController.CreateMarkerOnMap(
-                        new PointLatLng(ev.Latitude, ev.Longitude),
-                        "blue",
-                        ev.EventId.ToString()
-                    );
-                }
-            }
+            //foreach (var ev in events)
+            //{
+            //    // Only place markers if coordinates exist
+            //    if (ev.Latitude != 0 && ev.Longitude != 0)
+            //    {
+            //        // Pass EventId as markerId so we can register for the clicked event later
+            //        mapController.CreateMarkerOnMap(
+            //            new PointLatLng(ev.Latitude, ev.Longitude),
+            //            "blue",
+            //            ev.EventId.ToString()
+            //        );
+            //    }
+            //}
         }
 
         private async void UpdateDBButton_Click(object sender, EventArgs e)
