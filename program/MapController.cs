@@ -24,6 +24,7 @@ namespace Event_Map
         private EventManager _eventManager;
         private GMapControl _gmap = new GMapControl();
         private GMapOverlay _markerOverlay = new GMapOverlay("markerOverlay");// Overlay for marker in CreateMarkerOnMap (doesn't work without it)
+        private EventCoordinateService _coordinateService = new EventCoordinateService(); // used for CreateColorfulMarkerOnMapDependingOnCategory()
         private Dictionary<string, GMarkerGoogleType> _markerColorDict = new Dictionary<string, GMarkerGoogleType> // Dictionary for MarkerColors
         {
             {"red", GMarkerGoogleType.red },
@@ -33,9 +34,18 @@ namespace Event_Map
             {"purple", GMarkerGoogleType.purple },
             {"pink", GMarkerGoogleType.pink },
             {"yellow", GMarkerGoogleType.yellow },
+            {"lightblue", GMarkerGoogleType.lightblue},
+        };
+        private Dictionary<string, string> _colorDependingOnCategoryDict = new Dictionary<string, string>
+        {
+            {"Weihnachtsmarkt", "red" },
+            {"Straßenfest", "green" },
+            {"Sports", "lightblue"},
+            {"Music", "yellow" },
+            {"Miscellaneous", "purple" },
+            {"Arts & Theatre", "orange" },
         };
 
-        
 
         //Field to store the ID of the last clicked event/marker
         private string _lastClickedEventId = null;
@@ -293,6 +303,15 @@ namespace Event_Map
             _gmap.Refresh();
         }
 
+        public void CreateColorfulMarkerOnMapDependingOnCategory (PointLatLng coordinates, string? markerId = null)
+        {
+           string category = _coordinateService.GetCategoryById(markerId) ?? string.Empty;
+           if (_colorDependingOnCategoryDict.ContainsKey(category))
+            {
+                string selectedColor = _colorDependingOnCategoryDict[category];
+                CreateMarkerOnMap(coordinates, selectedColor, markerId);
+            }
+        }
 
     }
 
