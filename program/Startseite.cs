@@ -16,6 +16,7 @@ namespace Event_Map
         private ToolStripDropDown _datumDropDown;
         private MonthCalendar _datumCalendar;
         private ToolStripItem _lastDatumFilterItem;
+        private EventErstellen? _eventErstellenDialog;
 
         StringToCoordinateConverter converter = new StringToCoordinateConverter();
         Adress adress = new Adress();
@@ -157,10 +158,29 @@ namespace Event_Map
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
-            using var dialog = new EventErstellen(_eventManager, _currentUser);
-            dialog.ShowDialog(this);
+            if (_eventErstellenDialog == null || _eventErstellenDialog.IsDisposed)
+            {
+                _eventErstellenDialog = new EventErstellen(_eventManager, _currentUser)
+                {
+                    Owner = this,
+                    ShowInTaskbar = true
+                };
 
-            mapController.ShowAllEventsOnMap(_eventManager);
+                _eventErstellenDialog.FormClosed += (s, args) =>
+                {
+                    try
+                    {
+                        mapController.ShowAllEventsOnMap(_eventManager);
+                    }
+                    finally
+                    {
+                        _eventErstellenDialog = null;
+                    }
+                };
+
+                _eventErstellenDialog.Show(this);
+            }
+            
 
         }
 
