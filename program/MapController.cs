@@ -122,7 +122,7 @@ namespace Event_Map
                 marker.ToolTipMode = MarkerTooltipMode.OnMouseOver;
             }
                            
-
+            if (coordinates.Lat != 0 && coordinates.Lng != 0)
             _markerOverlay.Markers.Add(marker);// adds marker to overlay
             //gmap.Position = coordinates; // camera jumps to new created point
 
