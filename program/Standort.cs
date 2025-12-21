@@ -37,7 +37,7 @@ namespace Event_Map
                 _mapController.UserHomeLocation = pos;
 
                 // Show marker on map
-                _mapController.CreateMarkerOnMap(pos.Value, "blue", "Ihr Standort");
+                _mapController.CreateMarkerOnMap(pos.Value, "bluedot", "Ihr Standort");
 
                 MessageBox.Show("Location saved successfully!", "Success");
                 this.Close();

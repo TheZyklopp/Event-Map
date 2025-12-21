@@ -35,6 +35,7 @@ namespace Event_Map
             {"pink", GMarkerGoogleType.pink },
             {"yellow", GMarkerGoogleType.yellow },
             {"lightblue", GMarkerGoogleType.lightblue},
+            {"bluedot", GMarkerGoogleType.blue_dot}
         };
         private Dictionary<string, string> _colorDependingOnCategoryDict = new Dictionary<string, string>
         {
