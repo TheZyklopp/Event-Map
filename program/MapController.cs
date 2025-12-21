@@ -311,11 +311,11 @@ namespace Event_Map
                 string selectedColor = _colorDependingOnCategoryDict[category];
                 CreateMarkerOnMap(coordinates, selectedColor, markerId);
             }
-           //else
-           // {
-           //     CreateMarkerOnMap(coordinates, "pink", markerId);
-           // }
-                
+            else
+            {
+                CreateMarkerOnMap(coordinates, "pink", markerId);
+            }
+
         }
 
     }
