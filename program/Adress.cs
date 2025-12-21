@@ -10,9 +10,9 @@ namespace Event_Map
     {
         public string Country { get; set; } = "Germany";
         public string City { get; set; } = "Berlin";
-        public string Street { get; set; }
-        public string HouseNumber { get; set; }
-        public string PostalCode { get; set; }
+        public string Street { get; set; } = "";
+        public string HouseNumber { get; set; } = "";
+        public string PostalCode { get; set; } = "";
 
         public string GiveFullAdress ()
         {

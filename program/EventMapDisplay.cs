@@ -81,7 +81,9 @@ namespace Event_Map
                     }
                 }
 
-                mapController.CreateMarkerOnMap(coordinate, "red", id);
+                // mapController.CreateMarkerOnMap(coordinate, "red", id);
+
+                mapController.CreateColorfulMarkerOnMapDependingOnCategory(coordinate, id);
             }
         }
 

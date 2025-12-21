@@ -74,6 +74,8 @@ namespace Event_Map
             // MessageBox.Show(postalCode);
             return postalCode;
         }
+
+
         //creates an adress from streetname and the postalcode,when you input a matching ID from the database
         public Adress CreateAdressFromId(string eventID)
         {
@@ -141,7 +143,7 @@ namespace Event_Map
         // creates a List of all IDs from the Database
         // then uses a foreach loop where every ID from the List is used as an Input for UpdateCoordinatesInDB
         // --> Saves Coordinates for each ID in the BerlinEvents Database
-        public void UpdateCoordinatesForAllEvents()
+        public void UpdateCoordinatesForAllPublicEvents()
         {
             List<string> allEventIds = new List<string>();
 
@@ -215,7 +217,7 @@ namespace Event_Map
         }
 
         //uses a foreach loop to get all coordinates from all events as a PointLatLng list
-        public List<PointLatLng> GetAllCoordinatesFromDB ()
+        public List<PointLatLng> GetAllPublicEventCoordinatesFromDB ()
         {
             List<PointLatLng> coordinatesList = new List<PointLatLng>();
 
