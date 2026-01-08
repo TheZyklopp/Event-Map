@@ -10,7 +10,7 @@ namespace Event_Map
     {
 
         // Inserts a new event into the dateabase
-        void SaveEvent(Event e);
+        void SaveEvent(Event e, int createdByUserId);
         
 
 

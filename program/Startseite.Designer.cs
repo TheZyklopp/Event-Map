@@ -49,7 +49,6 @@
             RouteButton = new Button();
             AbmeldenButton = new Button();
             mapPanel = new Panel();
-            LoeschenButten = new Button();
             buttonStandortAngeben = new Button();
             toolStrip1.SuspendLayout();
             SuspendLayout();
@@ -60,7 +59,7 @@
             toolStrip1.Items.AddRange(new ToolStripItem[] { EventFilterDropDownButton, DatumFilterDropDownButton, AnmeldenButton, RegistrierenButton, InfoEigButton, UpdateDBButton, UpdateCoordinatesButton });
             toolStrip1.Location = new Point(0, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Padding = new Padding(0, 0, 4, 0);
+            toolStrip1.Padding = new Padding(0, 0, 3, 0);
             toolStrip1.Size = new Size(1058, 42);
             toolStrip1.TabIndex = 0;
             toolStrip1.Text = "toolStrip1";
@@ -190,8 +189,7 @@
             // EventErstellenButton
             // 
             EventErstellenButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            EventErstellenButton.Location = new Point(892, 284);
-            EventErstellenButton.Margin = new Padding(4, 4, 4, 4);
+            EventErstellenButton.Location = new Point(892, 251);
             EventErstellenButton.Name = "EventErstellenButton";
             EventErstellenButton.Size = new Size(156, 93);
             EventErstellenButton.TabIndex = 1;
@@ -202,8 +200,7 @@
             // ErinnerungButton
             // 
             ErinnerungButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            ErinnerungButton.Location = new Point(892, 463);
-            ErinnerungButton.Margin = new Padding(4, 4, 4, 4);
+            ErinnerungButton.Location = new Point(892, 362);
             ErinnerungButton.Name = "ErinnerungButton";
             ErinnerungButton.Size = new Size(156, 77);
             ErinnerungButton.TabIndex = 2;
@@ -215,7 +212,6 @@
             // 
             RouteButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             RouteButton.Location = new Point(892, 163);
-            RouteButton.Margin = new Padding(4, 4, 4, 4);
             RouteButton.Name = "RouteButton";
             RouteButton.Size = new Size(156, 77);
             RouteButton.TabIndex = 3;
@@ -226,8 +222,7 @@
             // AbmeldenButton
             // 
             AbmeldenButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            AbmeldenButton.Location = new Point(892, 623);
-            AbmeldenButton.Margin = new Padding(4, 4, 4, 4);
+            AbmeldenButton.Location = new Point(892, 624);
             AbmeldenButton.Name = "AbmeldenButton";
             AbmeldenButton.Size = new Size(156, 45);
             AbmeldenButton.TabIndex = 4;
@@ -238,24 +233,11 @@
             // mapPanel
             // 
             mapPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            mapPanel.Location = new Point(22, 96);
+            mapPanel.Location = new Point(23, 61);
             mapPanel.Margin = new Padding(8, 6, 8, 6);
             mapPanel.Name = "mapPanel";
-            mapPanel.Size = new Size(810, 567);
+            mapPanel.Size = new Size(847, 601);
             mapPanel.TabIndex = 5;
-            // 
-            // LoeschenButten
-            // 
-            LoeschenButten.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            LoeschenButten.FlatStyle = FlatStyle.System;
-            LoeschenButten.Location = new Point(892, 387);
-            LoeschenButten.Margin = new Padding(5, 4, 5, 4);
-            LoeschenButten.Name = "LoeschenButten";
-            LoeschenButten.Size = new Size(156, 68);
-            LoeschenButten.TabIndex = 6;
-            LoeschenButten.Text = "Löschen";
-            LoeschenButten.UseVisualStyleBackColor = true;
-            LoeschenButten.Click += LoeschenButten_Click;
             // 
             // buttonStandortAngeben
             // 
@@ -274,9 +256,8 @@
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonHighlight;
-            ClientSize = new Size(1058, 687);
+            ClientSize = new Size(1058, 688);
             Controls.Add(buttonStandortAngeben);
-            Controls.Add(LoeschenButten);
             Controls.Add(mapPanel);
             Controls.Add(AbmeldenButton);
             Controls.Add(RouteButton);
@@ -284,7 +265,6 @@
             Controls.Add(EventErstellenButton);
             Controls.Add(toolStrip1);
             Icon = (Icon)resources.GetObject("$this.Icon");
-            Margin = new Padding(4, 4, 4, 4);
             Name = "Startseite";
             Text = "Event Map";
             Load += Startseite_Load;
@@ -313,7 +293,6 @@
         private ToolStripMenuItem AlleEventsMenuItem;
         private ToolStripButton UpdateCoordinatesButton;
         private ToolStripMenuItem KonzertMenuItem;
-        private Button LoeschenButten;
         private Button buttonStandortAngeben;
         private ToolStripMenuItem KunstMenuItem;
         private ToolStripMenuItem SportMenuItem;

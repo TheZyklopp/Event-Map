@@ -16,6 +16,11 @@ namespace Event_Map
             return new List<Event>();
         }
 
+
+        string IUser.Name { get => throw new NotImplementedException();}
+        string IUser.Email { get => throw new NotImplementedException();  }
+        string IUser.Role { get => throw new NotImplementedException(); }
+
         // Turns a Guest into a RegisteredUser
         public RegisteredUser RegisterAccount(string name, string password)
         {

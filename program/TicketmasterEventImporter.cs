@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Event_Map.Infrastructure;
 
 namespace Event_Map
 {
@@ -12,15 +13,14 @@ namespace Event_Map
     {
         public async Task UpdateDatabaseFromTicketmasterAsync()
         {
-            //sql and Ticketmaster API
-            var connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
+            // Ticketmaster API
             var api = "WZDPwMuOgLowtzjX3oA1Olgjh3XknrU4";
             var size = 200;
             int page = 0;
             bool hasMore = true;
 
             using var client = new HttpClient();
-            using var conn = new MySqlConnection(connectionString);
+            await using var conn = Db.CreateConnection();
             await conn.OpenAsync();
 
             while (hasMore)
@@ -102,48 +102,7 @@ namespace Event_Map
 
                         string description = ev.info ?? ev.pleaseNote;
 
-                        // MariaDB: Insert-only wenn nicht vorhanden
-                        var cmdText = @"
-                            INSERT INTO Events (
-                                Id, Source, OriginalId,
-                                Name, Category, SubCategory, Artist,
-                                VenueName, Street, ZipCode, City, Country,
-                                Latitude, Longitude,
-                                StartDateTime, EndDateTime, TimeInfoRaw,
-                                Url, Email, Organizer,
-                                Accessibility, Description,
-                                LastUpdatedUtc
-                            )
-                            VALUES (
-                                @Id, @Source, @OriginalId,
-                                @Name, @Category, @SubCategory, @Artist,
-                                @VenueName, @Street, @ZipCode, @City, @Country,
-                                @Latitude, @Longitude,
-                                @StartDateTime, @EndDateTime, @TimeInfoRaw,
-                                @Url, @Email, @Organizer,
-                                @Accessibility, @Description,
-                                UTC_TIMESTAMP()
-                            )
-                            ON DUPLICATE KEY UPDATE
-                                Name = VALUES(Name),
-                                Category = VALUES(Category),
-                                SubCategory = VALUES(SubCategory),
-                                Artist = VALUES(Artist),
-                                VenueName = VALUES(VenueName),
-                                Street = VALUES(Street),
-                                ZipCode = VALUES(ZipCode),
-                                City = VALUES(City),
-                                Country = VALUES(Country),
-                                Latitude = VALUES(Latitude),
-                                Longitude = VALUES(Longitude),
-                                StartDateTime = VALUES(StartDateTime),
-                                EndDateTime = VALUES(EndDateTime),
-                                Url = VALUES(Url),
-                                Accessibility = VALUES(Accessibility),
-                                Description = VALUES(Description),
-                                LastUpdatedUtc = UTC_TIMESTAMP();
-                            ";
-                        using var cmd = new MySqlCommand(cmdText, conn);
+                        await using var cmd = new MySqlCommand(Sql.Events.UpsertTicketmaster, conn);
 
                         cmd.Parameters.AddWithValue("@Id", id);
                         cmd.Parameters.AddWithValue("@Source", "Ticketmaster");

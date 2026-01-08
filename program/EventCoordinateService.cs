@@ -7,14 +7,12 @@ using System.Text;
 using System.Threading.Tasks;
 using MySqlConnector;
 using System.Drawing.Imaging;
+using Event_Map.Infrastructure;
 
 namespace Event_Map
 {
     internal class EventCoordinateService
     {
-        //connection string is the Gateway to our Database
-        private readonly string _connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-
         private static readonly Dictionary<string, string> _categoryCache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly object _cacheLock = new object();
 
@@ -23,13 +21,11 @@ namespace Event_Map
         {
             string street = "";
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
 
-                string query = "SELECT Street FROM Events WHERE Id = @eventId LIMIT 1;";
-
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectStreetById, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventId", eventId);
 
@@ -43,7 +39,6 @@ namespace Event_Map
                 }
             }
 
-            //MessageBox.Show(street);
             return street;
         }
         // gets the postalcode from the database, when you input a matching ID from the database
@@ -51,13 +46,11 @@ namespace Event_Map
         {
             string postalCode = "";
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
 
-                string query = "SELECT ZipCode FROM Events WHERE Id = @eventId LIMIT 1;";
-
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectZipById, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventId", eventId);
 
@@ -71,9 +64,10 @@ namespace Event_Map
                 }
             }
 
-            // MessageBox.Show(postalCode);
             return postalCode;
         }
+
+
         //creates an adress from streetname and the postalcode,when you input a matching ID from the database
         public Adress CreateAdressFromId(string eventID)
         {
@@ -115,18 +109,11 @@ namespace Event_Map
             double lat = coordinates.Lat;
             double lng = coordinates.Lng;
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
 
-                string query = @"
-                UPDATE Events
-                SET Latitude = @lat,
-                    Longitude = @lng,
-                    LastUpdatedUtc = UTC_TIMESTAMP()
-                WHERE Id = @eventID;
-                ";
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.UpdateCoordinatesById, conn))
                 {
                     cmd.Parameters.AddWithValue("@lat", lat);
                     cmd.Parameters.AddWithValue("@lng", lng);
@@ -134,35 +121,26 @@ namespace Event_Map
                     cmd.ExecuteNonQuery();
                 }
             }
-            //MessageBox.Show("Die Koordinaten für das gewählte Event wurden in die DB übertragen");
         }
 
-        //ChatGPT Prompt : Ich brauche jetzt eine Methode die UpdateCoordinatesInDB für alle Ids in der Datenbank macht, also eine Schleife
-        // creates a List of all IDs from the Database
-        // then uses a foreach loop where every ID from the List is used as an Input for UpdateCoordinatesInDB
-        // --> Saves Coordinates for each ID in the BerlinEvents Database
-        public void UpdateCoordinatesForAllEvents()
+        public void UpdateCoordinatesForAllPublicEvents()
         {
             List<string> allEventIds = new List<string>();
 
-            // create SQL connection and read every ID in BerlinEvents
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
-                string query = "SELECT Id FROM Events;";
 
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectIdAll, conn))
                 using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        allEventIds.Add(reader["Id"].ToString()); // add every ID in BerlinEvents to the List as a string
+                        allEventIds.Add(reader["Id"].ToString());
                     }
                 }
             }
 
-            // uses each ID from the List to update the coordinates in the DB
-            // if an error occures caused by an eventId, show the errormessage (try - catch)
             foreach (string eventId in allEventIds)
             {
                 try
@@ -177,21 +155,16 @@ namespace Event_Map
 
             MessageBox.Show("Koordinaten für alle Events wurden aktualisiert.");
         }
-        //the function returns the coordinates of an event from the database when you input the matching ID
+
         public PointLatLng GetOneCoordinateFromDB (string eventID)
         {
             PointLatLng coordinates = new PointLatLng();
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
-                string query = @"
-                    SELECT Latitude, Longitude
-                    FROM Events
-                    WHERE Id = @eventID
-                    LIMIT 1;
-                ";
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectLatLngById, conn))
                 {
                     cmd.Parameters.AddWithValue("@eventID", eventID);
                     using (MySqlDataReader reader = cmd.ExecuteReader())
@@ -214,20 +187,15 @@ namespace Event_Map
             return coordinates;
         }
 
-        //uses a foreach loop to get all coordinates from all events as a PointLatLng list
-        public List<PointLatLng> GetAllCoordinatesFromDB ()
+        public List<PointLatLng> GetAllPublicEventCoordinatesFromDB ()
         {
             List<PointLatLng> coordinatesList = new List<PointLatLng>();
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
-                string query = @"
-                    SELECT Latitude, Longitude
-                    FROM Events
-                    WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
-                ";
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectLatLngAll, conn))
                 {
                     using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -245,8 +213,6 @@ namespace Event_Map
             return coordinatesList;
         }
 
-        //return a string of the coordinates of an event, which matches the input ID
-        //was used to test the previous functions (no further use)
         public string ShowCoordinatesAsString(string eventID)
         {
             PointLatLng coordinates = CreateCoordinatesFromId(eventID);
@@ -256,18 +222,13 @@ namespace Event_Map
 
         public List<(string Id, PointLatLng Coordinates)> GetAllEventIdsWithCoordinates()
         {
-            
             var list = new List<(string Id, PointLatLng Coordinates)>();
-            
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
-                string query = @"
-                    SELECT Id, Latitude, Longitude, Category
-                    FROM Events
-                    WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
-                ";
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectIdLatLngCategoryAll, conn))
                 using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
@@ -282,7 +243,6 @@ namespace Event_Map
                         var pt = new PointLatLng(lat, lng);
                         list.Add((id, pt));
 
-
                         if (!string.IsNullOrWhiteSpace(id))
                         {
                             lock (_cacheLock)
@@ -296,26 +256,20 @@ namespace Event_Map
                     }
                 }
             }
+
             return list;
         }
-
 
         public List<(string Id, PointLatLng Coordinates, DateTime? StartDateTime, DateTime? EndDateTime)> GetAllEventIdsWithCoordinatesAndDateRange()
         {
             var list = new List<(string Id, PointLatLng Coordinate, DateTime? StartDateTime, DateTime? EndDateTime)>();
 
-            using (MySqlConnection conn = new MySqlConnection(_connectionString))
+            using (MySqlConnection conn = Db.CreateConnection())
             {
                 conn.Open();
 
-                string query = @"
-                    SELECT Id, Latitude, Longitude, StartDateTime, EndDateTime, Category
-                    FROM Events
-                    WHERE Latitude IS NOT NULL AND Longitude IS NOT NULL;
-                ";
-
-                using(MySqlCommand cmd = new MySqlCommand(query, conn))
-                using(MySqlDataReader reader = cmd.ExecuteReader())
+                using (MySqlCommand cmd = new MySqlCommand(Sql.Events.SelectIdLatLngDatesCategoryAll, conn))
+                using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
@@ -330,7 +284,7 @@ namespace Event_Map
                         try
                         {
                             var valStart = reader["StartDateTime"];
-                            if(!(valStart is DBNull))
+                            if (!(valStart is DBNull))
                             {
                                 if (valStart is DateTime dtStart)
                                 {
@@ -367,8 +321,7 @@ namespace Event_Map
                             end = null;
                         }
 
-                        string category = string.Empty;
-
+                        string category;
                         try
                         {
                             category = reader["Category"] is DBNull ? string.Empty : reader["Category"].ToString() ?? string.Empty;
@@ -394,6 +347,7 @@ namespace Event_Map
                     }
                 }
             }
+
             return list;
         }
 
@@ -406,13 +360,13 @@ namespace Event_Map
 
             lock (_cacheLock)
             {
-                if(_categoryCache.TryGetValue(eventId,  out var cached) && !string.IsNullOrWhiteSpace(cached))
+                if (_categoryCache.TryGetValue(eventId, out var cached) && !string.IsNullOrWhiteSpace(cached))
                 {
                     return cached;
                 }
-                else { return string.Empty; }
+
+                return string.Empty;
             }
-           
         }
     }
 }

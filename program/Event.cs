@@ -16,6 +16,7 @@ namespace Event_Map
         public double Longitude { get; set; }
         public DateTime Date { get; set; }
         public string Category { get; set; }
+        public int ParticipantLimit { get; set; }
         public string Link { get; set; }
 
         // In-memory list of users that are registered for this event

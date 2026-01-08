@@ -38,6 +38,12 @@ namespace Event_Map
             
         }
 
+        //uses Adress as an input to get Coordinates for later use
+        public PointLatLng GetCoordinatesFromAdress (Adress adress)
+        {
+            if (adress == null) return new PointLatLng(0, 0);
+            return GetCoordinatesFromString(adress.GiveFullAdress());
+        }
 
     }
 }

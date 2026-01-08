@@ -64,7 +64,8 @@ namespace Event_Map
             adress.HouseNumber = houseNumber;
             adress.PostalCode = postalCode;
             _userLocation = coordinateConverter.GetCoordinatesFromString(adress.GiveFullAdress());
-            mapcontroller.CreateMarkerOnMap(_userLocation, "blue","Ihr Standort");
+            mapcontroller.CreateMarkerOnMap(_userLocation, "green","Ihr Standort");
+
         }
 
     

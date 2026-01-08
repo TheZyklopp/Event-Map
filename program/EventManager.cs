@@ -13,12 +13,12 @@ namespace Event_Map
 
         // Assumption: Database is injected via an interface for loose coupling.
         public IEventDatabase Database { get; set; }
-        // Note: IEventDatabase must have a method to delete by ID, e.g., DeleteEvent(int eventID).
+        //  IEventDatabase must have a method to delete by ID, e.g., DeleteEvent(int eventID).
 
         // Database abstraction used to store and load events
         private readonly IEventDatabase _database;
 
-        // Optional in-memory list of events (cache)
+        //  in-memory list of events (cache)
         private readonly List<Event> _events = new();
 
         
@@ -50,7 +50,7 @@ namespace Event_Map
         }
 
         // Add a new event and save it to the database
-        internal Event AddEvent(Event e)
+        internal Event AddEvent(Event e, int createdByUserId)
         {
             if (e == null)
                 throw new ArgumentNullException(nameof(e));
@@ -58,9 +58,9 @@ namespace Event_Map
                 throw new ArgumentNullException("Titel must not be empty.", nameof(e));
 
             //Save to SQL database
-            _database.SaveEvent(e);
+            _database.SaveEvent(e, createdByUserId);
 
-            // Save in Local (optional)
+            // Save in Local 
             _events.Add(e);
 
             return e;
