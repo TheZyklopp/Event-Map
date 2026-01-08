@@ -4,28 +4,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MySqlConnector;
+using Event_Map.Infrastructure;
 
 namespace Event_Map
 {
     // Concrete implementation of IUserDatabase, responsible for SQL operations on dbo.Users.
     internal class UserDatabaseManager : IUserDatabase
     {
-
-        private readonly string _connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-
         public bool SaveUser(RegisteredUser user)
         {
             // Implementation for INSERT (Registration, if UserId == 0) or UPDATE (if UserId > 0)
             if (user.UserId == 0)
             {
-                // INSERT/Registration logic
-                string sqlQuery = @"
-                    INSERT INTO RegisteredUsers (Name, Email, PasswordHash, Role)
-                    VALUES (@Name, @Email, @PasswordHash, @Role);
-                ";
-
-                using var connection = new MySqlConnection(_connectionString);
-                using var command = new MySqlCommand(sqlQuery, connection);
+                using var connection = Db.CreateConnection();
+                using var command = new MySqlCommand(Sql.RegisteredUsers.Insert, connection);
                 {
                     command.Parameters.AddWithValue("@Name", user.Name);
                     command.Parameters.AddWithValue("@Email", user.Email);
@@ -83,14 +75,8 @@ namespace Event_Map
         }
         public RegisteredUser LoadUser(int userId)
         {
-            // SQL command to retrieve all user fields based on UserId, including the critical 'Role' column.
-            string sqlQuery = @"
-                SELECT Name, Email, PasswordHash, Role
-                FROM RegisteredUsers
-                WHERE UserId = @UserId;
-            ";
-            using var connection = new MySqlConnection(_connectionString);
-            using var command = new MySqlCommand(sqlQuery, connection);
+            using var connection = Db.CreateConnection();
+            using var command = new MySqlCommand(Sql.RegisteredUsers.SelectById, connection);
             {
                 command.Parameters.AddWithValue("@UserId", userId);
 
@@ -141,15 +127,10 @@ namespace Event_Map
 
 
 
-
-
         public bool DeleteUser(int userId)
         {
-            // SQL command for deleting a user record
-            string sqlQuery = @"DELETE FROM RegisteredUsers WHERE UserId = @UserId;";
-
-            using (MySqlConnection connection = new MySqlConnection(_connectionString))
-            using (MySqlCommand command = new MySqlCommand(sqlQuery, connection))
+            using (MySqlConnection connection = Db.CreateConnection())
+            using (MySqlCommand command = new MySqlCommand(Sql.RegisteredUsers.DeleteById, connection))
             {
                 command.Parameters.AddWithValue("@UserId", userId);
 
@@ -174,14 +155,8 @@ namespace Event_Map
         /// </summary>
         public (int userId, string storedHash, string role, string name, bool success) GetUserCredentialsByEmail(string email)
         {
-            // SQL command to retrieve necessary data for login verification
-            string sqlQuery = @"
-                SELECT UserId, PasswordHash, Role, Name
-                FROM RegisteredUsers
-                WHERE Email = @Email;
-            ";
-            using (MySqlConnection connection = new MySqlConnection(_connectionString))
-            using (MySqlCommand command = new MySqlCommand(sqlQuery, connection))
+            using (MySqlConnection connection = Db.CreateConnection())
+            using (MySqlCommand command = new MySqlCommand(Sql.RegisteredUsers.SelectCredentialsByEmail, connection))
             {
                 command.Parameters.AddWithValue("@Email", email);
 

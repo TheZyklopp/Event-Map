@@ -41,10 +41,6 @@ namespace Event_Map
             VerschiedenesMenuItem.Click += EventFilterMenuItem_Click;
 
 
-            // create database manager
-            var connectionString =
-    "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-           
             IEventDatabase db = new DatabaseManager();
 
             // create event manager

@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using MySqlConnector;
+using Event_Map.Infrastructure;
 
 
 
@@ -21,10 +22,6 @@ namespace Event_Map
         
         private Event _selectedEvent;
 
-        private const string ConnectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-
-        // private const string TestId = "SF109";      //Test       TestID: TMZ698xZC2Z16vPZoO16 , 
-
         public EventInfo()
         {
             InitializeComponent();
@@ -35,33 +32,8 @@ namespace Event_Map
             this.Load += EventInfo_Load;
         }
 
-
-        // Create form for a specific event id or original id.
-        //public EventInfo(string idOrOriginalId) : this()
-        //{
-        //    // MessageBox.Show($"EventInfo ctor called with id={idOrOriginalId}", "DEBUG"); //Problem Test
-        //    _idOrOrginalId = idOrOriginalId;
-        //}
-
-
-
         private async void EventInfo_Load(object? sender, EventArgs e)
         {
-
-            //Test
-            /* var idToUse = string.IsNullOrWhiteSpace(_idOrOrginalId) ? TestId : _idOrOrginalId;
-             if (string.IsNullOrWhiteSpace(idToUse))
-             {
-                 EventInfoTextBox.Text = "Test fehlgeschlagen";
-                 return;
-             }
-             if (string.IsNullOrWhiteSpace(_idOrOrginalId))
-             {
-                 EventInfoTextBox.Text = $"{TestId}";
-             } */
-            //Test
-
-
             if (string.IsNullOrWhiteSpace(_idOrOrginalId))
             {
                 EventInfoTextBox.Text = "Keine Event Id übergeben.";
@@ -89,22 +61,7 @@ namespace Event_Map
             // Check whether the given id is numeric → then treat it as OriginalId
             bool isNumeric = int.TryParse(idOrOrginalId, NumberStyles.Integer, CultureInfo.InvariantCulture, out int originalId);
 
-            string sqlBerlinEvents = @"
-                    SELECT Name, Category, Street, ZipCode, StartDateTime, EndDateTime, TimeInfoRaw, Url
-                    FROM Events
-                    WHERE (OriginalId = @OriginalId) OR (Id = @Id)
-                    ORDER BY (OriginalID = @OriginalId) DESC, (Id = @Id) DESC, StartDateTime DESC
-                    LIMIT 1;";
-
-
-            const string sqlTicketmaster = @"
-                SELECT Name, Category, Street, ZipCode, StartDateTime, EndDateTime, TimeInfoRaw, Url, Id, OriginalId, Source
-                FROM Events
-                WHERE Source = 'Ticketmaster' AND ((OriginalId = @OriginalId) OR (Id = @Id))
-                ORDER BY (OriginalId = @OriginalId) DESC, (Id = @Id) DESC, StartDateTime DESC
-                LIMIT 1;";
-
-            await using var conn = new MySqlConnection(ConnectionString);
+            await using var conn = Db.CreateConnection();
             await conn.OpenAsync();
 
             // Local formatter: converts a data record to a readable text block. This function is pure formatting logic and intentionally uses IDataRecord so it can operate on different reader implementations.
@@ -213,7 +170,7 @@ namespace Event_Map
 
             if (!string.IsNullOrWhiteSpace(idOrOrginalId) && idOrOrginalId.StartsWith("TM", StringComparison.OrdinalIgnoreCase))
             {
-                var resTm = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
+                var resTm = await TryQueryAndFormatAsync(Sql.EventInfo.SelectTicketmaster, cmd =>
                 {
                     cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
@@ -224,7 +181,7 @@ namespace Event_Map
 
             if (isNumeric)
             {
-                var resTm = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
+                var resTm = await TryQueryAndFormatAsync(Sql.EventInfo.SelectTicketmaster, cmd =>
                 {
                     // Falls OriginalId-Spalte in Events varchar ist, MySqlConnector erledigt Konvertierung; ansonsten passe an.
                     cmd.Parameters.AddWithValue("@OriginalId", originalId);
@@ -232,7 +189,7 @@ namespace Event_Map
                 });
                 if (resTm is not null) return resTm;
 
-                var resBerlin = await TryQueryAndFormatAsync(sqlBerlinEvents, cmd =>
+                var resBerlin = await TryQueryAndFormatAsync(Sql.EventInfo.SelectBerlin, cmd =>
                 {
                     cmd.Parameters.AddWithValue("@OriginalId", originalId);
                     cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
@@ -243,14 +200,14 @@ namespace Event_Map
             }
 
 
-            var resBerlinById = await TryQueryAndFormatAsync(sqlBerlinEvents, cmd =>
+            var resBerlinById = await TryQueryAndFormatAsync(Sql.EventInfo.SelectBerlin, cmd =>
             {
                 cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
                 cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
             });
             if (resBerlinById is not null) return resBerlinById;
 
-            var resTmById = await TryQueryAndFormatAsync(sqlTicketmaster, cmd =>
+            var resTmById = await TryQueryAndFormatAsync(Sql.EventInfo.SelectTicketmaster, cmd =>
             {
                 cmd.Parameters.AddWithValue("@OriginalId", DBNull.Value);
                 cmd.Parameters.AddWithValue("@Id", idOrOrginalId);
@@ -262,16 +219,9 @@ namespace Event_Map
             return $"Kein Eintrag gefunden für '{idOrOrginalId}'.";
         }
 
-
-
-
-
-
         private void EventInfoTextBox_TextChanged(object sender, EventArgs e)
         {
             EventInfoTextBox.ReadOnly = true;
-
-
         }
 
         private void SchließenButton_Click(object sender, EventArgs e)
@@ -299,9 +249,6 @@ namespace Event_Map
             }
         }
 
-
-
-
         private IUser? _currentUser;
 
 
@@ -309,12 +256,7 @@ namespace Event_Map
         {
             this._idOrOrginalId = eventId;
             this._currentUser = user;
-
-
         }
-
-
-
 
         private void Loeschen_Click(object sender, EventArgs e)
         {
@@ -374,7 +316,5 @@ namespace Event_Map
         }
 
     }
-
-
 
 }

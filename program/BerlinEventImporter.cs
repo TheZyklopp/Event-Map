@@ -1,6 +1,7 @@
 ﻿using CsvHelper;
 using CsvHelper.Configuration;
 using Event_Map;
+using Event_Map.Infrastructure;
 using System;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -22,19 +23,19 @@ namespace Event_Map
 
             //eventprovider erstellen.
             var providers = new List<EventProvider>
-{
-            new EventProvider
             {
-                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=",
-                Kategorie = "Straßenfest",
-                Prefix = "SF"
-            },
-            new EventProvider
-            {
-                Url = "https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=",
-                Kategorie = "Weihnachtsmarkt",
-                Prefix = "WMK"
-            },
+                new EventProvider
+                {
+                    Url = "https://www.berlin.de/sen/web/service/maerkte-feste/strassen-volksfeste/index.php/index/all.csv?q=",
+                    Kategorie = "Straßenfest",
+                    Prefix = "SF"
+                },
+                new EventProvider
+                {
+                    Url = "https://www.berlin.de/sen/web/service/maerkte-feste/weihnachtsmaerkte/index.php/index/all.csv?q=",
+                    Kategorie = "Weihnachtsmarkt",
+                    Prefix = "WMK"
+                },
             };
 
             //Configuration for CSV
@@ -45,9 +46,7 @@ namespace Event_Map
                 HasHeaderRecord = true
             };
 
-            //sql Connection
-            var connectionString = "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-            using var conn = new MySqlConnection(connectionString);
+            await using var conn = Db.CreateConnection();
             await conn.OpenAsync();
 
             //Loop for all providers
@@ -80,59 +79,7 @@ namespace Event_Map
                     int originalId = ev.id;
                     string idMitPrefix = $"{provider.Prefix}{originalId}";
 
-                    // SQL MERGE command
-                    // Changed From MicrosoftSQL to MARIADB
-                    var cmdText = @"
-                    INSERT INTO Events (
-                        Id, Source, OriginalId,
-                        Name, Category, SubCategory, Artist,
-                        VenueName, Street, ZipCode, City, Country,
-                        Lat, `Long`, Latitude, Longitude,
-                        StartDateTime, EndDateTime, TimeInfoRaw,
-                        Url, Email, Organizer,
-                        Accessibility, Description,
-                        LastUpdatedUtc
-                    )
-                    VALUES (
-                        @Id, @Source, @OriginalId,
-                        @Name, @Category, @SubCategory, @Artist,
-                        @VenueName, @Street, @ZipCode, @City, @Country,
-                        @Lat, @Long, @Latitude, @Longitude,
-                        @StartDateTime, @EndDateTime, @TimeInfoRaw,
-                        @Url, @Email, @Organizer,
-                        @Accessibility, @Description,
-                        UTC_TIMESTAMP()
-                    )
-                    ON DUPLICATE KEY UPDATE
-                        Source = VALUES(Source),
-                        OriginalId = VALUES(OriginalId),
-                        Name = VALUES(Name),
-                        Category = VALUES(Category),
-                        SubCategory = VALUES(SubCategory),
-                        Artist = VALUES(Artist),
-                        VenueName = VALUES(VenueName),
-                        Street = VALUES(Street),
-                        ZipCode = VALUES(ZipCode),
-                        City = VALUES(City),
-                        Country = VALUES(Country),
-                        Lat = VALUES(Lat),
-                        `Long` = VALUES(`Long`),
-                        Latitude = VALUES(Latitude),
-                        Longitude = VALUES(Longitude),
-                        StartDateTime = VALUES(StartDateTime),
-                        EndDateTime = VALUES(EndDateTime),
-                        TimeInfoRaw = VALUES(TimeInfoRaw),
-                        Url = VALUES(Url),
-                        Email = VALUES(Email),
-                        Organizer = VALUES(Organizer),
-                        Accessibility = VALUES(Accessibility),
-                        Description = VALUES(Description),
-                        LastUpdatedUtc = UTC_TIMESTAMP();
-                    ";
-
-
-                    //connect with SQL
-                    using var cmd = new MySqlCommand(cmdText, conn);
+                    await using var cmd = new MySqlCommand(Sql.Events.UpsertBerlin, conn);
 
                     cmd.Parameters.AddWithValue("@Id", idMitPrefix);
                     cmd.Parameters.AddWithValue("@Source", "Berlin");

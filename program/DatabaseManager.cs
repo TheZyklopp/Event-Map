@@ -10,30 +10,19 @@ using System.Text;
 using System.Threading.Tasks;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Event_Map.Infrastructure;
 
 namespace Event_Map
 {
     internal class DatabaseManager : IEventDatabase
     {
-        private readonly string _connectionString =
-        "Server=91.65.184.173;Port=3306;Database=eventmapdb;User ID=eventuser;Password=TestPasswort123!;SslMode=None;";
-
-
-
         //Insert a new Event into the Events table
         public void SaveEvent(Event e, int createdByUserId)
         {
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
 
-            const string sql = @"
-            INSERT INTO UserCreatedEvents
-            (Title, Description, Latitude, Longitude, EventDate, Category, Link, CreatedByUserId,ParticipantLimit)
-            VALUES
-            (@Title, @Description, @Latitude, @Longitude, @EventDate, @Category, @Link, @CreatedByUserId, @ParticipantLimit);
-            SELECT LAST_INSERT_ID();
-            ";
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserCreatedEvents.Insert, conn);
 
             cmd.Parameters.AddWithValue("@Title", (object?)e.Title ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@Description", (object?)e.Description ?? DBNull.Value);
@@ -53,12 +42,10 @@ namespace Event_Map
 
         public void DeleteEvent(int eventId)
         {
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
 
-            const string sql = @"DELETE FROM UserCreatedEvents WHERE EventId = @id;";
-
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserCreatedEvents.Delete, conn);
             cmd.Parameters.AddWithValue("@id", eventId);
 
             cmd.ExecuteNonQuery();
@@ -67,14 +54,10 @@ namespace Event_Map
         //Add a user to an event
          public void SaveUserEvent(int UserID, int EventID)
          {
-             using var conn = new MySqlConnection(_connectionString);
+             using var conn = Db.CreateConnection();
              conn.Open();
-            const string sql = @"
-            INSERT INTO UserEventParticipants (UserId, EventId)
-            VALUES (@uid, @eid);
-            ";
 
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserEventParticipants.Insert, conn);
              cmd.Parameters.AddWithValue("@uid", UserID);
              cmd.Parameters.AddWithValue("@eid", EventID);
 
@@ -87,19 +70,13 @@ namespace Event_Map
 
         }
 
-        
-
         //Remove a user from an event 
         public void RemoveUserEvent(int userId, int eventId)
         {
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
 
-            const string sql = @"
-            DELETE FROM UserEventParticipants
-            WHERE UserId = @uid AND EventId = @eid;
-            ";
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserEventParticipants.Delete, conn);
             cmd.Parameters.AddWithValue("@uid", userId);
             cmd.Parameters.AddWithValue("@eid", eventId);
 
@@ -110,15 +87,10 @@ namespace Event_Map
         {
             var events = new List<Event>();
 
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
 
-            const string sql = @"
-            SELECT EventId, Title, Description, Latitude, Longitude,
-                   EventDate, Category, Link, CreatedByUserId
-            FROM UserCreatedEvents;
-            ";
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserCreatedEvents.SelectAll, conn);
             using var reader = cmd.ExecuteReader();
 
             while (reader.Read())
@@ -141,16 +113,10 @@ namespace Event_Map
 
         public Event GetEventById(int eventId)
         {
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
-            const string sql = @"
-            SELECT EventId, Title, Description, Latitude, Longitude,
-                   EventDate, Category, Link, CreatedByUserId
-            FROM UserCreatedEvents
-            WHERE EventId = @id
-            LIMIT 1;
-            ";
-            using var cmd = new MySqlCommand(sql, conn);
+
+            using var cmd = new MySqlCommand(Sql.UserCreatedEvents.SelectById, conn);
             cmd.Parameters.AddWithValue("@id", eventId);
             using var reader = cmd.ExecuteReader();
             if (!reader.Read())
@@ -175,15 +141,10 @@ namespace Event_Map
         // Uses the UserEventParticipants table.
         public bool IsUserRegisteredForEvent(int userID, int evenId)
         {
-            using var conn = new MySqlConnection(_connectionString);
+            using var conn = Db.CreateConnection();
             conn.Open();
-            const string sql = @"
-            SELECT COUNT(*)
-            FROM UserEventParticipants
-            WHERE UserId = @uid AND EventId = @eid;
-            ";
 
-            using var cmd = new MySqlCommand(sql, conn);
+            using var cmd = new MySqlCommand(Sql.UserEventParticipants.CountByUserAndEvent, conn);
             cmd.Parameters.AddWithValue("@uid", userID);
             cmd.Parameters.AddWithValue("@eid", evenId);
 
