@@ -8,7 +8,6 @@ namespace Event_Map
     public partial class Startseite : Form
     {
         MapController mapController = new MapController();
-
         private EventManager _eventManager;
 
         internal RegisteredUser _currentUser;
@@ -40,13 +39,13 @@ namespace Event_Map
             SportMenuItem.Click += EventFilterMenuItem_Click;
             VerschiedenesMenuItem.Click += EventFilterMenuItem_Click;
 
-
             IEventDatabase db = new DatabaseManager();
 
             // create event manager
             _eventManager = new EventManager(db);
-
             mapController = new MapController();
+
+            mapController.SetEventManager(_eventManager);
             // Initialize permissions for the guest state up on startup
             ApplyRolePermissions();
 
@@ -89,62 +88,62 @@ namespace Event_Map
                 MessageBox.Show($"Welcome, {_currentUser.Name}! You are now logged in.", "Registration Successful");
             }
         }
-        private void InfoButton_Click(object sender, EventArgs e)
-        {
-            string id = GetSelectedEventIdFromMap(); // Get ID from map
-            if (string.IsNullOrEmpty(id)) return;
+        //private void InfoButton_Click(object sender, EventArgs e)
+        //{
+        //    string id = GetSelectedEventIdFromMap(); // Get ID from map
+        //    if (string.IsNullOrEmpty(id)) return;
 
-            // Use the constructor that takes the ID and the current user
-            using var dialog = new EventInfo(id, _currentUser);
-            if (dialog.ShowDialog(this) == DialogResult.OK)
-            {
-                // Refresh map if an event was deleted
-                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
-            }
-        }
+        //    // Use the constructor that takes the ID and the current user
+        //    using var dialog = new EventInfo(id, _currentUser);
+        //    if (dialog.ShowDialog(this) == DialogResult.OK)
+        //    {
+        //        // Refresh map if an event was deleted
+        //        eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+        //    }
+        //}
 
-        private void InfoEigButton_Click(object sender, EventArgs e)
-        {
-            // 1) User must be logged in to register for an event
-            if (_currentUser == null)
-            {
-                MessageBox.Show("Bitte zuerst einloggen!");
-                return;
-            }
+        //private void InfoEigButton_Click(object sender, EventArgs e)
+        //{
+        //    // 1) User must be logged in to register for an event
+        //    if (_currentUser == null)
+        //    {
+        //        MessageBox.Show("Bitte zuerst einloggen!");
+        //        return;
+        //    }
 
-            // 2) Get the last clicked marker/event id from the map controller
-            string lastId = mapController.GetLastClickedEventId();
+        //    // 2) Get the last clicked marker/event id from the map controller
+        //    string lastId = mapController.GetLastClickedEventId();
 
-            if (string.IsNullOrWhiteSpace(lastId))
-            {
-                MessageBox.Show("Please click an event marker on the map first.");
-                return;
-            }
+        //    if (string.IsNullOrWhiteSpace(lastId))
+        //    {
+        //        MessageBox.Show("Please click an event marker on the map first.");
+        //        return;
+        //    }
 
-            // 3) Convert marker id to integer EventId (for your own UserEvents table)
-            if (!int.TryParse(lastId, out int eventId))
-            {
-                MessageBox.Show("Selected marker does not contain a valid EventId.");
-                return;
-            }
+        //    // 3) Convert marker id to integer EventId (for your own UserEvents table)
+        //    if (!int.TryParse(lastId, out int eventId))
+        //    {
+        //        MessageBox.Show("Selected marker does not contain a valid EventId.");
+        //        return;
+        //    }
 
-            // Example: get some event to show.
-            // TODO: replace this with the event that is actually selected in your UI.
-
-
-            var events = _eventManager.LoadEvents();
-            var selectedEvent = _eventManager.GetEventById(eventId);    //events.FirstOrDefault();
-
-            if (selectedEvent == null)
-            {
-                MessageBox.Show("No event available to show.");
-                return;
-            }
+        //    // Example: get some event to show.
+        //    // TODO: replace this with the event that is actually selected in your UI.
 
 
-            using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
-            dialog.ShowDialog(this);
-        }
+        //    var events = _eventManager.LoadEvents();
+        //    var selectedEvent = _eventManager.GetEventById(eventId);    //events.FirstOrDefault();
+
+        //    if (selectedEvent == null)
+        //    {
+        //        MessageBox.Show("No event available to show.");
+        //        return;
+        //    }
+
+
+        //    using var dialog = new EigEventInfo(_eventManager, _currentUser, selectedEvent);
+        //    dialog.ShowDialog(this);
+        //}
 
         private void EventErstellenButton_Click(object sender, EventArgs e)
         {
@@ -160,7 +159,7 @@ namespace Event_Map
                 {
                     try
                     {
-                        mapController.ShowAllEventsOnMap(_eventManager);
+                        RefreshAllMarkers();
                     }
                     finally
                     {
@@ -250,28 +249,29 @@ namespace Event_Map
         private void Startseite_Load(object sender, EventArgs e)
         {
             mapController.ShowMap(mapPanel); // uses mapPanel as Parent
+            RefreshAllMarkers();
+        }
 
-            mapController.ShowAllEventsOnMap(_eventManager);
+        //läd doch nur die userevents jetzt oder??
+        private void RefreshAllMarkers()
+        {
+            // 1) Public Events (löscht Marker intern via ClearAllMarkers)
+            eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
 
-            //eventMapDisplay.ShowAllEventsOnMap(mapController);
-            eventMapDisplay.ShowEventsOnMap( mapController, null, null);
+            // 2) UserEvents danach wieder hinzufügen (sonst sind sie weg)
+            var userEvents = _eventManager.LoadEvents();
 
-            //Load your created events from Azure SQL
-
-           var events = _eventManager.LoadEvents();
-
-            foreach (var ev in events)
+            foreach (var ev in userEvents)
             {
-                // Only place markers if coordinates exist
-                if (ev.Latitude != 0 && ev.Longitude != 0)
-                {
-                    // Pass EventId as markerId so we can register for the clicked event later
-                    mapController.CreateMarkerOnMap(
-                        new PointLatLng(ev.Latitude, ev.Longitude),
-                        "blue",
-                        ev.EventId.ToString()
-                    );
-                }
+                if (ev == null) continue;
+                if (ev.Latitude == 0 && ev.Longitude == 0) continue;
+
+                mapController.CreateMarkerOnMap(
+                    new PointLatLng(ev.Latitude, ev.Longitude),
+                    "blue",
+                    ev.EventId.ToString(),
+                    ev.Title
+                );
             }
         }
 
@@ -288,6 +288,7 @@ namespace Event_Map
                 await tmImporter.UpdateDatabaseFromTicketmasterAsync();
 
                 MessageBox.Show("Datenbank aktualisiert.");
+                RefreshAllMarkers();
             }
             catch (Exception ex)
             {
@@ -346,7 +347,7 @@ namespace Event_Map
             try
             {
                 _currentDatumFilter = gewähltesDatum;
-                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+                RefreshAllMarkers();
             }
             catch (Exception ex)
             {
@@ -413,7 +414,7 @@ namespace Event_Map
             try
             {
                 _currentCategoryFilter = selected;
-                eventMapDisplay.ShowEventsOnMap(mapController, _currentDatumFilter, _currentCategoryFilter);
+                RefreshAllMarkers();
             }
             catch (Exception ex)
             {

@@ -9,8 +9,6 @@ namespace Event_Map
 {
     internal class MapController
     {
-
-
         private PointLatLng? _userHomeLocation = null;
 
         // Public property to access the home location from Startseite
@@ -47,7 +45,10 @@ namespace Event_Map
             {"Arts & Theatre", "orange" },
         };
 
-
+        public void SetEventManager(EventManager eventManager)
+        {
+            _eventManager = eventManager;
+        }
         //Field to store the ID of the last clicked event/marker
         private string _lastClickedEventId = null;
 
@@ -128,25 +129,43 @@ namespace Event_Map
             //gmap.Position = coordinates; // camera jumps to new created point
 
         }
-
         private void Gmap_OnMarkerClick(GMapMarker item, MouseEventArgs e)
         {
             if (item == null) return;
 
-            // Read Tag (for created events we store the numeric EventId as string)
             var id = item.Tag?.ToString();
 
-            // 1) If this is one of OUR created events: Tag must be an int EventId
+            // if ID = number then its a User Event. = true
+            // if ID = WM123 then its a Global Event = false
             if (int.TryParse(id, out int createdEventId))
             {
-                // Store clicked created-event id for Startseite / EigEventInfo
-                _lastClickedEventId = createdEventId.ToString();
+                if (_currentUser is not RegisteredUser regUser)
+                {
+                    MessageBox.Show("Bitte zuerst einloggen!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
 
-                // IMPORTANT: Do NOT resolve by coordinates and do NOT open Berlin EventInfo here.
+                if (_eventManager == null)
+                {
+                    MessageBox.Show("EventManager ist nicht gesetzt.", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                var selectedEvent = _eventManager.GetEventById(createdEventId);
+                if (selectedEvent == null)
+                {
+                    MessageBox.Show("Event nicht gefunden.", "Fehler", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                using var dialog = new EigEventInfo(_eventManager, regUser, selectedEvent);
+                dialog.ShowDialog();
+
+                _lastClickedEventId = id;
                 return;
             }
 
-            // If no ID is stored, attempt to resolve it by matching coordinates
+            // If no ID is stored attempt to resolve it by matching coordinates
             if (string.IsNullOrWhiteSpace(id))
             {
                 try
@@ -280,34 +299,34 @@ namespace Event_Map
 
         // Shows all events from the database as markers on the map.
         // Each marker stores the EventId in marker.Tag, so clicking works.
-        public void ShowAllEventsOnMap(EventManager eventManager)
-        {
+        //public void ShowAllEventsOnMap(EventManager eventManager)
+        //{
             
 
-            if (eventManager == null) throw new ArgumentNullException(nameof(eventManager));
+        //    if (eventManager == null) throw new ArgumentNullException(nameof(eventManager));
 
-            // Load events from DB
-            var events = eventManager.LoadEvents();
-            if (events == null) return;
+        //    // Load events from DB
+        //    var events = eventManager.LoadEvents();
+        //    if (events == null) return;
 
-            // Remove old markers to avoid duplicates
-            _markerOverlay.Markers.Clear();
+        //    // Remove old markers to avoid duplicates
+        //    _markerOverlay.Markers.Clear();
 
-            foreach (var ev in events)
-            {
-                // Skip invalid coordinates (e.g., 0/0)
-                if (ev == null) continue;
-                if (ev.Latitude == 0 && ev.Longitude == 0) continue;
+        //    foreach (var ev in events)
+        //    {
+        //        // Skip invalid coordinates (e.g., 0/0)
+        //        if (ev == null) continue;
+        //        if (ev.Latitude == 0 && ev.Longitude == 0) continue;
 
-                var point = new PointLatLng(ev.Latitude, ev.Longitude);
+        //        var point = new PointLatLng(ev.Latitude, ev.Longitude);
 
-                //  store EventId inside marker.Tag (markerId argument)
-                CreateMarkerOnMap(point, "red", ev.EventId.ToString(), ev.Title);
-            }
+        //        //  store EventId inside marker.Tag (markerId argument)
+        //        CreateMarkerOnMap(point, "red", ev.EventId.ToString(), ev.Title);
+        //    }
 
-            //  force refresh
-            _gmap.Refresh();
-        }
+        //    //  force refresh
+        //    _gmap.Refresh();
+        //}
 
         public void CreateColorfulMarkerOnMapDependingOnCategory (PointLatLng coordinates, string? markerId = null)
         {
