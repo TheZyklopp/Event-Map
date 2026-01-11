@@ -53,12 +53,6 @@ namespace Event_Map
             EventFilterDropDownButton.DropDown.Closing += EventFilterDropDown_Closing;
         }
 
-        private void ErinnerungButton_Click(object sender, EventArgs e)
-        {
-            using var dialog = new Erinnerung();
-            dialog.ShowDialog(this);
-        }
-
         private void AnmeldenButton_Click(object sender, EventArgs e)
         {
 
@@ -229,9 +223,7 @@ namespace Event_Map
             AbmeldenButton.Visible = isLoggedIn;
 
             // 2. User-specific features (visible only when logged in)
-            ErinnerungButton.Visible = isLoggedIn;
             EventErstellenButton.Visible = isLoggedIn;
-            InfoEigButton.Visible = isLoggedIn;
 
             // 3. Admin-specific features
             // These buttons are only visible to users with the "Admin" role.
