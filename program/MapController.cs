@@ -20,6 +20,7 @@ namespace Event_Map
         private IUser _currentUser;
         private UserLocationService _locationService;
         private EventManager _eventManager;
+        private EigEventInfo _currentUserInfoWindow = null;
         private GMapControl _gmap = new GMapControl();
         private GMapOverlay _markerOverlay = new GMapOverlay("markerOverlay");// Overlay for marker in CreateMarkerOnMap (doesn't work without it)
         private EventCoordinateService _coordinateService = new EventCoordinateService(); // used for CreateColorfulMarkerOnMapDependingOnCategory()
@@ -158,8 +159,15 @@ namespace Event_Map
                     return;
                 }
 
-                using var dialog = new EigEventInfo(_eventManager, regUser, selectedEvent);
-                dialog.ShowDialog();
+                //close old window when you click on a new one
+                if (_currentUserInfoWindow != null && !_currentUserInfoWindow.IsDisposed)
+                {
+                    _currentUserInfoWindow.Close();
+                }
+
+                //interaktive window
+                _currentUserInfoWindow = new EigEventInfo(_eventManager, regUser, selectedEvent);
+                _currentUserInfoWindow.Show();
 
                 _lastClickedEventId = id;
                 return;
