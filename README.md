@@ -38,6 +38,7 @@ Internetverbindung (für API-Abfragen)
 ![Bild1](img/ReadMe_Bild1.png)
 
 3. Filter für Eventart und Datum auswählen
+
 ![Bild2](img/ReadMe_Bild2.png)
 ![Bild3](img/ReadMe_Bild3.png)
 
