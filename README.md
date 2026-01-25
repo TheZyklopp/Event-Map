@@ -35,9 +35,13 @@ Internetverbindung (für API-Abfragen)
 
 2. Karte öffnet sich automatisch mit allen verfügbaren Events in Berlin
 
-3. Klick auf einen Event-Marker → Details zum Event (Datum, Ort, Link)
+![Bild1](img/ReadMe_Bild1.png)
 
-4. Registrierung/Login für zusätzliche Funktionen:  
+3. Filter für Eventart und Datum auswählen
+
+4. Klick auf einen Event-Marker → Details zum Event (Datum, Ort, Link)
+
+5. Registrierung/Login für zusätzliche Funktionen:  
 	- Eigene Events erstellen  
 	- Events löschen oder verwalten  
 	- Teilnahme an Events bestätigen
