@@ -38,10 +38,21 @@ Internetverbindung (für API-Abfragen)
 ![Bild1](img/ReadMe_Bild1.png)
 
 3. Filter für Eventart und Datum auswählen
+![Bild2](img/ReadMe_Bild2.png)
+![Bild3](img/ReadMe_Bild3.png)
 
 4. Klick auf einen Event-Marker → Details zum Event (Datum, Ort, Link)
+![Bild4](img/ReadMe_Bild4.png)
+
+5. Man könnte jetzt seinen Standort angeben und sich die Route anzeigen lassen
+![Bild5](img/ReadMe_Bild5.png)
+![Bild6](img/ReadMe_Bild6.png)
 
 5. Registrierung/Login für zusätzliche Funktionen:  
 	- Eigene Events erstellen  
 	- Events löschen oder verwalten  
 	- Teilnahme an Events bestätigen
+
+![Bild7](img/ReadMe_Bild7.png)
+![Bild8](img/ReadMe_Bild8.png)
+
