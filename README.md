@@ -29,6 +29,29 @@ Windows 10 oder 11
 
 Internetverbindung (für API-Abfragen)
 
+## Datenbank (MySQL) & sensible Konfiguration
+
+Die Anwendung nutzt eine MySQL-Datenbank (z.B. lokal in Docker oder auf einem Server). Zugangsdaten/Passwörter sind **sensibel** und werden daher **nicht** im Repository gespeichert.
+
+### .env anlegen
+
+1. Datei `.env` im Repository-Root anlegen (wird von Git ignoriert).
+2. Werte aus `.env.example` übernehmen und anpassen.
+
+Benötigte Variable:
+
+- `EVENTMAP_DB_CONNECTION_STRING` (MySqlConnector Connection String)
+
+### Datenbank-Schema erstellen
+
+Das Schema ist in `program/Datenbank/Events.sql` abgelegt.
+
+Beispiel (MySQL Client installiert):
+
+```bash
+mysql -u <user> -p < program/Datenbank/Events.sql
+```
+
 ## Erste Schritte
 
 1. Programm starten

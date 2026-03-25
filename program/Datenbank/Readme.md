@@ -1,17 +1,14 @@
-﻿# EventMap – Database Setup
+﻿# EventMap – Database Setup (MySQL)
 
-Dieses Projekt verwendet eine einheitliche `Events`-Tabelle für Daten aus:
-
-✔ Berlin CSV  
-✔ Ticketmaster API  
-✔ weitere Datenquellen in Zukunft
+Dieses Projekt verwendet MySQL (siehe SQL-Syntax in `program/Infrastructure/Sql.cs`).
 
 ## Setup
 
-1. Führe `01_Create_EventsTable.sql` auf dem SQL Server aus.
-2. Bei späteren Updates jeweils neue Änderungsdateien in numerischer Reihenfolge ausführen.
-3. Import-Skripte befinden sich unter `/Import`.
+1. Stelle sicher, dass ein MySQL-Server läuft.
+2. Führe `Events.sql` aus (erstellt DB + Tabellen):
 
-## Entscheidungen
+```bash
+mysql -u <user> -p < Events.sql
+```
 
-- Nur EINE Event-Tabelle, um Datenquellen zu vereinheitlichen.
+3. Lege im Repo-Root eine `.env` an (siehe `.env.example`) und trage `EVENTMAP_DB_CONNECTION_STRING` ein.
